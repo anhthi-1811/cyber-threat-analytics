@@ -1,0 +1,4 @@
+# Giữ xuống dòng kiểu Linux cho file chạy trong container (tránh lỗi CRLF trên Windows)
+* text=auto eol=lf
+*.parquet binary
+*.png binary

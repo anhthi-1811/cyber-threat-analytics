@@ -1,0 +1,67 @@
+# Môi trường chạy nhánh Streaming: Kafka (1 broker, chế độ KRaft) + JupyterLab có sẵn PySpark.
+# Khởi động:  docker compose up -d --build
+# Mở Jupyter: http://localhost:8888
+# Dừng:       docker compose down        (thêm -v nếu muốn xoá luôn dữ liệu Kafka + checkpoint)
+
+services:
+  kafka:
+    image: apache/kafka:3.8.1
+    container_name: cta-kafka
+    ports:
+      # Cổng cho chương trình chạy trực tiếp trên Windows (ngoài Docker) nếu cần
+      - "127.0.0.1:9094:9094"
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093,EXTERNAL://:9094
+      # Trong mạng Docker dùng kafka:9092; từ máy Windows dùng localhost:9094
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092,EXTERNAL://localhost:9094
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT,EXTERNAL:PLAINTEXT
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      # Topic được tạo chủ động trong notebook Producer, không tự tạo ngầm
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+      # Giữ message 7 ngày hoặc tối đa ~5 GB để không đầy ổ đĩa khi replay nhiều lần
+      KAFKA_LOG_RETENTION_HOURS: 168
+      KAFKA_LOG_RETENTION_BYTES: 5368709120
+    volumes:
+      - kafka-data:/var/lib/kafka/data
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list >/dev/null 2>&1"]
+      interval: 10s
+      timeout: 10s
+      retries: 12
+
+  jupyter:
+    build: ./docker/jupyter
+    image: cta-jupyter-spark:3.5.3
+    container_name: cta-jupyter
+    depends_on:
+      kafka:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8888:8888"   # JupyterLab
+      - "127.0.0.1:4040:4040"   # Spark UI (khi có SparkSession đang chạy)
+    environment:
+      KAFKA_BOOTSTRAP: kafka:9092
+      KAFKA_TOPIC: netflow-raw
+    volumes:
+      # Cả repo được mount vào /home/jovyan/work -> sửa file trên Windows là thấy ngay trong Jupyter
+      - .:/home/jovyan/work
+      # Checkpoint của Spark Streaming để trong volume của Docker (ổn định hơn ổ Windows)
+      - spark-checkpoints:/home/jovyan/checkpoints
+      # Cache thư viện Spark-Kafka tải từ Maven, để lần sau không phải tải lại
+      - ivy-cache:/home/jovyan/.ivy2
+    working_dir: /home/jovyan/work
+    # Chỉ mở trên localhost nên tắt token cho tiện; đừng đổi port binding sang 0.0.0.0
+    command: start-notebook.py --IdentityProvider.token='' --ServerApp.root_dir=/home/jovyan/work
+
+volumes:
+  kafka-data:
+  spark-checkpoints:
+  ivy-cache:

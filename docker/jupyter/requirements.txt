@@ -1,0 +1,2 @@
+# Thư viện thêm vào image pyspark-notebook (pyspark, pandas, pyarrow, matplotlib đã có sẵn)
+confluent-kafka==2.6.1
