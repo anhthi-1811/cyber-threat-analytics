@@ -1,0 +1,17 @@
+kiểm tra,kết quả,chi tiết
+Ca ngắt sau ghi xảy ra đúng: batch có đầu ra nhưng chưa commit,ĐẠT,
+Batch bị ngắt được thực thi lại sau restart (attempt ≥ 2),ĐẠT,
+Batch chạy lại đọc đúng các offset Kafka như lần bị ngắt,ĐẠT,
+Query được khởi động lại ≥ 2 lần trên cùng checkpoint,ĐẠT,
+Producer: không có message gửi lỗi,ĐẠT,0 lỗi
+Producer: mỗi _event_id được phát đúng 1 lần trong run,ĐẠT,0 ID phát lặp
+Kafka: số message trong khoảng offset của run = số Kafka xác nhận,ĐẠT,"100,000 vs 100,000"
+Spark: số đọc của run = số Kafka xác nhận,ĐẠT,"100,000 vs 100,000"
+Spark: số ghi (valid + quarantine) = số đọc của run,ĐẠT,"100,000 vs 100,000"
+Mỗi ID dự kiến xuất hiện ĐÚNG 1 LẦN trong valid + quarantine,ĐẠT,"thiếu 0, lặp 0"
+Không có ID ngoài tập dự kiến,ĐẠT,0 ID lạ
+Partition/offset Spark ghi = partition/offset Kafka xác nhận cho Producer,ĐẠT,0 ID lệch vị trí
+ID dự kiến = đúng N ID đầu tiên của tập replay,ĐẠT,"100,000/200,000 ID của tập rv-20261130-raw-200k"
+Trong mỗi partition: offset tăng dần theo đúng thứ tự tập replay,ĐẠT,"Kafka bảo đảm thứ tự trong từng partition, không bảo đảm giữa các partition"
+event_time = FLOW_START_MILLISECONDS cho mọi bản ghi hợp lệ,ĐẠT,0 bản ghi sai
+"Metadata ingest đầy đủ (_ingest_ts, _run_id, _batch_id)",ĐẠT,

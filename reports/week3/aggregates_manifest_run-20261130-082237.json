@@ -1,0 +1,26 @@
+{
+  "run_id": "run-20261130-082237",
+  "built_at_utc": "2026-11-30T08:26:07.516205+00:00",
+  "run_status_at_build": "stopped",
+  "event_window": "1 hour",
+  "ingest_window": "1 minute",
+  "batches_read": 21,
+  "valid_records": 200000,
+  "quarantine_records": 0,
+  "tables": {
+    "stream_flow_counts_by_event_time": {
+      "path": "data/streaming/runs/run-20261130-082237/aggregates/stream_flow_counts_by_event_time",
+      "description": "Số flow theo khung event_time (UTC) × Label × Attack, kèm tổng byte/gói tin"
+    },
+    "stream_flow_counts_by_ingest_time": {
+      "path": "data/streaming/runs/run-20261130-082237/aggregates/stream_flow_counts_by_ingest_time",
+      "description": "Số flow Spark xử lý theo khung thời gian xử lý (UTC) × Label, kèm số bản ghi lỗi"
+    }
+  },
+  "checks": {
+    "event_time_table_sum_equals_valid": true,
+    "ingest_time_table_sum_equals_valid": true,
+    "ingest_time_quarantine_sum_equals_quarantine": true
+  },
+  "update_cadence": "Tính lại toàn bộ sau mỗi lượt replay (hoặc định kỳ khi query đang chạy); ghi đè."
+}
