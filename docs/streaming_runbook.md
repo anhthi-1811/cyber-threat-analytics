@@ -1,6 +1,8 @@
-# Hướng dẫn chạy nhánh Streaming (Tuần 2)
+# Hướng dẫn chạy và replay nhánh Streaming
 
-Bàn giao cho cả nhóm: cách chạy một lượt replay, đầu ra nằm ở đâu, schema nào, chống trùng ra sao. Hợp đồng dữ liệu chi tiết: [`streaming_contract_v1.md`](streaming_contract_v1.md).
+Bàn giao cho cả nhóm: cách chạy một lượt replay, đầu ra nằm ở đâu, schema nào, chống trùng ra sao, metrics và restart. Tài liệu liên quan: [hợp đồng dữ liệu](streaming_contract_v1.md) · [bảng metrics chuẩn](streaming_metrics.md).
+
+Code lõi dùng chung (notebook chỉ gọi lại): `src/streaming/` gồm `contract.py` (schema, quy tắc), `runs.py` (tập replay, lượt chạy, đường dẫn), `producer.py`, `consumer.py`, `reconcile.py`, `metrics.py`, `aggregates.py`.
 
 ## 0. Chuẩn bị (một lần)
 
@@ -21,11 +23,12 @@ Notebook `notebooks/streaming/01_build_replay_set.ipynb` → Run All.
 
 | Bước | Notebook | Việc |
 |---|---|---|
-| 1 | `03_spark_streaming_consumer` | Run All tới mục 5. Notebook **tạo run mới** (ghi `CURRENT_RUN`), query chờ dữ liệu |
+| 1 | `03_spark_streaming_consumer` | Chạy tới mục 3. Notebook **tạo run mới** (ghi `CURRENT_RUN`), query chờ dữ liệu |
 | 2 | `02_kafka_producer` | Run All. Producer tự lấy run hiện tại, phát tập replay với header `run_id` |
-| 3 | `03_spark_streaming_consumer` | Mục 6 theo dõi; khi không còn batch mới → mục 7 dừng query |
-| 4 | `04_run_reconciliation` | Run All. Đối chiếu phát / đọc / ghi / lỗi và từng `_event_id` → `reports/week2/` |
-| 5 | `05_streaming_evaluation` | (tuỳ chọn) biểu đồ throughput / latency của các run |
+| 3 | `03_spark_streaming_consumer` | Mục 4 theo dõi; khi không còn batch mới → mục 5 dừng query → mục 6 xem metrics của run |
+| 4 | `04_run_reconciliation` | Run All. Đối chiếu phát / đọc / ghi / lỗi và từng `_event_id` → `reports/week3/` |
+| 5 | `06_dashboard_aggregates` | Run All. Tính lại bảng tổng hợp cho Dashboard của run |
+| 6 | `05_streaming_evaluation` | Run All. Cập nhật `reports/streaming_metrics.csv` + biểu đồ |
 
 Mỗi lần chạy lại bước 1 là một **run mới**: checkpoint mới, thư mục đầu ra mới, đọc từ offset cuối của topic lúc tạo run. Các run không lẫn vào nhau.
 
@@ -36,7 +39,13 @@ data/streaming/runs/<run_id>/
 ├── run.json                    tập replay, offset bắt đầu, trạng thái, kết quả đối chiếu (PASS/FAIL)
 ├── valid/_batch_id=<n>/        ← Detection / Dashboard đọc thư mục valid/
 ├── quarantine/_batch_id=<n>/   bản ghi lỗi + _error_reasons
-├── metrics/batch_<n>.json      số liệu từng micro-batch (throughput, latency, offset)
+├── metrics/batch_<n>.json      metrics chuẩn từng micro-batch (xem streaming_metrics.md)
+├── metrics/attempts.jsonl      mỗi lần thực thi batch (thấy được batch chạy lại sau restart)
+├── metrics_summary.json        metrics chuẩn của cả run
+├── aggregates/                 ← bảng cho Dashboard (notebook 06)
+│   ├── stream_flow_counts_by_event_time/    khung 1 giờ UTC theo event_time × Label × Attack
+│   ├── stream_flow_counts_by_ingest_time/   khung 1 phút theo lúc Spark xử lý × Label (+ quarantine)
+│   └── _manifest.json                      khung thời gian, thời điểm tính, kiểm tra tổng
 └── producer/                   summary_<k>.json, deliveries_<k>.parquet
 ```
 
@@ -52,20 +61,42 @@ flows = spark.read.parquet(R.run_paths(run_id)["valid"])
 - **Thời gian:** `event_time` (flow xảy ra, UTC), `_producer_ts` (lúc gửi), `_ingest_ts` (lúc Spark xử lý).
 - **Khoá chống trùng:** `_event_id` trong một run. Khi gộp nhiều run thì dùng `(_run_id, _event_id)`.
 
-## 4. Một run đạt khi nào?
+## 4. Bảng cho Dashboard và nhịp cập nhật
 
-Notebook 04 in **ĐẠT TOÀN BỘ** khi:
+- Tổng hợp bằng cách **đọc Parquet đầu ra sau replay** (batch), theo kế hoạch 4 tuần đầu. Window có trạng thái + watermark để sau tuần 4.
+- **Nhịp cập nhật:** chạy notebook 06 **sau mỗi lượt replay**, hoặc chạy lại định kỳ khi query đang chạy. Mỗi lần tính lại toàn bộ và ghi đè, chỉ đọc batch đã ghi xong (có `_SUCCESS`).
+- Đổi khung thời gian: `EVENT_WINDOW`, `INGEST_WINDOW` ở đầu notebook 06.
+
+```python
+import pandas as pd, sys
+sys.path.insert(0, "src")
+from streaming import runs as R, aggregates as AG
+base = AG.aggregates_dir(R.current_run())
+by_event = pd.read_parquet(f"{base}/stream_flow_counts_by_event_time")
+by_ingest = pd.read_parquet(f"{base}/stream_flow_counts_by_ingest_time")
+```
+
+## 5. Restart
+
+- **Chạy tiếp một run** (cùng checkpoint): notebook 03, đặt `RESUME_RUN_ID = "<run_id>"` rồi chạy từ đầu. Spark tiếp tục từ batch chưa hoàn tất.
+- **Bài thử restart tự động:** notebook `07_restart_test`. Nó cho query chết ngay sau khi ghi một batch (trước khi batch hoàn tất), restart, dừng chủ động giữa chừng, restart lần nữa, rồi đối chiếu từng `_event_id`. Bằng chứng nằm ở `reports/week3/restart_test_<run_id>.json`.
+- Vì sao không trùng: offset của batch được ghi vào checkpoint **trước** khi chạy, "commit" được ghi **sau** khi `foreachBatch` xong. Batch chưa commit sẽ được chạy lại với **đúng offset cũ**, và ghi *overwrite* vào **đúng thư mục `_batch_id` cũ**.
+
+## 6. Một run đạt khi nào?
+
+Notebook 04 (và phần đối chiếu của notebook 07) in **ĐẠT TOÀN BỘ** khi:
 - Producer không gửi lỗi; số message trong khoảng offset của run = số Kafka xác nhận.
 - Spark đọc của run = số Kafka xác nhận; valid + quarantine = số đọc.
 - **Mỗi `_event_id` đã gửi xuất hiện đúng 1 lần** trong valid + quarantine, không có ID lạ.
 - Partition/offset Spark ghi trùng partition/offset Kafka xác nhận cho Producer.
 - ID gửi đi là phần đầu của tập replay, đúng thứ tự; `event_time = FLOW_START_MILLISECONDS`.
 
-## 5. Lỗi thường gặp
+## 7. Lỗi thường gặp
 
 | Hiện tượng | Cách xử lý |
 |---|---|
-| Notebook 02 báo "Consumer của run này chưa ở trạng thái đang chạy" | Chạy notebook 03 tới mục 5 trước |
+| Notebook 02 báo "Consumer của run này chưa ở trạng thái đang chạy" | Chạy notebook 03 tới mục 3 trước |
 | Notebook 04: "Spark đọc của run ≠ số Kafka xác nhận" | Query dừng sớm khi chưa xử lý hết. Chạy tiếp bằng `RESUME_RUN_ID = "<run_id>"` ở notebook 03, đợi xử lý xong rồi đối chiếu lại |
+| Sau `git pull`, notebook vẫn chạy code cũ | Kernel → Restart Kernel rồi chạy lại (ô đầu mỗi notebook cũng tự `reload` module) |
 | Notebook 04: "Producer gửi trùng ID" | Đã chạy Producer 2 lần trong cùng một run. Muốn phát lại thì tạo run mới (chạy lại notebook 03) |
 | Notebook 01 báo phiên bản đã tồn tại | Cố ý, để không ghi đè. Đặt `REPLAY_VERSION` khác |

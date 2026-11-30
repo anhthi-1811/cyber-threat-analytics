@@ -25,7 +25,11 @@ cyber-threat-analytics/
 │   ├── 02_kafka_producer.ipynb            # tập replay -> Kafka (header run_id)
 │   ├── 03_spark_streaming_consumer.ipynb  # Kafka -> Spark -> valid / quarantine / metrics
 │   ├── 04_run_reconciliation.ipynb        # đối chiếu phát / đọc / ghi / lỗi của một run
-│   └── 05_streaming_evaluation.ipynb      # throughput / latency
+│   ├── 05_streaming_evaluation.ipynb      # bảng metrics chuẩn + throughput / latency
+│   ├── 06_dashboard_aggregates.ipynb      # tuần 3: bảng tổng hợp theo khung thời gian cho Dashboard
+│   └── 07_restart_test.ipynb              # tuần 3: kiểm thử restart cùng checkpoint
+├── src/streaming/                # code lõi dùng chung: contract, runs, producer, consumer, reconcile, metrics, aggregates
+├── docs/streaming_metrics.md     # bảng metrics chuẩn: đơn vị, khoảng đo
 ├── docs/streaming_runbook.md     # hướng dẫn chạy + bàn giao đầu ra
 ├── data/                         # KHÔNG đưa lên GitHub (đã có trong .gitignore)
 │   ├── raw/bigflow/              # các file .parquet của dataset
@@ -71,10 +75,13 @@ Dùng khi máy không cài được Docker (ví dụ máy công ty không có qu
 Xem **[docs/streaming_runbook.md](docs/streaming_runbook.md)**. Tóm tắt:
 
 1. `01_build_replay_set`: tạo tập replay (một lần)
-2. `03_spark_streaming_consumer`: chạy tới mục 5 (tạo run, query chờ dữ liệu)
+2. `03_spark_streaming_consumer`: chạy tới mục 3 (tạo run, query chờ dữ liệu)
 3. `02_kafka_producer`: phát tập replay
-4. `03_...` mục 6 theo dõi → mục 7 dừng
+4. `03_...` mục 4 theo dõi → mục 5 dừng
 5. `04_run_reconciliation`: đối chiếu, phải ra **ĐẠT TOÀN BỘ**
+6. `06_dashboard_aggregates`: bảng cho Dashboard · `05_streaming_evaluation`: bảng metrics chuẩn
+
+Kiểm thử restart: `07_restart_test`.
 
 Kiểm tra hợp đồng dữ liệu (tuần 1): `00a_event_time_check`, `00b_contract_acceptance_test`. Chi tiết hợp đồng: `docs/streaming_contract_v1.md`.
 

@@ -107,7 +107,8 @@ data/streaming/runs/<run_id>/
 ├── valid/_batch_id=<n>/       Parquet bản ghi hợp lệ (Detection/Dashboard đọc thư mục valid/)
 ├── quarantine/_batch_id=<n>/  Parquet bản ghi lỗi
 ├── metrics/batch_<n>.json     số liệu từng micro-batch
-└── producer/                  summary_<k>.json + deliveries_<k>.parquet (event_id → partition, offset)
+├── producer/                  summary_<k>.json + deliveries_<k>.parquet (event_id → partition, offset)
+└── aggregates/                bảng tổng hợp cho Dashboard (tuần 3, xem streaming_runbook.md mục 4)
 ```
 `_batch_id` nằm ở **tên thư mục** (Spark tự thêm thành cột khi đọc `valid/`). Mỗi batch được ghi *overwrite* vào thư mục riêng, nên Spark chạy lại batch sau khi bị ngắt sẽ không sinh bản sao. Checkpoint của Spark: `/home/jovyan/checkpoints/<run_id>`, mỗi run một thư mục riêng. Đường dẫn run hiện tại nằm trong file `data/streaming/runs/CURRENT_RUN`.
 
