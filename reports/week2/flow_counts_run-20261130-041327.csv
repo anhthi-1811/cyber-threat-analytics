@@ -1,0 +1,10 @@
+bước,số bản ghi
+1. Producer gửi (produce),200000
+2. Kafka xác nhận đã ghi (delivered),200000
+3. Producer gửi lỗi,0
+4. Message trong Kafka thuộc khoảng offset của run,200000
+5. Spark đọc vào (tổng các batch),200000
+6. Spark nhận là của run này (header run_id),200000
+7. Spark bỏ qua (không thuộc run),0
+8. Ghi hợp lệ (valid),200000
+9. Ghi quarantine,0

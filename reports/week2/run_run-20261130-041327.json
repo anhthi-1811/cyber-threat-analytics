@@ -1,0 +1,70 @@
+{
+  "run": {
+    "run_id": "run-20261130-041327",
+    "replay_version": "rv-20261130-raw-200k",
+    "created_at_utc": "2026-11-30T04:13:27.447907+00:00",
+    "status": "stopped",
+    "contract_version": "streaming-v1.1",
+    "topic": "netflow-raw",
+    "starting_offsets": {
+      "0": 0,
+      "1": 0,
+      "2": 0
+    },
+    "starting_offsets_json": "{\"netflow-raw\": {\"0\": 0, \"1\": 0, \"2\": 0}}",
+    "trigger_interval": "5 seconds",
+    "max_offsets_per_trigger": 20000,
+    "consumer_started_at_utc": "2026-11-30T04:13:48.636693+00:00",
+    "query_id": "de62b370-24ac-4665-95a9-c0e52d136d51",
+    "producer_attempts": 1,
+    "producer_last_summary": {
+      "run_id": "run-20261130-041327",
+      "replay_version": "rv-20261130-raw-200k",
+      "topic": "netflow-raw",
+      "started_at_utc": "2026-11-30T04:14:04.930509+00:00",
+      "finished_at_utc": "2026-11-30T04:15:45.102966+00:00",
+      "target_rate": 2000,
+      "sent": 200000,
+      "delivered": 200000,
+      "failed": 0,
+      "elapsed_s": 100.01,
+      "achieved_rate": 1999.9,
+      "first_event_id": "rv-20261130-raw-200k:000000000",
+      "last_event_id": "rv-20261130-raw-200k:000199999",
+      "attempt": 1
+    },
+    "consumer_stopped_at_utc": "2026-11-30T04:16:43.796400+00:00",
+    "reconciliation": "FAIL"
+  },
+  "producer_summaries": [
+    {
+      "run_id": "run-20261130-041327",
+      "replay_version": "rv-20261130-raw-200k",
+      "topic": "netflow-raw",
+      "started_at_utc": "2026-11-30T04:14:04.930509+00:00",
+      "finished_at_utc": "2026-11-30T04:15:45.102966+00:00",
+      "target_rate": 2000,
+      "sent": 200000,
+      "delivered": 200000,
+      "failed": 0,
+      "elapsed_s": 100.01,
+      "achieved_rate": 1999.9,
+      "first_event_id": "rv-20261130-raw-200k:000000000",
+      "last_event_id": "rv-20261130-raw-200k:000199999",
+      "attempt": 1
+    }
+  ],
+  "flow_counts": {
+    "1. Producer gửi (produce)": 200000,
+    "2. Kafka xác nhận đã ghi (delivered)": 200000,
+    "3. Producer gửi lỗi": 0,
+    "4. Message trong Kafka thuộc khoảng offset của run": 200000,
+    "5. Spark đọc vào (tổng các batch)": 200000,
+    "6. Spark nhận là của run này (header run_id)": 200000,
+    "7. Spark bỏ qua (không thuộc run)": 0,
+    "8. Ghi hợp lệ (valid)": 200000,
+    "9. Ghi quarantine": 0
+  },
+  "quarantine_reasons": {},
+  "verdict": "PASS"
+}

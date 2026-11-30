@@ -1,0 +1,11 @@
+kiểm tra,kết quả,chi tiết
+"Hai lần đọc: cùng _event_id, cùng thứ tự",ĐẠT,
+Hai lần đọc: toàn bộ dữ liệu giống hệt,ĐẠT,
+_event_id duy nhất,ĐẠT,"200,000 ID / 200,000 dòng"
+Số dòng khớp manifest,ĐẠT,"200,000"
+Checksum khớp manifest,ĐẠT,
+"Mỗi (file nguồn, dòng nguồn) xuất hiện đúng 1 lần",ĐẠT,
+Cột *_SECOND_BYTES là double,ĐẠT,
+Không còn Infinity,ĐẠT,
+Đúng thứ tự event time,ĐẠT,
+Schema đúng hợp đồng (55 cột nguồn + 4 cột metadata),ĐẠT,

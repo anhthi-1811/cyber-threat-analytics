@@ -1,0 +1,68 @@
+{
+  "replay_version": "rv-20261130-raw-200k",
+  "created_at_utc": "2026-11-30T04:03:54.425257+00:00",
+  "contract_version": "streaming-v1.1",
+  "source_kind": "raw",
+  "source_dir": "data/raw/bigflow",
+  "silver_rules_applied": true,
+  "sources": [
+    {
+      "file": "merged_part_0.parquet",
+      "rows_taken": 100000,
+      "rows_in_file": 1000000
+    },
+    {
+      "file": "merged_part_10.parquet",
+      "rows_taken": 100000,
+      "rows_in_file": 1000000
+    }
+  ],
+  "conversions": {
+    "merged_part_0.parquet:L7_PROTO": {
+      "dtype_before": "float64",
+      "infinity_to_null": 0
+    },
+    "merged_part_0.parquet:SRC_TO_DST_SECOND_BYTES": {
+      "dtype_before": "int64",
+      "infinity_to_null": 0
+    },
+    "merged_part_0.parquet:DST_TO_SRC_SECOND_BYTES": {
+      "dtype_before": "int64",
+      "infinity_to_null": 0
+    },
+    "merged_part_10.parquet:L7_PROTO": {
+      "dtype_before": "float64",
+      "infinity_to_null": 0
+    },
+    "merged_part_10.parquet:SRC_TO_DST_SECOND_BYTES": {
+      "dtype_before": "float64",
+      "infinity_to_null": 0
+    },
+    "merged_part_10.parquet:DST_TO_SRC_SECOND_BYTES": {
+      "dtype_before": "float64",
+      "infinity_to_null": 0
+    }
+  },
+  "rows": 200000,
+  "ordering": "FLOW_START_MILLISECONDS, _source_file, _source_row",
+  "event_id_format": "<replay_version>:<seq 9 chữ số>, seq bắt đầu từ 0 theo thứ tự trên",
+  "identical_rows_kept": 0,
+  "event_time_min_utc": "2018-02-21T18:15:40.381000+00:00",
+  "event_time_max_utc": "2019-04-23T14:32:51.894000+00:00",
+  "label_counts": {
+    "0": 104177,
+    "1": 95823
+  },
+  "attack_counts": {
+    "Benign": 104177,
+    "DDOS_attack-HOIC": 75161,
+    "scanning": 20662
+  },
+  "files": [
+    {
+      "path": "flows/part-00000.parquet",
+      "sha256": "8cf54e9539d1f1055cc8423034204024225ae7cc696cf5575900793e7633a8fc",
+      "bytes": 10124975
+    }
+  ]
+}
