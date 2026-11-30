@@ -1,6 +1,6 @@
-# Hợp đồng dữ liệu nhánh Streaming, v1
+# Hợp đồng dữ liệu nhánh Streaming, v1.1
 
-Người phụ trách: Thành viên 2 (Streaming) · Trạng thái: **đề xuất, chờ nhóm chốt** · Phiên bản code: `src/streaming/contract.py` (`CONTRACT_VERSION = "streaming-v1"`)
+Người phụ trách: Thành viên 2 (Streaming) · Trạng thái: **đề xuất, chờ nhóm chốt** · Phiên bản code: `src/streaming/contract.py` (`CONTRACT_VERSION = "streaming-v1.1"`)
 
 Tài liệu này mô tả dữ liệu nhánh Streaming **nhận vào** (message trong Kafka) và **giao ra** (Parquet cho Detection/Dashboard). Mọi định nghĩa nằm trong một file code duy nhất, `src/streaming/contract.py`. Producer, Consumer và notebook kiểm thử đều dùng chung file đó.
 
@@ -18,7 +18,11 @@ Bằng chứng kiểm chứng:
 | Số partition | 3 |
 | Key | `IPV4_SRC_ADDR` (cùng IP nguồn → cùng partition → giữ thứ tự theo IP nguồn) |
 | Value | JSON UTF-8, **mỗi message = 1 flow** |
+| Header `run_id` | Lượt chạy streaming mà message thuộc về (v1.1). Consumer chỉ nhận message có `run_id` trùng run của mình |
+| Header `replay_version` | Phiên bản tập replay (trùng `_replay_version` trong payload) |
 | Topic kiểm thử | `netflow-contract-test` (chỉ dùng trong notebook 00b) |
+
+v1.1 chỉ **thêm header**, payload giữ nguyên 58 trường như v1.
 
 ## 2. Payload (message JSON)
 
@@ -51,7 +55,7 @@ Ví dụ đầy đủ: `contracts/samples/netflow_payload_example.json` · Mẫu
 
 Mọi timestamp lưu và hiển thị theo **UTC** (`spark.sql.session.timeZone = UTC`). Lệch 1 ms giữa `FLOW_END − FLOW_START` và `FLOW_DURATION_MILLISECONDS` được **giữ nguyên**, theo kế hoạch.
 
-## 4. Tập replay và `_event_id` (dựng ở tuần 2)
+## 4. Tập replay và `_event_id` (đã triển khai: notebook 01)
 
 ```
 data/replay/<replay_version>/
@@ -96,14 +100,18 @@ Cột: `_kafka_key`, `_kafka_topic`, `_kafka_partition`, `_kafka_offset`, `_kafk
 
 Các quy tắc bám theo quy tắc chất lượng tối thiểu của Silver trong kế hoạch, để Batch và Streaming đánh giá dữ liệu cùng một chuẩn.
 
-### 5.3 Đường dẫn (áp dụng từ tuần 2)
+### 5.3 Đường dẫn (đã triển khai: notebook 03)
 ```
 data/streaming/runs/<run_id>/
-├── valid/          Parquet bản ghi hợp lệ (Detection/Dashboard đọc ở đây)
-├── quarantine/     Parquet bản ghi lỗi
-└── metrics/        số liệu từng micro-batch
+├── run.json        thông tin run: tập replay, offset bắt đầu, trạng thái, kết quả đối chiếu
+├── valid/_batch_id=<n>/       Parquet bản ghi hợp lệ (Detection/Dashboard đọc thư mục valid/)
+├── quarantine/_batch_id=<n>/  Parquet bản ghi lỗi
+├── metrics/batch_<n>.json     số liệu từng micro-batch
+└── producer/                  summary_<k>.json + deliveries_<k>.parquet (event_id → partition, offset)
 ```
-Checkpoint của Spark: mỗi run một thư mục riêng. Mục tiêu nghiệm thu ở tuần 3–4: **mỗi `_event_id` của tập replay xuất hiện đúng một lần** trong `valid + quarantine` của cùng run, kể cả khi restart.
+`_batch_id` nằm ở **tên thư mục** (Spark tự thêm thành cột khi đọc `valid/`). Mỗi batch được ghi *overwrite* vào thư mục riêng, nên Spark chạy lại batch sau khi bị ngắt sẽ không sinh bản sao. Checkpoint của Spark: `/home/jovyan/checkpoints/<run_id>`, mỗi run một thư mục riêng. Đường dẫn run hiện tại nằm trong file `data/streaming/runs/CURRENT_RUN`.
+
+**Khoá chống trùng:** trong một run, `_event_id` là duy nhất. Khi gộp nhiều run (nhiều lần replay cùng tập), khoá là `(_run_id, _event_id)`. Muốn lấy mỗi flow một lần thì lọc theo một `_run_id`. Mục tiêu nghiệm thu ở tuần 3–4: **mỗi `_event_id` của tập replay xuất hiện đúng một lần** trong `valid + quarantine` của cùng run, kể cả khi restart.
 
 ## 6. Cần nhóm xác nhận
 
@@ -117,7 +125,7 @@ Checkpoint của Spark: mỗi run một thư mục riêng. Mục tiêu nghiệm 
 
 ## 7. Rà soát 3 notebook hiện có (tuần 1)
 
-| Hạng mục | Hiện trạng (notebook 01–03) | Thay đổi ở tuần 2 |
+| Hạng mục | Hiện trạng tuần 1 (notebook cũ) | Đã thay đổi ở tuần 2 |
 |---|---|---|
 | Đường dẫn đầu vào | `data/raw/bigflow/*.parquet` | Đọc từ tập replay `data/replay/<version>/` |
 | Schema parse | Tự suy từ file Parquet đầu tiên, nên kiểu có thể đổi tuỳ file đọc trước | Dùng schema định trước `contract.payload_schema()` (đã nghiệm thu ở 00b) |

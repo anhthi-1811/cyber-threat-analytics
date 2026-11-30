@@ -17,13 +17,18 @@ import datetime as _dt
 import decimal as _decimal
 import math as _math
 
-CONTRACT_VERSION = "streaming-v1"
+CONTRACT_VERSION = "streaming-v1.1"   # v1.1: thêm header Kafka run_id / replay_version (payload không đổi)
 
 # --------------------------------------------------------------------------- Kafka
 TOPIC = "netflow-raw"
 TOPIC_PARTITIONS = 3
 KEY_COLUMN = "IPV4_SRC_ADDR"   # cùng IP nguồn -> cùng partition -> giữ thứ tự theo IP nguồn
 VALUE_FORMAT = "JSON UTF-8, mỗi message = 1 flow"
+# Header Kafka (v1.1): tách các lượt replay mà không phải đổi payload.
+HEADERS = {
+    "run_id": "Lượt chạy streaming mà message thuộc về (Consumer chỉ nhận message của run của mình)",
+    "replay_version": "Phiên bản tập replay (trùng với _replay_version trong payload)",
+}
 
 # --------------------------------------------------------------------------- 55 cột nguồn
 # Tên giữ nguyên như dataset BigFlow-NIDS V2. Kiểu dữ liệu theo quy tắc Silver
@@ -224,7 +229,11 @@ def parse_kafka_frame(kafka_df):
     Dùng được cho cả spark.read (batch) lẫn spark.readStream."""
     from pyspark.sql import functions as F
 
+    has_headers = "headers" in kafka_df.columns     # cần option includeHeaders=true
+    run_hdr = (F.expr("CAST(element_at(filter(headers, h -> h.key = 'run_id'), 1).value AS STRING)")
+               if has_headers else F.lit(None).cast("string"))
     df = kafka_df.select(
+        run_hdr.alias("_header_run_id"),
         F.col("key").cast("string").alias("_kafka_key"),
         F.col("topic").alias("_kafka_topic"),
         F.col("partition").alias("_kafka_partition"),
@@ -244,7 +253,7 @@ def parse_kafka_frame(kafka_df):
     df = df.withColumn("_json_ok", F.coalesce(json_ok, F.lit(False)))
     fields = [F.col(f"_rec.{n}").alias(n) for n, _ in PAYLOAD_COLUMNS]
     df = df.select(*fields, "_kafka_key", "_kafka_topic", "_kafka_partition",
-                   "_kafka_offset", "_kafka_ts", "_raw_json", "_json_ok")
+                   "_kafka_offset", "_kafka_ts", "_raw_json", "_json_ok", "_header_run_id")
     return df.withColumn("_error_reasons", error_reasons_col()).drop("_json_ok")
 
 
@@ -272,6 +281,15 @@ def error_reasons_col():
     ]
     arr = F.array(*[F.when(F.coalesce(cond, F.lit(False)), F.lit(name)) for name, cond in checks])
     return F.filter(arr, lambda x: x.isNotNull())
+
+
+def output_columns():
+    """Thứ tự cột của bản ghi hợp lệ (không gồm _batch_id: cột này nằm ở tên thư mục)."""
+    return [n for n, _ in PAYLOAD_COLUMNS] + [n for n, _ in SPARK_OUTPUT_METADATA if n != "_batch_id"]
+
+
+def quarantine_columns():
+    return [n for n, _ in QUARANTINE_COLUMNS if n != "_batch_id"]
 
 
 def add_time_columns(df):
