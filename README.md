@@ -15,8 +15,13 @@ Kết quả từ hai nhánh được dùng cho phần Detection & Analytics, Air
 cyber-threat-analytics/
 ├── docker-compose.yml            # Kafka + JupyterLab/PySpark
 ├── docker/jupyter/               # Dockerfile + thư viện Python thêm
+├── src/streaming/contract.py     # hợp đồng dữ liệu Streaming (schema, metadata, quy tắc hợp lệ)
+├── contracts/                    # schema JSON + payload mẫu để bàn giao cho nhóm
+├── docs/streaming_contract_v1.md # mô tả hợp đồng dữ liệu cho cả nhóm
 ├── notebooks/
 │   └── streaming/
+│       ├── 00a_event_time_check.ipynb         # tuần 1: kiểm tra FLOW_START_MILLISECONDS
+│       ├── 00b_contract_acceptance_test.ipynb # tuần 1: nghiệm thu payload -> Kafka -> Spark
 │       ├── 01_kafka_producer.ipynb            # Parquet -> Kafka
 │       ├── 02_spark_streaming_consumer.ipynb  # Kafka -> Spark -> Parquet
 │       └── 03_streaming_evaluation.ipynb      # throughput / latency
@@ -26,10 +31,23 @@ cyber-threat-analytics/
 │       ├── flows/                # đầu ra Streaming (Parquet, chia theo _ingest_date)
 │       ├── quarantine/           # message lỗi không parse được
 │       └── metrics/              # số liệu từng micro-batch + từng lần chạy Producer
-└── reports/figures/              # biểu đồ đánh giá
+└── reports/                      # biểu đồ (figures/) và bằng chứng kiểm thử (week1/, ...)
 ```
 
 Các phần Batch, Detection, Airflow, Dashboard sẽ được thêm vào `notebooks/<tên phần>/` khi nhóm thống nhất.
+
+## Chạy trên GitHub Codespaces (không cần cài gì trên máy)
+
+Dùng khi máy không cài được Docker (ví dụ máy công ty không có quyền admin).
+
+1. Trên trang repo: **Code → Codespaces → Create codespace on main**. Repo đã có cấu hình `.devcontainer/` nên codespace tự chọn máy 4 lõi / 16 GB RAM và có sẵn Docker.
+2. Khi giao diện VS Code trên trình duyệt mở xong, ở Terminal phía dưới chạy:
+   ```bash
+   bash scripts/get_bigflow_sample.sh   # tải dataset, giữ lại part_0, part_1, part_10 (~10 phút)
+   docker compose up -d --build         # dựng Kafka + Jupyter/Spark (~5-10 phút lần đầu)
+   ```
+3. Mở tab **PORTS**, bấm biểu tượng quả địa cầu ở dòng **8888 (JupyterLab)** để mở Jupyter.
+4. **Dùng xong thì dừng codespace** (github.com/codespaces → ... → Stop codespace) để không tốn giờ miễn phí. Codespace tự dừng sau 30 phút không dùng; dữ liệu vẫn còn khi mở lại.
 
 ## Cài đặt (một lần)
 
@@ -58,6 +76,10 @@ Các phần Batch, Detection, Airflow, Dashboard sẽ được thêm vào `noteb
 | 4 | `03_streaming_evaluation` | Tổng hợp throughput / latency, vẽ biểu đồ |
 
 Mở hai notebook ở hai tab khác nhau trong JupyterLab để Producer và Spark chạy song song.
+
+### Kiểm tra hợp đồng dữ liệu (tuần 1)
+
+Chạy `00a_event_time_check` rồi `00b_contract_acceptance_test` (Run → Run All Cells). Kết quả ĐẠT/KHÔNG ĐẠT được lưu trong `reports/week1/`. Chi tiết hợp đồng: `docs/streaming_contract_v1.md`.
 
 ### Định dạng đầu ra (để các phần khác dùng)
 
