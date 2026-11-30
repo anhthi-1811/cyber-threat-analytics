@@ -1,0 +1,6 @@
+kiểm tra,kết quả,chi tiết
+Đơn vị là epoch mili-giây (13 chữ số),ĐẠT,số chữ số nhỏ nhất/lớn nhất: 13/13
+Khoảng thời gian hợp lý (2015–2020),ĐẠT,từ 2015-02-18 00:23:34 đến 2019-04-27 11:05:21 UTC
+Không thiếu START/END,ĐẠT,0 giá trị thiếu
+END ≥ START,ĐẠT,0 dòng có END < START
+END − START khớp FLOW_DURATION (sai số ≤ 1 ms),ĐẠT,"khớp đúng: 894,199 (29.8%), lệch 1 ms: 2,105,801 (70.2%), lệch > 1 ms: 0"

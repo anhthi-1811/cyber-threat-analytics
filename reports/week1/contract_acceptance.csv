@@ -1,0 +1,16 @@
+kiểm tra,kết quả,chi tiết
+Đọc đủ số flow hợp lệ,ĐẠT,"gửi 30, đọc 30"
+Tập _event_id khớp tuyệt đối,ĐẠT,"thiếu 0, thừa 0"
+Giá trị 58 trường payload giữ nguyên,ĐẠT,tất cả khớp
+event_time = FLOW_START_MILLISECONDS (đến từng ms),ĐẠT,
+event_end_time = FLOW_END_MILLISECONDS (đến từng ms),ĐẠT,
+"_producer_ts giữ riêng, = _producer_ts_ms",ĐẠT,
+event_time khác thời điểm gửi (không bị ghi đè),ĐẠT,
+"Đủ metadata Kafka (topic, partition, offset, timestamp)",ĐẠT,
+Key Kafka = IPV4_SRC_ADDR,ĐẠT,
+Có dùng nhiều partition,ĐẠT,"partition dùng: [0, 1, 2]"
+Quarantine bắt message 'bad-json',ĐẠT,"mong đợi ['invalid_json'], thực tế ['invalid_json']"
+Quarantine bắt message 'bad-label',ĐẠT,"mong đợi ['label_out_of_domain'], thực tế ['label_out_of_domain']"
+Quarantine bắt message 'bad-time',ĐẠT,"mong đợi ['flow_end_before_start'], thực tế ['flow_end_before_start']"
+Quarantine bắt message 'bad-port-bytes',ĐẠT,"mong đợi ['port_out_of_range', 'negative_bytes_or_pkts'], thực tế ['port_out_of_range', 'negative_bytes_or_pkts']"
+Không có flow thật nào bị đưa nhầm vào quarantine,ĐẠT,4 message trong quarantine
