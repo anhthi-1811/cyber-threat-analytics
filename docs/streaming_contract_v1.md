@@ -66,6 +66,7 @@ data/replay/<replay_version>/
 - `_event_id` được cấp **một lần khi tạo tập**, theo thứ tự (file nguồn, dòng), **kể cả với các dòng giống hệt nhau**. Theo EDA, dataset có khoảng 2,46 triệu dòng trùng, và kế hoạch giữ chúng.
 - Producer **đọc lại** ID đã lưu chứ không tự sinh, nên hai lần replay cùng phiên bản có cùng ID.
 - Nguồn của tập replay là Silver mẫu do Thành viên 1 giao. Trong lúc chờ, tập được dựng từ file gốc theo đúng quy tắc Silver ở mục 2, và có ghi rõ nguồn trong `manifest.json`.
+- Với Silver (`SOURCE_KIND = "silver"`): notebook 01 đọc mọi file Parquet trong thư mục Silver, chọn dòng theo **cột `_source_file` của Silver** (tên file gốc, ví dụ `merged_part_0.parquet`), và giữ nguyên `_source_file` đó trong tập replay để truy vết về file gốc.
 
 ## 5. Đầu ra của Spark
 
@@ -114,15 +115,16 @@ data/streaming/runs/<run_id>/
 
 **Khoá chống trùng:** trong một run, `_event_id` là duy nhất. Khi gộp nhiều run (nhiều lần replay cùng tập), khoá là `(_run_id, _event_id)`. Muốn lấy mỗi flow một lần thì lọc theo một `_run_id`. Mục tiêu nghiệm thu ở tuần 3–4: **mỗi `_event_id` của tập replay xuất hiện đúng một lần** trong `valid + quarantine` của cùng run, kể cả khi restart.
 
-## 6. Cần nhóm xác nhận
+## 6. Câu hỏi với nhóm
 
-| # | Câu hỏi | Ai |
-|---|---|---|
-| 1 | Silver có **giữ nguyên tên 55 cột** như nguồn không? Hợp đồng đang giả định là có. | Thành viên 1 |
-| 2 | Kiểu của `Label` trong Silver là bigint hay int? Hợp đồng đang dùng bigint (long). | Thành viên 1 |
-| 3 | Quy tắc quarantine ở mục 5.2 có khớp quy tắc Silver không? Có cần thêm/bớt quy tắc nào? | Thành viên 1 |
-| 4 | Detection/Dashboard cần những cột nào từ đầu ra Streaming? Đọc theo `run_id` mới nhất hay gộp các run? | Thành viên 3 |
-| 5 | Mọi bảng tổng hợp theo giờ đều dùng **UTC**? | Cả nhóm |
+| # | Câu hỏi | Ai | Trả lời / trạng thái |
+|---|---|---|---|
+| 1 | Silver có **giữ nguyên tên 55 cột** như nguồn không? | Thành viên 1 | ✅ (01/12) Giữ nguyên **tên và thứ tự** 55 cột nguồn, thêm `_source_file` để truy vết → Silver có 56 cột. Khớp hợp đồng |
+| 2 | Kiểu của `Label` trong Silver? | Thành viên 1 | ✅ (01/12) `bigint`. Khớp hợp đồng (`long`) |
+| 3 | Quy tắc quarantine ở mục 5.2 có khớp quy tắc Silver không? | Thành viên 1 | ✅ (01/12) Có, với các quy tắc kiểm tra flow và bộ nhãn `0/1` hiện tại: timestamp thiếu hoặc kết thúc trước bắt đầu, `Label` thiếu/sai miền, `Attack` thiếu/rỗng, port/protocol thiếu/ngoài miền, byte/packet âm. Streaming kiểm tra thêm JSON và metadata Kafka. **Nếu sau này đổi mã nhãn, hai bên phải đối chiếu lại** |
+| 4 | Detection/Dashboard cần những cột nào từ đầu ra Streaming? Đọc theo `run_id` mới nhất hay gộp các run? | Thành viên 3 | Chờ trả lời. Đã có bảng tổng hợp mặc định (runbook mục 4) |
+| 5 | Mọi bảng tổng hợp theo giờ đều dùng **UTC**? | Cả nhóm | Chờ xác nhận. Streaming đang dùng UTC |
+| 6 | Đường dẫn và bố cục thư mục Silver mẫu (part_0 + part_10), thời điểm giao | Thành viên 1 | Chờ. Notebook 01 đọc Silver theo cột `_source_file` (xem mục 4) |
 
 ## 7. Rà soát 3 notebook hiện có (tuần 1)
 
