@@ -14,8 +14,8 @@
 | Tên cột và nhãn | Đã áp dụng trên mẫu, chờ nhóm xác nhận | Giữ nguyên tên và thứ tự 55 cột nguồn. `Label` là `bigint` với `0` = Benign, `1` = Attack. `Attack` giữ chuỗi nguồn, kể cả chữ hoa và chữ thường. |
 | Metadata | Đã áp dụng trên mẫu, chờ Thành viên 3 xác nhận | Thêm `_source_file` kiểu `string`, chứa đường dẫn tương đối đến tệp nguồn. Không dùng `Label`, `Attack` hay `_source_file` làm đặc trưng Detection. |
 | Chất lượng Silver | Đã áp dụng trên mẫu, chờ Thành viên 3 xác nhận | Chuẩn hóa hai cột tốc độ về `double`. Đổi `NaN` và vô cực ở các cột `double` thành `NULL`. Giữ thời lượng nguồn, flow thời lượng 0 và bản ghi trùng. |
-| Quarantine | Đã áp dụng trên mẫu, chờ Thành viên 3 xác nhận | Cách ly nếu timestamp thiếu hoặc kết thúc trước bắt đầu, `Label` thiếu hoặc ngoài miền, `Attack` thiếu hoặc rỗng, port/protocol thiếu hoặc ngoài miền, hoặc byte/packet âm. Mỗi dòng cách ly một lần và lưu toàn bộ lý do trong `_error_reasons`. |
-| Đường dẫn bàn giao | Mẫu đã có trên máy, chờ nhóm xác nhận | `data/batch/week1/dev-v1/` |
+| Quarantine | Đã áp dụng trên mẫu, chờ Thành viên 3 xác nhận | Cách ly nếu timestamp thiếu hoặc kết thúc trước bắt đầu, `Label` thiếu hoặc ngoài miền, `Attack` thiếu hoặc rỗng, port/protocol thiếu hoặc ngoài miền, hoặc byte/packet âm. Mỗi dòng cách ly một lần và lưu toàn bộ lý do trong `_error_reasons`. Các kiểm tra cấp flow khớp với Streaming khi dùng mã nhãn 0/1. Streaming kiểm tra thêm JSON và metadata bản tin. |
+| Đường dẫn bàn giao | Đã đưa lên nhánh bàn giao, chờ nhóm xác nhận | `data/batch/week1/dev-v1/` |
 
 ### Khóa nhóm Gold đề xuất
 
@@ -37,7 +37,13 @@ Mỗi bảng dùng `flow_count = count(*)`. Tổng `flow_count` của từng b�
 
 - [Silver Parquet](../data/batch/week1/dev-v1/silver/) chứa **20.000 dòng** và **56 cột**. Spark đọc cả thư mục. Mẫu đã được đọc lại để kiểm tra schema và số dòng.
 - [Manifest của mẫu](../data/batch/week1/dev-v1/manifest.json) ghi schema chi tiết, vị trí Silver và quarantine, số dòng theo tệp và số đếm theo nhãn. Mẫu có 7.937 Benign, 8.705 `DDOS_attack-HOIC` và 3.358 `scanning`.
-- Khi Silver và manifest được đưa lên nhánh bàn giao, Thành viên 2 và 3 có thể checkout nhánh để dùng trực tiếp. Git hiện bỏ qua `data/`, nên cần thêm đích danh hai đầu ra này vào commit. Chờ hai thành viên xác nhận đã đọc được mẫu.
+- Nhánh `batch/week1-silver-handoff` đã chứa Silver và manifest. Manifest cũng mô tả đầu ra `quarantine/` do job tạo. Mẫu có 0 dòng cách ly, nên nhánh chỉ bàn giao dữ liệu Silver và manifest.
+- Để kiểm tra trong phiên PySpark đang chạy từ thư mục gốc của repo, dùng lệnh sau. Kết quả mong đợi là 20.000 dòng và 56 cột. Chờ Thành viên 2 và 3 xác nhận đọc được mẫu.
+
+```python
+silver = spark.read.parquet("data/batch/week1/dev-v1/silver")
+print(silver.count(), len(silver.columns))
+```
 
 ## Môi trường cho phép đo tuần 2
 
@@ -56,7 +62,7 @@ Thành viên dùng mẫu bàn giao có thể đọc trực tiếp Parquet. Lện
 ```bash
 PYSPARK_PYTHON="$(command -v python)" SPARK_LOCAL_IP=127.0.0.1 \
   PYSPARK_SUBMIT_ARGS='--master local[2] --driver-memory 1g pyspark-shell' \
-  python -m src.batch.week1
+  python -m src.batch.week1 --output-dir data/batch/week1/dev-rebuild
 ```
 
 `--source-dir` mặc định là `data/raw/bigflow`. `--output-dir` mặc định là `data/batch/week1/dev-v1`. Chọn một đường dẫn đầu ra mới khi chạy lại để giữ phiên bản mẫu đã bàn giao.
