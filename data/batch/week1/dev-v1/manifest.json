@@ -1,0 +1,1348 @@
+{
+  "dataset": "BigFlow-NIDS V2",
+  "dataset_doi": "10.17632/nv729tbdgz.2",
+  "created_at_utc": "2026-11-30T15:08:29.558901+00:00",
+  "spark_version": "3.5.7",
+  "source_root_relative_to_run": "../../../raw/bigflow",
+  "source_rows": 66935021,
+  "source_files": [
+    {
+      "path": "BigFlow-NIDS-V2-Merged-Parquet/BigFlow-NIDS-V2-Merged-Parquet/merged_part_0.parquet",
+      "bytes": 30955249,
+      "rows": 1000000,
+      "schema_group": {
+        "DST_TO_SRC_SECOND_BYTES": "bigint",
+        "SRC_TO_DST_SECOND_BYTES": "bigint"
+      }
+    },
+    {
+      "path": "BigFlow-NIDS-V2-Merged-Parquet/BigFlow-NIDS-V2-Merged-Parquet/merged_part_1.parquet",
+      "bytes": 40912624,
+      "rows": 1000000,
+      "schema_group": {
+        "DST_TO_SRC_SECOND_BYTES": "bigint",
+        "SRC_TO_DST_SECOND_BYTES": "bigint"
+      }
+    },
+    {
+      "path": "BigFlow-NIDS-V2-Merged-Parquet/BigFlow-NIDS-V2-Merged-Parquet/merged_part_10.parquet",
+      "bytes": 63244684,
+      "rows": 1000000,
+      "schema_group": {
+        "DST_TO_SRC_SECOND_BYTES": "double",
+        "SRC_TO_DST_SECOND_BYTES": "double"
+      }
+    },
+    {
+      "path": "BigFlow-NIDS-V2-Merged-Parquet/BigFlow-NIDS-V2-Merged-Parquet/merged_part_11.parquet",
+      "bytes": 35709227,
+      "rows": 1000000,
+      "schema_group": {
+        "DST_TO_SRC_SECOND_BYTES": "double",
+        "SRC_TO_DST_SECOND_BYTES": "double"
+      }
+    },
+    {
+      "path": "BigFlow-NIDS-V2-Merged-Parquet/BigFlow-NIDS-V2-Merged-Parquet/merged_part_12.parquet",
+      "bytes": 40478090,
+      "rows": 1000000,
+      "schema_group": {
+        "DST_TO_SRC_SECOND_BYTES": "bigint",
+        "SRC_TO_DST_SECOND_BYTES": "bigint"
+      }
+    },
+    {
+      "path": "BigFlow-NIDS-V2-Merged-Parquet/BigFlow-NIDS-V2-Merged-Parquet/merged_part_13.parquet",
+      "bytes": 39788955,
+      "rows": 1000000,
+      "schema_group": {
+        "DST_TO_SRC_SECOND_BYTES": "double",
+        "SRC_TO_DST_SECOND_BYTES": "double"
+      }
+    },
+    {
+      "path": "BigFlow-NIDS-V2-Merged-Parquet/BigFlow-NIDS-V2-Merged-Parquet/merged_part_14.parquet",
+      "bytes": 38255777,
+      "rows": 1000000,
+      "schema_group": {
+        "DST_TO_SRC_SECOND_BYTES": "double",
+        "SRC_TO_DST_SECOND_BYTES": "double"
+      }
+    },
+    {
+      "path": "BigFlow-NIDS-V2-Merged-Parquet/BigFlow-NIDS-V2-Merged-Parquet/merged_part_15.parquet",
+      "bytes": 62907849,
+      "rows": 1000000,
+      "schema_group": {
+        "DST_TO_SRC_SECOND_BYTES": "double",
+        "SRC_TO_DST_SECOND_BYTES": "double"
+      }
+    },
+    {
+      "path": "BigFlow-NIDS-V2-Merged-Parquet/BigFlow-NIDS-V2-Merged-Parquet/merged_part_16.parquet",
+      "bytes": 57151900,
+      "rows": 1000000,
+      "schema_group": {
+        "DST_TO_SRC_SECOND_BYTES": "double",
+        "SRC_TO_DST_SECOND_BYTES": "double"
+      }
+    },
+    {
+      "path": "BigFlow-NIDS-V2-Merged-Parquet/BigFlow-NIDS-V2-Merged-Parquet/merged_part_17.parquet",
+      "bytes": 34182362,
+      "rows": 1000000,
+      "schema_group": {
+        "DST_TO_SRC_SECOND_BYTES": "bigint",
+        "SRC_TO_DST_SECOND_BYTES": "bigint"
+      }
+    },
+    {
+      "path": "BigFlow-NIDS-V2-Merged-Parquet/BigFlow-NIDS-V2-Merged-Parquet/merged_part_18.parquet",
+      "bytes": 41199833,
+      "rows": 1000000,
+      "schema_group": {
+        "DST_TO_SRC_SECOND_BYTES": "double",
+        "SRC_TO_DST_SECOND_BYTES": "double"
+      }
+    },
+    {
+      "path": "BigFlow-NIDS-V2-Merged-Parquet/BigFlow-NIDS-V2-Merged-Parquet/merged_part_19.parquet",
+      "bytes": 34626064,
+      "rows": 1000000,
+      "schema_group": {
+        "DST_TO_SRC_SECOND_BYTES": "double",
+        "SRC_TO_DST_SECOND_BYTES": "double"
+      }
+    },
+    {
+      "path": "BigFlow-NIDS-V2-Merged-Parquet/BigFlow-NIDS-V2-Merged-Parquet/merged_part_2.parquet",
+      "bytes": 37694058,
+      "rows": 1000000,
+      "schema_group": {
+        "DST_TO_SRC_SECOND_BYTES": "double",
+        "SRC_TO_DST_SECOND_BYTES": "double"
+      }
+    },
+    {
+      "path": "BigFlow-NIDS-V2-Merged-Parquet/BigFlow-NIDS-V2-Merged-Parquet/merged_part_20.parquet",
+      "bytes": 49115391,
+      "rows": 1000000,
+      "schema_group": {
+        "DST_TO_SRC_SECOND_BYTES": "double",
+        "SRC_TO_DST_SECOND_BYTES": "double"
+      }
+    },
+    {
+      "path": "BigFlow-NIDS-V2-Merged-Parquet/BigFlow-NIDS-V2-Merged-Parquet/merged_part_21.parquet",
+      "bytes": 62437153,
+      "rows": 1000000,
+      "schema_group": {
+        "DST_TO_SRC_SECOND_BYTES": "double",
+        "SRC_TO_DST_SECOND_BYTES": "double"
+      }
+    },
+    {
+      "path": "BigFlow-NIDS-V2-Merged-Parquet/BigFlow-NIDS-V2-Merged-Parquet/merged_part_22.parquet",
+      "bytes": 41801237,
+      "rows": 1000000,
+      "schema_group": {
+        "DST_TO_SRC_SECOND_BYTES": "double",
+        "SRC_TO_DST_SECOND_BYTES": "double"
+      }
+    },
+    {
+      "path": "BigFlow-NIDS-V2-Merged-Parquet/BigFlow-NIDS-V2-Merged-Parquet/merged_part_23.parquet",
+      "bytes": 38024190,
+      "rows": 1000000,
+      "schema_group": {
+        "DST_TO_SRC_SECOND_BYTES": "bigint",
+        "SRC_TO_DST_SECOND_BYTES": "bigint"
+      }
+    },
+    {
+      "path": "BigFlow-NIDS-V2-Merged-Parquet/BigFlow-NIDS-V2-Merged-Parquet/merged_part_24.parquet",
+      "bytes": 42748787,
+      "rows": 1000000,
+      "schema_group": {
+        "DST_TO_SRC_SECOND_BYTES": "double",
+        "SRC_TO_DST_SECOND_BYTES": "double"
+      }
+    },
+    {
+      "path": "BigFlow-NIDS-V2-Merged-Parquet/BigFlow-NIDS-V2-Merged-Parquet/merged_part_25.parquet",
+      "bytes": 32878874,
+      "rows": 1000000,
+      "schema_group": {
+        "DST_TO_SRC_SECOND_BYTES": "double",
+        "SRC_TO_DST_SECOND_BYTES": "double"
+      }
+    },
+    {
+      "path": "BigFlow-NIDS-V2-Merged-Parquet/BigFlow-NIDS-V2-Merged-Parquet/merged_part_26.parquet",
+      "bytes": 61752984,
+      "rows": 1000000,
+      "schema_group": {
+        "DST_TO_SRC_SECOND_BYTES": "double",
+        "SRC_TO_DST_SECOND_BYTES": "double"
+      }
+    },
+    {
+      "path": "BigFlow-NIDS-V2-Merged-Parquet/BigFlow-NIDS-V2-Merged-Parquet/merged_part_27.parquet",
+      "bytes": 62740095,
+      "rows": 1000000,
+      "schema_group": {
+        "DST_TO_SRC_SECOND_BYTES": "double",
+        "SRC_TO_DST_SECOND_BYTES": "double"
+      }
+    },
+    {
+      "path": "BigFlow-NIDS-V2-Merged-Parquet/BigFlow-NIDS-V2-Merged-Parquet/merged_part_28.parquet",
+      "bytes": 32193179,
+      "rows": 1000000,
+      "schema_group": {
+        "DST_TO_SRC_SECOND_BYTES": "bigint",
+        "SRC_TO_DST_SECOND_BYTES": "bigint"
+      }
+    },
+    {
+      "path": "BigFlow-NIDS-V2-Merged-Parquet/BigFlow-NIDS-V2-Merged-Parquet/merged_part_29.parquet",
+      "bytes": 42992648,
+      "rows": 1000000,
+      "schema_group": {
+        "DST_TO_SRC_SECOND_BYTES": "double",
+        "SRC_TO_DST_SECOND_BYTES": "double"
+      }
+    },
+    {
+      "path": "BigFlow-NIDS-V2-Merged-Parquet/BigFlow-NIDS-V2-Merged-Parquet/merged_part_3.parquet",
+      "bytes": 42482754,
+      "rows": 1000000,
+      "schema_group": {
+        "DST_TO_SRC_SECOND_BYTES": "double",
+        "SRC_TO_DST_SECOND_BYTES": "double"
+      }
+    },
+    {
+      "path": "BigFlow-NIDS-V2-Merged-Parquet/BigFlow-NIDS-V2-Merged-Parquet/merged_part_30.parquet",
+      "bytes": 35145814,
+      "rows": 1000000,
+      "schema_group": {
+        "DST_TO_SRC_SECOND_BYTES": "double",
+        "SRC_TO_DST_SECOND_BYTES": "double"
+      }
+    },
+    {
+      "path": "BigFlow-NIDS-V2-Merged-Parquet/BigFlow-NIDS-V2-Merged-Parquet/merged_part_31.parquet",
+      "bytes": 44788289,
+      "rows": 1000000,
+      "schema_group": {
+        "DST_TO_SRC_SECOND_BYTES": "double",
+        "SRC_TO_DST_SECOND_BYTES": "double"
+      }
+    },
+    {
+      "path": "BigFlow-NIDS-V2-Merged-Parquet/BigFlow-NIDS-V2-Merged-Parquet/merged_part_32.parquet",
+      "bytes": 62986329,
+      "rows": 1000000,
+      "schema_group": {
+        "DST_TO_SRC_SECOND_BYTES": "double",
+        "SRC_TO_DST_SECOND_BYTES": "double"
+      }
+    },
+    {
+      "path": "BigFlow-NIDS-V2-Merged-Parquet/BigFlow-NIDS-V2-Merged-Parquet/merged_part_33.parquet",
+      "bytes": 47573104,
+      "rows": 1000000,
+      "schema_group": {
+        "DST_TO_SRC_SECOND_BYTES": "double",
+        "SRC_TO_DST_SECOND_BYTES": "double"
+      }
+    },
+    {
+      "path": "BigFlow-NIDS-V2-Merged-Parquet/BigFlow-NIDS-V2-Merged-Parquet/merged_part_34.parquet",
+      "bytes": 36710597,
+      "rows": 1000000,
+      "schema_group": {
+        "DST_TO_SRC_SECOND_BYTES": "bigint",
+        "SRC_TO_DST_SECOND_BYTES": "bigint"
+      }
+    },
+    {
+      "path": "BigFlow-NIDS-V2-Merged-Parquet/BigFlow-NIDS-V2-Merged-Parquet/merged_part_35.parquet",
+      "bytes": 42526843,
+      "rows": 1000000,
+      "schema_group": {
+        "DST_TO_SRC_SECOND_BYTES": "double",
+        "SRC_TO_DST_SECOND_BYTES": "double"
+      }
+    },
+    {
+      "path": "BigFlow-NIDS-V2-Merged-Parquet/BigFlow-NIDS-V2-Merged-Parquet/merged_part_36.parquet",
+      "bytes": 32202500,
+      "rows": 1000000,
+      "schema_group": {
+        "DST_TO_SRC_SECOND_BYTES": "double",
+        "SRC_TO_DST_SECOND_BYTES": "double"
+      }
+    },
+    {
+      "path": "BigFlow-NIDS-V2-Merged-Parquet/BigFlow-NIDS-V2-Merged-Parquet/merged_part_37.parquet",
+      "bytes": 57357282,
+      "rows": 1000000,
+      "schema_group": {
+        "DST_TO_SRC_SECOND_BYTES": "double",
+        "SRC_TO_DST_SECOND_BYTES": "double"
+      }
+    },
+    {
+      "path": "BigFlow-NIDS-V2-Merged-Parquet/BigFlow-NIDS-V2-Merged-Parquet/merged_part_38.parquet",
+      "bytes": 65896885,
+      "rows": 1000000,
+      "schema_group": {
+        "DST_TO_SRC_SECOND_BYTES": "double",
+        "SRC_TO_DST_SECOND_BYTES": "double"
+      }
+    },
+    {
+      "path": "BigFlow-NIDS-V2-Merged-Parquet/BigFlow-NIDS-V2-Merged-Parquet/merged_part_39.parquet",
+      "bytes": 33150919,
+      "rows": 1000000,
+      "schema_group": {
+        "DST_TO_SRC_SECOND_BYTES": "double",
+        "SRC_TO_DST_SECOND_BYTES": "double"
+      }
+    },
+    {
+      "path": "BigFlow-NIDS-V2-Merged-Parquet/BigFlow-NIDS-V2-Merged-Parquet/merged_part_4.parquet",
+      "bytes": 62311471,
+      "rows": 1000000,
+      "schema_group": {
+        "DST_TO_SRC_SECOND_BYTES": "bigint",
+        "SRC_TO_DST_SECOND_BYTES": "bigint"
+      }
+    },
+    {
+      "path": "BigFlow-NIDS-V2-Merged-Parquet/BigFlow-NIDS-V2-Merged-Parquet/merged_part_40.parquet",
+      "bytes": 40127459,
+      "rows": 1000000,
+      "schema_group": {
+        "DST_TO_SRC_SECOND_BYTES": "bigint",
+        "SRC_TO_DST_SECOND_BYTES": "bigint"
+      }
+    },
+    {
+      "path": "BigFlow-NIDS-V2-Merged-Parquet/BigFlow-NIDS-V2-Merged-Parquet/merged_part_41.parquet",
+      "bytes": 38289253,
+      "rows": 1000000,
+      "schema_group": {
+        "DST_TO_SRC_SECOND_BYTES": "double",
+        "SRC_TO_DST_SECOND_BYTES": "double"
+      }
+    },
+    {
+      "path": "BigFlow-NIDS-V2-Merged-Parquet/BigFlow-NIDS-V2-Merged-Parquet/merged_part_42.parquet",
+      "bytes": 41493609,
+      "rows": 1000000,
+      "schema_group": {
+        "DST_TO_SRC_SECOND_BYTES": "double",
+        "SRC_TO_DST_SECOND_BYTES": "double"
+      }
+    },
+    {
+      "path": "BigFlow-NIDS-V2-Merged-Parquet/BigFlow-NIDS-V2-Merged-Parquet/merged_part_43.parquet",
+      "bytes": 62642833,
+      "rows": 1000000,
+      "schema_group": {
+        "DST_TO_SRC_SECOND_BYTES": "double",
+        "SRC_TO_DST_SECOND_BYTES": "double"
+      }
+    },
+    {
+      "path": "BigFlow-NIDS-V2-Merged-Parquet/BigFlow-NIDS-V2-Merged-Parquet/merged_part_44.parquet",
+      "bytes": 53051762,
+      "rows": 1000000,
+      "schema_group": {
+        "DST_TO_SRC_SECOND_BYTES": "double",
+        "SRC_TO_DST_SECOND_BYTES": "double"
+      }
+    },
+    {
+      "path": "BigFlow-NIDS-V2-Merged-Parquet/BigFlow-NIDS-V2-Merged-Parquet/merged_part_45.parquet",
+      "bytes": 35583965,
+      "rows": 1000000,
+      "schema_group": {
+        "DST_TO_SRC_SECOND_BYTES": "bigint",
+        "SRC_TO_DST_SECOND_BYTES": "bigint"
+      }
+    },
+    {
+      "path": "BigFlow-NIDS-V2-Merged-Parquet/BigFlow-NIDS-V2-Merged-Parquet/merged_part_46.parquet",
+      "bytes": 41860782,
+      "rows": 1000000,
+      "schema_group": {
+        "DST_TO_SRC_SECOND_BYTES": "double",
+        "SRC_TO_DST_SECOND_BYTES": "double"
+      }
+    },
+    {
+      "path": "BigFlow-NIDS-V2-Merged-Parquet/BigFlow-NIDS-V2-Merged-Parquet/merged_part_47.parquet",
+      "bytes": 32850651,
+      "rows": 1000000,
+      "schema_group": {
+        "DST_TO_SRC_SECOND_BYTES": "double",
+        "SRC_TO_DST_SECOND_BYTES": "double"
+      }
+    },
+    {
+      "path": "BigFlow-NIDS-V2-Merged-Parquet/BigFlow-NIDS-V2-Merged-Parquet/merged_part_48.parquet",
+      "bytes": 53272317,
+      "rows": 1000000,
+      "schema_group": {
+        "DST_TO_SRC_SECOND_BYTES": "double",
+        "SRC_TO_DST_SECOND_BYTES": "double"
+      }
+    },
+    {
+      "path": "BigFlow-NIDS-V2-Merged-Parquet/BigFlow-NIDS-V2-Merged-Parquet/merged_part_49.parquet",
+      "bytes": 62402946,
+      "rows": 1000000,
+      "schema_group": {
+        "DST_TO_SRC_SECOND_BYTES": "double",
+        "SRC_TO_DST_SECOND_BYTES": "double"
+      }
+    },
+    {
+      "path": "BigFlow-NIDS-V2-Merged-Parquet/BigFlow-NIDS-V2-Merged-Parquet/merged_part_5.parquet",
+      "bytes": 51058208,
+      "rows": 1000000,
+      "schema_group": {
+        "DST_TO_SRC_SECOND_BYTES": "double",
+        "SRC_TO_DST_SECOND_BYTES": "double"
+      }
+    },
+    {
+      "path": "BigFlow-NIDS-V2-Merged-Parquet/BigFlow-NIDS-V2-Merged-Parquet/merged_part_50.parquet",
+      "bytes": 37636139,
+      "rows": 1000000,
+      "schema_group": {
+        "DST_TO_SRC_SECOND_BYTES": "double",
+        "SRC_TO_DST_SECOND_BYTES": "double"
+      }
+    },
+    {
+      "path": "BigFlow-NIDS-V2-Merged-Parquet/BigFlow-NIDS-V2-Merged-Parquet/merged_part_51.parquet",
+      "bytes": 39799774,
+      "rows": 1000000,
+      "schema_group": {
+        "DST_TO_SRC_SECOND_BYTES": "bigint",
+        "SRC_TO_DST_SECOND_BYTES": "bigint"
+      }
+    },
+    {
+      "path": "BigFlow-NIDS-V2-Merged-Parquet/BigFlow-NIDS-V2-Merged-Parquet/merged_part_52.parquet",
+      "bytes": 40873405,
+      "rows": 1000000,
+      "schema_group": {
+        "DST_TO_SRC_SECOND_BYTES": "double",
+        "SRC_TO_DST_SECOND_BYTES": "double"
+      }
+    },
+    {
+      "path": "BigFlow-NIDS-V2-Merged-Parquet/BigFlow-NIDS-V2-Merged-Parquet/merged_part_53.parquet",
+      "bytes": 36484666,
+      "rows": 1000000,
+      "schema_group": {
+        "DST_TO_SRC_SECOND_BYTES": "double",
+        "SRC_TO_DST_SECOND_BYTES": "double"
+      }
+    },
+    {
+      "path": "BigFlow-NIDS-V2-Merged-Parquet/BigFlow-NIDS-V2-Merged-Parquet/merged_part_54.parquet",
+      "bytes": 62906755,
+      "rows": 1000000,
+      "schema_group": {
+        "DST_TO_SRC_SECOND_BYTES": "double",
+        "SRC_TO_DST_SECOND_BYTES": "double"
+      }
+    },
+    {
+      "path": "BigFlow-NIDS-V2-Merged-Parquet/BigFlow-NIDS-V2-Merged-Parquet/merged_part_55.parquet",
+      "bytes": 58878244,
+      "rows": 1000000,
+      "schema_group": {
+        "DST_TO_SRC_SECOND_BYTES": "double",
+        "SRC_TO_DST_SECOND_BYTES": "double"
+      }
+    },
+    {
+      "path": "BigFlow-NIDS-V2-Merged-Parquet/BigFlow-NIDS-V2-Merged-Parquet/merged_part_56.parquet",
+      "bytes": 33597162,
+      "rows": 1000000,
+      "schema_group": {
+        "DST_TO_SRC_SECOND_BYTES": "bigint",
+        "SRC_TO_DST_SECOND_BYTES": "bigint"
+      }
+    },
+    {
+      "path": "BigFlow-NIDS-V2-Merged-Parquet/BigFlow-NIDS-V2-Merged-Parquet/merged_part_57.parquet",
+      "bytes": 42218987,
+      "rows": 1000000,
+      "schema_group": {
+        "DST_TO_SRC_SECOND_BYTES": "double",
+        "SRC_TO_DST_SECOND_BYTES": "double"
+      }
+    },
+    {
+      "path": "BigFlow-NIDS-V2-Merged-Parquet/BigFlow-NIDS-V2-Merged-Parquet/merged_part_58.parquet",
+      "bytes": 33807816,
+      "rows": 1000000,
+      "schema_group": {
+        "DST_TO_SRC_SECOND_BYTES": "double",
+        "SRC_TO_DST_SECOND_BYTES": "double"
+      }
+    },
+    {
+      "path": "BigFlow-NIDS-V2-Merged-Parquet/BigFlow-NIDS-V2-Merged-Parquet/merged_part_59.parquet",
+      "bytes": 47950471,
+      "rows": 1000000,
+      "schema_group": {
+        "DST_TO_SRC_SECOND_BYTES": "double",
+        "SRC_TO_DST_SECOND_BYTES": "double"
+      }
+    },
+    {
+      "path": "BigFlow-NIDS-V2-Merged-Parquet/BigFlow-NIDS-V2-Merged-Parquet/merged_part_6.parquet",
+      "bytes": 36013238,
+      "rows": 1000000,
+      "schema_group": {
+        "DST_TO_SRC_SECOND_BYTES": "bigint",
+        "SRC_TO_DST_SECOND_BYTES": "bigint"
+      }
+    },
+    {
+      "path": "BigFlow-NIDS-V2-Merged-Parquet/BigFlow-NIDS-V2-Merged-Parquet/merged_part_60.parquet",
+      "bytes": 62221936,
+      "rows": 1000000,
+      "schema_group": {
+        "DST_TO_SRC_SECOND_BYTES": "double",
+        "SRC_TO_DST_SECOND_BYTES": "double"
+      }
+    },
+    {
+      "path": "BigFlow-NIDS-V2-Merged-Parquet/BigFlow-NIDS-V2-Merged-Parquet/merged_part_61.parquet",
+      "bytes": 43494349,
+      "rows": 1000000,
+      "schema_group": {
+        "DST_TO_SRC_SECOND_BYTES": "double",
+        "SRC_TO_DST_SECOND_BYTES": "double"
+      }
+    },
+    {
+      "path": "BigFlow-NIDS-V2-Merged-Parquet/BigFlow-NIDS-V2-Merged-Parquet/merged_part_62.parquet",
+      "bytes": 37412648,
+      "rows": 1000000,
+      "schema_group": {
+        "DST_TO_SRC_SECOND_BYTES": "bigint",
+        "SRC_TO_DST_SECOND_BYTES": "bigint"
+      }
+    },
+    {
+      "path": "BigFlow-NIDS-V2-Merged-Parquet/BigFlow-NIDS-V2-Merged-Parquet/merged_part_63.parquet",
+      "bytes": 42930105,
+      "rows": 1000000,
+      "schema_group": {
+        "DST_TO_SRC_SECOND_BYTES": "double",
+        "SRC_TO_DST_SECOND_BYTES": "double"
+      }
+    },
+    {
+      "path": "BigFlow-NIDS-V2-Merged-Parquet/BigFlow-NIDS-V2-Merged-Parquet/merged_part_64.parquet",
+      "bytes": 32336278,
+      "rows": 1000000,
+      "schema_group": {
+        "DST_TO_SRC_SECOND_BYTES": "double",
+        "SRC_TO_DST_SECOND_BYTES": "double"
+      }
+    },
+    {
+      "path": "BigFlow-NIDS-V2-Merged-Parquet/BigFlow-NIDS-V2-Merged-Parquet/merged_part_65.parquet",
+      "bytes": 60542374,
+      "rows": 1000000,
+      "schema_group": {
+        "DST_TO_SRC_SECOND_BYTES": "double",
+        "SRC_TO_DST_SECOND_BYTES": "double"
+      }
+    },
+    {
+      "path": "BigFlow-NIDS-V2-Merged-Parquet/BigFlow-NIDS-V2-Merged-Parquet/merged_part_66.parquet",
+      "bytes": 62368334,
+      "rows": 935021,
+      "schema_group": {
+        "DST_TO_SRC_SECOND_BYTES": "double",
+        "SRC_TO_DST_SECOND_BYTES": "double"
+      }
+    },
+    {
+      "path": "BigFlow-NIDS-V2-Merged-Parquet/BigFlow-NIDS-V2-Merged-Parquet/merged_part_7.parquet",
+      "bytes": 41996024,
+      "rows": 1000000,
+      "schema_group": {
+        "DST_TO_SRC_SECOND_BYTES": "double",
+        "SRC_TO_DST_SECOND_BYTES": "double"
+      }
+    },
+    {
+      "path": "BigFlow-NIDS-V2-Merged-Parquet/BigFlow-NIDS-V2-Merged-Parquet/merged_part_8.parquet",
+      "bytes": 32661257,
+      "rows": 1000000,
+      "schema_group": {
+        "DST_TO_SRC_SECOND_BYTES": "double",
+        "SRC_TO_DST_SECOND_BYTES": "double"
+      }
+    },
+    {
+      "path": "BigFlow-NIDS-V2-Merged-Parquet/BigFlow-NIDS-V2-Merged-Parquet/merged_part_9.parquet",
+      "bytes": 54779170,
+      "rows": 1000000,
+      "schema_group": {
+        "DST_TO_SRC_SECOND_BYTES": "double",
+        "SRC_TO_DST_SECOND_BYTES": "double"
+      }
+    }
+  ],
+  "sample_method": "Up to rows_per_file physical input rows per representative file; integration fixture",
+  "rows_per_file": 10000,
+  "counts_by_source": [
+    {
+      "_source_file": "BigFlow-NIDS-V2-Merged-Parquet/BigFlow-NIDS-V2-Merged-Parquet/merged_part_0.parquet",
+      "sample_rows": 10000,
+      "silver_rows": 10000,
+      "quarantine_rows": 0
+    },
+    {
+      "_source_file": "BigFlow-NIDS-V2-Merged-Parquet/BigFlow-NIDS-V2-Merged-Parquet/merged_part_10.parquet",
+      "sample_rows": 10000,
+      "silver_rows": 10000,
+      "quarantine_rows": 0
+    }
+  ],
+  "silver_label_counts": [
+    {
+      "Label": 0,
+      "Attack": "Benign",
+      "count": 7937
+    },
+    {
+      "Label": 1,
+      "Attack": "DDOS_attack-HOIC",
+      "count": 8705
+    },
+    {
+      "Label": 1,
+      "Attack": "scanning",
+      "count": 3358
+    }
+  ],
+  "label_policy": {
+    "benign": 0,
+    "attack": 1
+  },
+  "silver": {
+    "path": "silver",
+    "schema": {
+      "type": "struct",
+      "fields": [
+        {
+          "name": "FLOW_START_MILLISECONDS",
+          "type": "long",
+          "nullable": true,
+          "metadata": {}
+        },
+        {
+          "name": "FLOW_END_MILLISECONDS",
+          "type": "long",
+          "nullable": true,
+          "metadata": {}
+        },
+        {
+          "name": "IPV4_SRC_ADDR",
+          "type": "string",
+          "nullable": true,
+          "metadata": {}
+        },
+        {
+          "name": "L4_SRC_PORT",
+          "type": "long",
+          "nullable": true,
+          "metadata": {}
+        },
+        {
+          "name": "IPV4_DST_ADDR",
+          "type": "string",
+          "nullable": true,
+          "metadata": {}
+        },
+        {
+          "name": "L4_DST_PORT",
+          "type": "long",
+          "nullable": true,
+          "metadata": {}
+        },
+        {
+          "name": "PROTOCOL",
+          "type": "long",
+          "nullable": true,
+          "metadata": {}
+        },
+        {
+          "name": "L7_PROTO",
+          "type": "double",
+          "nullable": true,
+          "metadata": {}
+        },
+        {
+          "name": "IN_BYTES",
+          "type": "long",
+          "nullable": true,
+          "metadata": {}
+        },
+        {
+          "name": "IN_PKTS",
+          "type": "long",
+          "nullable": true,
+          "metadata": {}
+        },
+        {
+          "name": "OUT_BYTES",
+          "type": "long",
+          "nullable": true,
+          "metadata": {}
+        },
+        {
+          "name": "OUT_PKTS",
+          "type": "long",
+          "nullable": true,
+          "metadata": {}
+        },
+        {
+          "name": "TCP_FLAGS",
+          "type": "long",
+          "nullable": true,
+          "metadata": {}
+        },
+        {
+          "name": "CLIENT_TCP_FLAGS",
+          "type": "long",
+          "nullable": true,
+          "metadata": {}
+        },
+        {
+          "name": "SERVER_TCP_FLAGS",
+          "type": "long",
+          "nullable": true,
+          "metadata": {}
+        },
+        {
+          "name": "FLOW_DURATION_MILLISECONDS",
+          "type": "long",
+          "nullable": true,
+          "metadata": {}
+        },
+        {
+          "name": "DURATION_IN",
+          "type": "long",
+          "nullable": true,
+          "metadata": {}
+        },
+        {
+          "name": "DURATION_OUT",
+          "type": "long",
+          "nullable": true,
+          "metadata": {}
+        },
+        {
+          "name": "MIN_TTL",
+          "type": "long",
+          "nullable": true,
+          "metadata": {}
+        },
+        {
+          "name": "MAX_TTL",
+          "type": "long",
+          "nullable": true,
+          "metadata": {}
+        },
+        {
+          "name": "LONGEST_FLOW_PKT",
+          "type": "long",
+          "nullable": true,
+          "metadata": {}
+        },
+        {
+          "name": "SHORTEST_FLOW_PKT",
+          "type": "long",
+          "nullable": true,
+          "metadata": {}
+        },
+        {
+          "name": "MIN_IP_PKT_LEN",
+          "type": "long",
+          "nullable": true,
+          "metadata": {}
+        },
+        {
+          "name": "MAX_IP_PKT_LEN",
+          "type": "long",
+          "nullable": true,
+          "metadata": {}
+        },
+        {
+          "name": "SRC_TO_DST_SECOND_BYTES",
+          "type": "double",
+          "nullable": true,
+          "metadata": {}
+        },
+        {
+          "name": "DST_TO_SRC_SECOND_BYTES",
+          "type": "double",
+          "nullable": true,
+          "metadata": {}
+        },
+        {
+          "name": "RETRANSMITTED_IN_BYTES",
+          "type": "long",
+          "nullable": true,
+          "metadata": {}
+        },
+        {
+          "name": "RETRANSMITTED_IN_PKTS",
+          "type": "long",
+          "nullable": true,
+          "metadata": {}
+        },
+        {
+          "name": "RETRANSMITTED_OUT_BYTES",
+          "type": "long",
+          "nullable": true,
+          "metadata": {}
+        },
+        {
+          "name": "RETRANSMITTED_OUT_PKTS",
+          "type": "long",
+          "nullable": true,
+          "metadata": {}
+        },
+        {
+          "name": "SRC_TO_DST_AVG_THROUGHPUT",
+          "type": "long",
+          "nullable": true,
+          "metadata": {}
+        },
+        {
+          "name": "DST_TO_SRC_AVG_THROUGHPUT",
+          "type": "long",
+          "nullable": true,
+          "metadata": {}
+        },
+        {
+          "name": "NUM_PKTS_UP_TO_128_BYTES",
+          "type": "long",
+          "nullable": true,
+          "metadata": {}
+        },
+        {
+          "name": "NUM_PKTS_128_TO_256_BYTES",
+          "type": "long",
+          "nullable": true,
+          "metadata": {}
+        },
+        {
+          "name": "NUM_PKTS_256_TO_512_BYTES",
+          "type": "long",
+          "nullable": true,
+          "metadata": {}
+        },
+        {
+          "name": "NUM_PKTS_512_TO_1024_BYTES",
+          "type": "long",
+          "nullable": true,
+          "metadata": {}
+        },
+        {
+          "name": "NUM_PKTS_1024_TO_1514_BYTES",
+          "type": "long",
+          "nullable": true,
+          "metadata": {}
+        },
+        {
+          "name": "TCP_WIN_MAX_IN",
+          "type": "long",
+          "nullable": true,
+          "metadata": {}
+        },
+        {
+          "name": "TCP_WIN_MAX_OUT",
+          "type": "long",
+          "nullable": true,
+          "metadata": {}
+        },
+        {
+          "name": "ICMP_TYPE",
+          "type": "long",
+          "nullable": true,
+          "metadata": {}
+        },
+        {
+          "name": "ICMP_IPV4_TYPE",
+          "type": "long",
+          "nullable": true,
+          "metadata": {}
+        },
+        {
+          "name": "DNS_QUERY_ID",
+          "type": "long",
+          "nullable": true,
+          "metadata": {}
+        },
+        {
+          "name": "DNS_QUERY_TYPE",
+          "type": "long",
+          "nullable": true,
+          "metadata": {}
+        },
+        {
+          "name": "DNS_TTL_ANSWER",
+          "type": "long",
+          "nullable": true,
+          "metadata": {}
+        },
+        {
+          "name": "FTP_COMMAND_RET_CODE",
+          "type": "long",
+          "nullable": true,
+          "metadata": {}
+        },
+        {
+          "name": "SRC_TO_DST_IAT_MIN",
+          "type": "long",
+          "nullable": true,
+          "metadata": {}
+        },
+        {
+          "name": "SRC_TO_DST_IAT_MAX",
+          "type": "long",
+          "nullable": true,
+          "metadata": {}
+        },
+        {
+          "name": "SRC_TO_DST_IAT_AVG",
+          "type": "long",
+          "nullable": true,
+          "metadata": {}
+        },
+        {
+          "name": "SRC_TO_DST_IAT_STDDEV",
+          "type": "long",
+          "nullable": true,
+          "metadata": {}
+        },
+        {
+          "name": "DST_TO_SRC_IAT_MIN",
+          "type": "long",
+          "nullable": true,
+          "metadata": {}
+        },
+        {
+          "name": "DST_TO_SRC_IAT_MAX",
+          "type": "long",
+          "nullable": true,
+          "metadata": {}
+        },
+        {
+          "name": "DST_TO_SRC_IAT_AVG",
+          "type": "long",
+          "nullable": true,
+          "metadata": {}
+        },
+        {
+          "name": "DST_TO_SRC_IAT_STDDEV",
+          "type": "long",
+          "nullable": true,
+          "metadata": {}
+        },
+        {
+          "name": "Label",
+          "type": "long",
+          "nullable": true,
+          "metadata": {}
+        },
+        {
+          "name": "Attack",
+          "type": "string",
+          "nullable": true,
+          "metadata": {}
+        },
+        {
+          "name": "_source_file",
+          "type": "string",
+          "nullable": false,
+          "metadata": {}
+        }
+      ]
+    }
+  },
+  "quarantine": {
+    "path": "quarantine",
+    "schema": {
+      "type": "struct",
+      "fields": [
+        {
+          "name": "FLOW_START_MILLISECONDS",
+          "type": "long",
+          "nullable": true,
+          "metadata": {}
+        },
+        {
+          "name": "FLOW_END_MILLISECONDS",
+          "type": "long",
+          "nullable": true,
+          "metadata": {}
+        },
+        {
+          "name": "IPV4_SRC_ADDR",
+          "type": "string",
+          "nullable": true,
+          "metadata": {}
+        },
+        {
+          "name": "L4_SRC_PORT",
+          "type": "long",
+          "nullable": true,
+          "metadata": {}
+        },
+        {
+          "name": "IPV4_DST_ADDR",
+          "type": "string",
+          "nullable": true,
+          "metadata": {}
+        },
+        {
+          "name": "L4_DST_PORT",
+          "type": "long",
+          "nullable": true,
+          "metadata": {}
+        },
+        {
+          "name": "PROTOCOL",
+          "type": "long",
+          "nullable": true,
+          "metadata": {}
+        },
+        {
+          "name": "L7_PROTO",
+          "type": "double",
+          "nullable": true,
+          "metadata": {}
+        },
+        {
+          "name": "IN_BYTES",
+          "type": "long",
+          "nullable": true,
+          "metadata": {}
+        },
+        {
+          "name": "IN_PKTS",
+          "type": "long",
+          "nullable": true,
+          "metadata": {}
+        },
+        {
+          "name": "OUT_BYTES",
+          "type": "long",
+          "nullable": true,
+          "metadata": {}
+        },
+        {
+          "name": "OUT_PKTS",
+          "type": "long",
+          "nullable": true,
+          "metadata": {}
+        },
+        {
+          "name": "TCP_FLAGS",
+          "type": "long",
+          "nullable": true,
+          "metadata": {}
+        },
+        {
+          "name": "CLIENT_TCP_FLAGS",
+          "type": "long",
+          "nullable": true,
+          "metadata": {}
+        },
+        {
+          "name": "SERVER_TCP_FLAGS",
+          "type": "long",
+          "nullable": true,
+          "metadata": {}
+        },
+        {
+          "name": "FLOW_DURATION_MILLISECONDS",
+          "type": "long",
+          "nullable": true,
+          "metadata": {}
+        },
+        {
+          "name": "DURATION_IN",
+          "type": "long",
+          "nullable": true,
+          "metadata": {}
+        },
+        {
+          "name": "DURATION_OUT",
+          "type": "long",
+          "nullable": true,
+          "metadata": {}
+        },
+        {
+          "name": "MIN_TTL",
+          "type": "long",
+          "nullable": true,
+          "metadata": {}
+        },
+        {
+          "name": "MAX_TTL",
+          "type": "long",
+          "nullable": true,
+          "metadata": {}
+        },
+        {
+          "name": "LONGEST_FLOW_PKT",
+          "type": "long",
+          "nullable": true,
+          "metadata": {}
+        },
+        {
+          "name": "SHORTEST_FLOW_PKT",
+          "type": "long",
+          "nullable": true,
+          "metadata": {}
+        },
+        {
+          "name": "MIN_IP_PKT_LEN",
+          "type": "long",
+          "nullable": true,
+          "metadata": {}
+        },
+        {
+          "name": "MAX_IP_PKT_LEN",
+          "type": "long",
+          "nullable": true,
+          "metadata": {}
+        },
+        {
+          "name": "SRC_TO_DST_SECOND_BYTES",
+          "type": "double",
+          "nullable": true,
+          "metadata": {}
+        },
+        {
+          "name": "DST_TO_SRC_SECOND_BYTES",
+          "type": "double",
+          "nullable": true,
+          "metadata": {}
+        },
+        {
+          "name": "RETRANSMITTED_IN_BYTES",
+          "type": "long",
+          "nullable": true,
+          "metadata": {}
+        },
+        {
+          "name": "RETRANSMITTED_IN_PKTS",
+          "type": "long",
+          "nullable": true,
+          "metadata": {}
+        },
+        {
+          "name": "RETRANSMITTED_OUT_BYTES",
+          "type": "long",
+          "nullable": true,
+          "metadata": {}
+        },
+        {
+          "name": "RETRANSMITTED_OUT_PKTS",
+          "type": "long",
+          "nullable": true,
+          "metadata": {}
+        },
+        {
+          "name": "SRC_TO_DST_AVG_THROUGHPUT",
+          "type": "long",
+          "nullable": true,
+          "metadata": {}
+        },
+        {
+          "name": "DST_TO_SRC_AVG_THROUGHPUT",
+          "type": "long",
+          "nullable": true,
+          "metadata": {}
+        },
+        {
+          "name": "NUM_PKTS_UP_TO_128_BYTES",
+          "type": "long",
+          "nullable": true,
+          "metadata": {}
+        },
+        {
+          "name": "NUM_PKTS_128_TO_256_BYTES",
+          "type": "long",
+          "nullable": true,
+          "metadata": {}
+        },
+        {
+          "name": "NUM_PKTS_256_TO_512_BYTES",
+          "type": "long",
+          "nullable": true,
+          "metadata": {}
+        },
+        {
+          "name": "NUM_PKTS_512_TO_1024_BYTES",
+          "type": "long",
+          "nullable": true,
+          "metadata": {}
+        },
+        {
+          "name": "NUM_PKTS_1024_TO_1514_BYTES",
+          "type": "long",
+          "nullable": true,
+          "metadata": {}
+        },
+        {
+          "name": "TCP_WIN_MAX_IN",
+          "type": "long",
+          "nullable": true,
+          "metadata": {}
+        },
+        {
+          "name": "TCP_WIN_MAX_OUT",
+          "type": "long",
+          "nullable": true,
+          "metadata": {}
+        },
+        {
+          "name": "ICMP_TYPE",
+          "type": "long",
+          "nullable": true,
+          "metadata": {}
+        },
+        {
+          "name": "ICMP_IPV4_TYPE",
+          "type": "long",
+          "nullable": true,
+          "metadata": {}
+        },
+        {
+          "name": "DNS_QUERY_ID",
+          "type": "long",
+          "nullable": true,
+          "metadata": {}
+        },
+        {
+          "name": "DNS_QUERY_TYPE",
+          "type": "long",
+          "nullable": true,
+          "metadata": {}
+        },
+        {
+          "name": "DNS_TTL_ANSWER",
+          "type": "long",
+          "nullable": true,
+          "metadata": {}
+        },
+        {
+          "name": "FTP_COMMAND_RET_CODE",
+          "type": "long",
+          "nullable": true,
+          "metadata": {}
+        },
+        {
+          "name": "SRC_TO_DST_IAT_MIN",
+          "type": "long",
+          "nullable": true,
+          "metadata": {}
+        },
+        {
+          "name": "SRC_TO_DST_IAT_MAX",
+          "type": "long",
+          "nullable": true,
+          "metadata": {}
+        },
+        {
+          "name": "SRC_TO_DST_IAT_AVG",
+          "type": "long",
+          "nullable": true,
+          "metadata": {}
+        },
+        {
+          "name": "SRC_TO_DST_IAT_STDDEV",
+          "type": "long",
+          "nullable": true,
+          "metadata": {}
+        },
+        {
+          "name": "DST_TO_SRC_IAT_MIN",
+          "type": "long",
+          "nullable": true,
+          "metadata": {}
+        },
+        {
+          "name": "DST_TO_SRC_IAT_MAX",
+          "type": "long",
+          "nullable": true,
+          "metadata": {}
+        },
+        {
+          "name": "DST_TO_SRC_IAT_AVG",
+          "type": "long",
+          "nullable": true,
+          "metadata": {}
+        },
+        {
+          "name": "DST_TO_SRC_IAT_STDDEV",
+          "type": "long",
+          "nullable": true,
+          "metadata": {}
+        },
+        {
+          "name": "Label",
+          "type": "long",
+          "nullable": true,
+          "metadata": {}
+        },
+        {
+          "name": "Attack",
+          "type": "string",
+          "nullable": true,
+          "metadata": {}
+        },
+        {
+          "name": "_source_file",
+          "type": "string",
+          "nullable": false,
+          "metadata": {}
+        },
+        {
+          "name": "_error_reasons",
+          "type": {
+            "type": "array",
+            "elementType": "string",
+            "containsNull": true
+          },
+          "nullable": false,
+          "metadata": {}
+        }
+      ]
+    }
+  }
+}
