@@ -6,7 +6,7 @@ Trạng thái: **đã chốt** (nhóm hoặc kế hoạch đã thống nhất) �
 
 | # | Quyết định | Trạng thái |
 |---|---|---|
-| D1 | Mọi timestamp lưu và hiển thị theo UTC | đã chốt |
+| D1 | Mọi timestamp lưu và hiển thị theo UTC | đã chốt (cả nhóm, 01/12/2026) |
 | D2 | Silver là đầu vào chính thức của Detection; Raw chỉ cho POC EDA | đã chốt (kế hoạch) |
 | D3 | After-flow scoring; `alert_time = event_end_time` | đề xuất |
 | D4 | `Label`/`Attack` chỉ dùng để đánh giá, không nằm trong bảng alert | đã chốt (kế hoạch) + đề xuất về schema |
@@ -23,6 +23,7 @@ Trạng thái: **đã chốt** (nhóm hoặc kế hoạch đã thống nhất) �
 ---
 
 ### D1. UTC cho mọi timestamp
+- **Trạng thái:** ✅ cả nhóm thống nhất ngày 01/12/2026 (TV1 Batch/Gold, TV2 Streaming, TV3 Detection/Dashboard). Tương ứng §6 Q5 trong `docs/streaming_contract_v1.md` (file của TV2).
 - **Lý do:** hợp đồng Streaming đã dùng `spark.sql.session.timeZone=UTC`. `FLOW_START_MILLISECONDS` là epoch ms (đã xác minh ở `reports/week1/event_time_check_verdict.csv`). Dùng giờ địa phương sẽ làm lệch khung giờ giữa Gold, Streaming và Dashboard.
 - **Áp dụng:** Spark session UTC, pandas `pd.to_datetime(..., unit="ms", utc=True)`, Dashboard ghi "UTC" trên trục thời gian.
 

@@ -64,7 +64,7 @@ Trang ground truth và trang alert được **tách riêng và ghi nhãn rõ rà
 ### 3.3 Trả lời câu hỏi §6 Q4 trong hợp đồng Streaming [P]
 - Detection/Dashboard cần: 55 cột nguồn (Label/Attack chỉ để đánh giá và hiển thị ground truth), `_event_id`, `_run_id`, `event_time`, `event_end_time`, `_ingest_ts`.
 - Mặc định đọc **một `_run_id`** (run được chọn hoặc `CURRENT_RUN`) để mỗi flow xuất hiện một lần. Chỉ gộp nhiều run khi so sánh hiệu năng, và khi đó khoá là `(_run_id, _event_id)`.
-- Mọi bảng theo giờ dùng **UTC** (§6 Q5): TV3 đồng ý.
+- Mọi bảng theo giờ dùng **UTC** (§6 Q5): ✅ (01/12/2026) **cả nhóm thống nhất** dùng UTC cho mọi timestamp.
 
 ## 4. Câu hỏi mở
 | # | Câu hỏi | Ai | Trạng thái |
