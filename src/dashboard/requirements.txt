@@ -1,0 +1,8 @@
+# Dashboard MVP. Đã kiểm thử với Python 3.9.6 trên macOS (Apple M1).
+# pandas/pyarrow dùng bản có sẵn của máy (venv --system-site-packages); khi cài venv sạch, pip sẽ kéo theo.
+streamlit==1.50.0
+altair==5.5.0
+pandas>=2.0
+pyarrow>=14
+# Chỉ để chạy test
+pytest>=8

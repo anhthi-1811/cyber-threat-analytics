@@ -1,0 +1,19 @@
+# Chỉ được Streamlit đọc khi chạy từ thư mục src/dashboard (run_dashboard.sh làm việc này).
+[server]
+address = "127.0.0.1"      # chỉ mở trên máy local
+headless = true
+runOnSave = false
+
+[browser]
+gatherUsageStats = false   # không gửi telemetry
+
+[client]
+toolbarMode = "minimal"    # ẩn nút Deploy
+
+# Màu widget: xanh đậm trung tính thay cho đỏ mặc định (đỏ dễ đọc nhầm thành cảnh báo).
+# Khai báo riêng light/dark để vẫn theo chế độ sáng/tối của hệ thống.
+[theme.light]
+primaryColor = "#1757ac"
+
+[theme.dark]
+primaryColor = "#338ced"
