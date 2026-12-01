@@ -1,0 +1,2921 @@
+{
+  "candidates": {
+    "AND:IN_PKTS&response_ratio": {
+      "conditions": [
+        {
+          "feature": "IN_PKTS",
+          "op": ">=",
+          "threshold": 5.0
+        },
+        {
+          "feature": "response_ratio",
+          "op": "<=",
+          "threshold": 0.8
+        }
+      ],
+      "kind": "and"
+    },
+    "AND:IN_PKTS&response_ratio&tcp_syn": {
+      "conditions": [
+        {
+          "feature": "IN_PKTS",
+          "op": ">=",
+          "threshold": 5.0
+        },
+        {
+          "feature": "response_ratio",
+          "op": "<=",
+          "threshold": 0.8
+        },
+        {
+          "feature": "tcp_syn",
+          "op": ">=",
+          "threshold": 1.0
+        }
+      ],
+      "kind": "and"
+    },
+    "AND:IN_PKTS&tcp_syn": {
+      "conditions": [
+        {
+          "feature": "IN_PKTS",
+          "op": ">=",
+          "threshold": 5.0
+        },
+        {
+          "feature": "tcp_syn",
+          "op": ">=",
+          "threshold": 1.0
+        }
+      ],
+      "kind": "and"
+    },
+    "AND:duration_ms&IN_PKTS": {
+      "conditions": [
+        {
+          "feature": "duration_ms",
+          "op": ">=",
+          "threshold": 20240.300000000003
+        },
+        {
+          "feature": "IN_PKTS",
+          "op": ">=",
+          "threshold": 5.0
+        }
+      ],
+      "kind": "and"
+    },
+    "AND:duration_ms&IN_PKTS&response_ratio": {
+      "conditions": [
+        {
+          "feature": "duration_ms",
+          "op": ">=",
+          "threshold": 20240.300000000003
+        },
+        {
+          "feature": "IN_PKTS",
+          "op": ">=",
+          "threshold": 5.0
+        },
+        {
+          "feature": "response_ratio",
+          "op": "<=",
+          "threshold": 0.8
+        }
+      ],
+      "kind": "and"
+    },
+    "AND:duration_ms&IN_PKTS&tcp_syn": {
+      "conditions": [
+        {
+          "feature": "duration_ms",
+          "op": ">=",
+          "threshold": 20240.300000000003
+        },
+        {
+          "feature": "IN_PKTS",
+          "op": ">=",
+          "threshold": 5.0
+        },
+        {
+          "feature": "tcp_syn",
+          "op": ">=",
+          "threshold": 1.0
+        }
+      ],
+      "kind": "and"
+    },
+    "AND:duration_ms&response_ratio": {
+      "conditions": [
+        {
+          "feature": "duration_ms",
+          "op": ">=",
+          "threshold": 20240.300000000003
+        },
+        {
+          "feature": "response_ratio",
+          "op": "<=",
+          "threshold": 0.8
+        }
+      ],
+      "kind": "and"
+    },
+    "AND:duration_ms&response_ratio&tcp_syn": {
+      "conditions": [
+        {
+          "feature": "duration_ms",
+          "op": ">=",
+          "threshold": 20240.300000000003
+        },
+        {
+          "feature": "response_ratio",
+          "op": "<=",
+          "threshold": 0.8
+        },
+        {
+          "feature": "tcp_syn",
+          "op": ">=",
+          "threshold": 1.0
+        }
+      ],
+      "kind": "and"
+    },
+    "AND:duration_ms&tcp_syn": {
+      "conditions": [
+        {
+          "feature": "duration_ms",
+          "op": ">=",
+          "threshold": 20240.300000000003
+        },
+        {
+          "feature": "tcp_syn",
+          "op": ">=",
+          "threshold": 1.0
+        }
+      ],
+      "kind": "and"
+    },
+    "AND:in_bytes_per_packet&IN_PKTS": {
+      "conditions": [
+        {
+          "feature": "in_bytes_per_packet",
+          "op": ">=",
+          "threshold": 99.6
+        },
+        {
+          "feature": "IN_PKTS",
+          "op": ">=",
+          "threshold": 5.0
+        }
+      ],
+      "kind": "and"
+    },
+    "AND:in_bytes_per_packet&IN_PKTS&response_ratio": {
+      "conditions": [
+        {
+          "feature": "in_bytes_per_packet",
+          "op": ">=",
+          "threshold": 99.6
+        },
+        {
+          "feature": "IN_PKTS",
+          "op": ">=",
+          "threshold": 5.0
+        },
+        {
+          "feature": "response_ratio",
+          "op": "<=",
+          "threshold": 0.8
+        }
+      ],
+      "kind": "and"
+    },
+    "AND:in_bytes_per_packet&IN_PKTS&tcp_syn": {
+      "conditions": [
+        {
+          "feature": "in_bytes_per_packet",
+          "op": ">=",
+          "threshold": 99.6
+        },
+        {
+          "feature": "IN_PKTS",
+          "op": ">=",
+          "threshold": 5.0
+        },
+        {
+          "feature": "tcp_syn",
+          "op": ">=",
+          "threshold": 1.0
+        }
+      ],
+      "kind": "and"
+    },
+    "AND:in_bytes_per_packet&duration_ms": {
+      "conditions": [
+        {
+          "feature": "in_bytes_per_packet",
+          "op": ">=",
+          "threshold": 99.6
+        },
+        {
+          "feature": "duration_ms",
+          "op": ">=",
+          "threshold": 20240.300000000003
+        }
+      ],
+      "kind": "and"
+    },
+    "AND:in_bytes_per_packet&duration_ms&IN_PKTS": {
+      "conditions": [
+        {
+          "feature": "in_bytes_per_packet",
+          "op": ">=",
+          "threshold": 99.6
+        },
+        {
+          "feature": "duration_ms",
+          "op": ">=",
+          "threshold": 20240.300000000003
+        },
+        {
+          "feature": "IN_PKTS",
+          "op": ">=",
+          "threshold": 5.0
+        }
+      ],
+      "kind": "and"
+    },
+    "AND:in_bytes_per_packet&duration_ms&response_ratio": {
+      "conditions": [
+        {
+          "feature": "in_bytes_per_packet",
+          "op": ">=",
+          "threshold": 99.6
+        },
+        {
+          "feature": "duration_ms",
+          "op": ">=",
+          "threshold": 20240.300000000003
+        },
+        {
+          "feature": "response_ratio",
+          "op": "<=",
+          "threshold": 0.8
+        }
+      ],
+      "kind": "and"
+    },
+    "AND:in_bytes_per_packet&duration_ms&tcp_syn": {
+      "conditions": [
+        {
+          "feature": "in_bytes_per_packet",
+          "op": ">=",
+          "threshold": 99.6
+        },
+        {
+          "feature": "duration_ms",
+          "op": ">=",
+          "threshold": 20240.300000000003
+        },
+        {
+          "feature": "tcp_syn",
+          "op": ">=",
+          "threshold": 1.0
+        }
+      ],
+      "kind": "and"
+    },
+    "AND:in_bytes_per_packet&response_ratio": {
+      "conditions": [
+        {
+          "feature": "in_bytes_per_packet",
+          "op": ">=",
+          "threshold": 99.6
+        },
+        {
+          "feature": "response_ratio",
+          "op": "<=",
+          "threshold": 0.8
+        }
+      ],
+      "kind": "and"
+    },
+    "AND:in_bytes_per_packet&response_ratio&tcp_syn": {
+      "conditions": [
+        {
+          "feature": "in_bytes_per_packet",
+          "op": ">=",
+          "threshold": 99.6
+        },
+        {
+          "feature": "response_ratio",
+          "op": "<=",
+          "threshold": 0.8
+        },
+        {
+          "feature": "tcp_syn",
+          "op": ">=",
+          "threshold": 1.0
+        }
+      ],
+      "kind": "and"
+    },
+    "AND:in_bytes_per_packet&tcp_syn": {
+      "conditions": [
+        {
+          "feature": "in_bytes_per_packet",
+          "op": ">=",
+          "threshold": 99.6
+        },
+        {
+          "feature": "tcp_syn",
+          "op": ">=",
+          "threshold": 1.0
+        }
+      ],
+      "kind": "and"
+    },
+    "AND:response_ratio&tcp_syn": {
+      "conditions": [
+        {
+          "feature": "response_ratio",
+          "op": "<=",
+          "threshold": 0.8
+        },
+        {
+          "feature": "tcp_syn",
+          "op": ">=",
+          "threshold": 1.0
+        }
+      ],
+      "kind": "and"
+    },
+    "always_attack": {
+      "kind": "constant",
+      "prediction": 1
+    },
+    "always_benign": {
+      "kind": "constant",
+      "prediction": 0
+    },
+    "single:IN_PKTS:0": {
+      "conditions": [
+        {
+          "feature": "IN_PKTS",
+          "op": ">=",
+          "threshold": 1.0
+        }
+      ],
+      "kind": "and"
+    },
+    "single:IN_PKTS:1": {
+      "conditions": [
+        {
+          "feature": "IN_PKTS",
+          "op": ">=",
+          "threshold": 5.0
+        }
+      ],
+      "kind": "and"
+    },
+    "single:IN_PKTS:2": {
+      "conditions": [
+        {
+          "feature": "IN_PKTS",
+          "op": ">=",
+          "threshold": 10.0
+        }
+      ],
+      "kind": "and"
+    },
+    "single:IN_PKTS:3": {
+      "conditions": [
+        {
+          "feature": "IN_PKTS",
+          "op": ">=",
+          "threshold": 15.0
+        }
+      ],
+      "kind": "and"
+    },
+    "single:IN_PKTS:4": {
+      "conditions": [
+        {
+          "feature": "IN_PKTS",
+          "op": ">=",
+          "threshold": 40.0
+        }
+      ],
+      "kind": "and"
+    },
+    "single:duration_ms:0": {
+      "conditions": [
+        {
+          "feature": "duration_ms",
+          "op": ">=",
+          "threshold": 1.0
+        }
+      ],
+      "kind": "and"
+    },
+    "single:duration_ms:1": {
+      "conditions": [
+        {
+          "feature": "duration_ms",
+          "op": ">=",
+          "threshold": 949.0
+        }
+      ],
+      "kind": "and"
+    },
+    "single:duration_ms:2": {
+      "conditions": [
+        {
+          "feature": "duration_ms",
+          "op": ">=",
+          "threshold": 20240.300000000003
+        }
+      ],
+      "kind": "and"
+    },
+    "single:duration_ms:3": {
+      "conditions": [
+        {
+          "feature": "duration_ms",
+          "op": ">=",
+          "threshold": 60001.0
+        }
+      ],
+      "kind": "and"
+    },
+    "single:duration_ms:4": {
+      "conditions": [
+        {
+          "feature": "duration_ms",
+          "op": ">=",
+          "threshold": 118011.58
+        }
+      ],
+      "kind": "and"
+    },
+    "single:in_bytes_per_packet:0": {
+      "conditions": [
+        {
+          "feature": "in_bytes_per_packet",
+          "op": ">=",
+          "threshold": 60.0
+        }
+      ],
+      "kind": "and"
+    },
+    "single:in_bytes_per_packet:1": {
+      "conditions": [
+        {
+          "feature": "in_bytes_per_packet",
+          "op": ">=",
+          "threshold": 99.6
+        }
+      ],
+      "kind": "and"
+    },
+    "single:in_bytes_per_packet:2": {
+      "conditions": [
+        {
+          "feature": "in_bytes_per_packet",
+          "op": ">=",
+          "threshold": 140.0
+        }
+      ],
+      "kind": "and"
+    },
+    "single:in_bytes_per_packet:3": {
+      "conditions": [
+        {
+          "feature": "in_bytes_per_packet",
+          "op": ">=",
+          "threshold": 168.44444444444446
+        }
+      ],
+      "kind": "and"
+    },
+    "single:in_bytes_per_packet:4": {
+      "conditions": [
+        {
+          "feature": "in_bytes_per_packet",
+          "op": ">=",
+          "threshold": 219.30532880518757
+        }
+      ],
+      "kind": "and"
+    },
+    "single:is_tcp:0": {
+      "conditions": [
+        {
+          "feature": "is_tcp",
+          "op": ">=",
+          "threshold": 1.0
+        }
+      ],
+      "kind": "and"
+    },
+    "single:longest_packet:0": {
+      "conditions": [
+        {
+          "feature": "longest_packet",
+          "op": ">=",
+          "threshold": 86.0
+        }
+      ],
+      "kind": "and"
+    },
+    "single:longest_packet:1": {
+      "conditions": [
+        {
+          "feature": "longest_packet",
+          "op": ">=",
+          "threshold": 192.0
+        }
+      ],
+      "kind": "and"
+    },
+    "single:longest_packet:2": {
+      "conditions": [
+        {
+          "feature": "longest_packet",
+          "op": ">=",
+          "threshold": 1213.0
+        }
+      ],
+      "kind": "and"
+    },
+    "single:longest_packet:3": {
+      "conditions": [
+        {
+          "feature": "longest_packet",
+          "op": ">=",
+          "threshold": 1450.0
+        }
+      ],
+      "kind": "and"
+    },
+    "single:longest_packet:4": {
+      "conditions": [
+        {
+          "feature": "longest_packet",
+          "op": ">=",
+          "threshold": 1500.0
+        }
+      ],
+      "kind": "and"
+    },
+    "single:response_ratio:0": {
+      "conditions": [
+        {
+          "feature": "response_ratio",
+          "op": "<=",
+          "threshold": 0.8
+        }
+      ],
+      "kind": "and"
+    },
+    "single:response_ratio:1": {
+      "conditions": [
+        {
+          "feature": "response_ratio",
+          "op": "<=",
+          "threshold": 1.0
+        }
+      ],
+      "kind": "and"
+    },
+    "single:response_ratio:2": {
+      "conditions": [
+        {
+          "feature": "response_ratio",
+          "op": "<=",
+          "threshold": 1.431523809523822
+        }
+      ],
+      "kind": "and"
+    },
+    "single:tcp_syn:0": {
+      "conditions": [
+        {
+          "feature": "tcp_syn",
+          "op": ">=",
+          "threshold": 1.0
+        }
+      ],
+      "kind": "and"
+    },
+    "single:total_bytes:0": {
+      "conditions": [
+        {
+          "feature": "total_bytes",
+          "op": ">=",
+          "threshold": 170.0
+        }
+      ],
+      "kind": "and"
+    },
+    "single:total_bytes:1": {
+      "conditions": [
+        {
+          "feature": "total_bytes",
+          "op": ">=",
+          "threshold": 840.0
+        }
+      ],
+      "kind": "and"
+    },
+    "single:total_bytes:2": {
+      "conditions": [
+        {
+          "feature": "total_bytes",
+          "op": ">=",
+          "threshold": 3413.0
+        }
+      ],
+      "kind": "and"
+    },
+    "single:total_bytes:3": {
+      "conditions": [
+        {
+          "feature": "total_bytes",
+          "op": ">=",
+          "threshold": 5903.0
+        }
+      ],
+      "kind": "and"
+    },
+    "single:total_bytes:4": {
+      "conditions": [
+        {
+          "feature": "total_bytes",
+          "op": ">=",
+          "threshold": 30691.78000000031
+        }
+      ],
+      "kind": "and"
+    },
+    "single:total_packets:0": {
+      "conditions": [
+        {
+          "feature": "total_packets",
+          "op": ">=",
+          "threshold": 2.0
+        }
+      ],
+      "kind": "and"
+    },
+    "single:total_packets:1": {
+      "conditions": [
+        {
+          "feature": "total_packets",
+          "op": ">=",
+          "threshold": 9.0
+        }
+      ],
+      "kind": "and"
+    },
+    "single:total_packets:2": {
+      "conditions": [
+        {
+          "feature": "total_packets",
+          "op": ">=",
+          "threshold": 18.0
+        }
+      ],
+      "kind": "and"
+    },
+    "single:total_packets:3": {
+      "conditions": [
+        {
+          "feature": "total_packets",
+          "op": ">=",
+          "threshold": 30.0
+        }
+      ],
+      "kind": "and"
+    },
+    "single:total_packets:4": {
+      "conditions": [
+        {
+          "feature": "total_packets",
+          "op": ">=",
+          "threshold": 88.0
+        }
+      ],
+      "kind": "and"
+    }
+  },
+  "eda_sha256": "2c5fb36bc991efdf57d6072ccbf8a8d369b648c74dfee5283de64d2021687190",
+  "feature_definition": "make_features in 01_detection_baseline.ipynb",
+  "notebook_code_sha256": "3670cddb61625c20653cf9598f5e62126d38d87aac6becfec2fbcfc1a25dd1f1",
+  "prediction_semantics": "after_flow; nonfinite comparison=False; conditions AND; boundaries inclusive",
+  "sampling": {
+    "files": [
+      {
+        "decoded_rows": 1000000,
+        "file": "merged_part_0.parquet",
+        "file_bytes": 30955249,
+        "file_rows": 1000000,
+        "position_deciles": 10,
+        "positions_sha256": "a42e19eace05c3f3da9fbd593a547fee1c3b9cde0fdff34ee0f3b8f80db7b542",
+        "sample_max_position": 999953,
+        "sample_min_position": 89,
+        "selected_rows": 12500
+      },
+      {
+        "decoded_rows": 1000000,
+        "file": "merged_part_10.parquet",
+        "file_bytes": 63244684,
+        "file_rows": 1000000,
+        "position_deciles": 10,
+        "positions_sha256": "002257ab7689b8056d44c18fee9cd8aba2d38d7b683baea3ee4ba72d8ca02191",
+        "sample_max_position": 999894,
+        "sample_min_position": 41,
+        "selected_rows": 12500
+      },
+      {
+        "decoded_rows": 1000000,
+        "file": "merged_part_29.parquet",
+        "file_bytes": 42992648,
+        "file_rows": 1000000,
+        "position_deciles": 10,
+        "positions_sha256": "b017568008220385917c0f9dc8eb268bb86fc671cbe96e5598104640c515990c",
+        "sample_max_position": 999941,
+        "sample_min_position": 25,
+        "selected_rows": 12500
+      },
+      {
+        "decoded_rows": 1000000,
+        "file": "merged_part_35.parquet",
+        "file_bytes": 42526843,
+        "file_rows": 1000000,
+        "position_deciles": 10,
+        "positions_sha256": "7d3336faed4f50b928eaf2ad0e33ad5b41dc9c6151beb031c0a140181a84212d",
+        "sample_max_position": 999953,
+        "sample_min_position": 11,
+        "selected_rows": 12500
+      },
+      {
+        "decoded_rows": 1000000,
+        "file": "merged_part_39.parquet",
+        "file_bytes": 33150919,
+        "file_rows": 1000000,
+        "position_deciles": 10,
+        "positions_sha256": "01feb0fbdf11c2062e026030d00aeeff2eba313419d7643fdf0cfc8b80f8ff3b",
+        "sample_max_position": 999792,
+        "sample_min_position": 6,
+        "selected_rows": 12500
+      },
+      {
+        "decoded_rows": 1000000,
+        "file": "merged_part_46.parquet",
+        "file_bytes": 41860782,
+        "file_rows": 1000000,
+        "position_deciles": 10,
+        "positions_sha256": "cb8d34a3b17320ba2183dbeb516465ddad5af3afe07636b40c53185c361574ad",
+        "sample_max_position": 999981,
+        "sample_min_position": 19,
+        "selected_rows": 12500
+      },
+      {
+        "decoded_rows": 1000000,
+        "file": "merged_part_54.parquet",
+        "file_bytes": 62906755,
+        "file_rows": 1000000,
+        "position_deciles": 10,
+        "positions_sha256": "c11c664b186fd519ea126d2aea80f3048b3815471b55a0f44ab78ca17f84283c",
+        "sample_max_position": 999927,
+        "sample_min_position": 18,
+        "selected_rows": 12500
+      },
+      {
+        "decoded_rows": 1000000,
+        "file": "merged_part_62.parquet",
+        "file_bytes": 37412648,
+        "file_rows": 1000000,
+        "position_deciles": 10,
+        "positions_sha256": "096ec80eb5b58dc0a9fc64e477705fa38c35fb7c901325f8d98548b57c383b7c",
+        "sample_max_position": 999941,
+        "sample_min_position": 147,
+        "selected_rows": 12500
+      }
+    ],
+    "method": "uniform positions without replacement per file; 0/10 anchors",
+    "n_files": 8,
+    "rows": 100000,
+    "seed": 20261130
+  },
+  "selected_category_metrics": [
+    {
+      "Attack": "DDoS",
+      "detected": 3,
+      "n": 2753,
+      "recall": 0.0010897203051216855,
+      "seen_in_train": true
+    },
+    {
+      "Attack": "DoS",
+      "detected": 0,
+      "n": 661,
+      "recall": 0.0,
+      "seen_in_train": true
+    },
+    {
+      "Attack": "injection",
+      "detected": 0,
+      "n": 1184,
+      "recall": 0.0,
+      "seen_in_train": false
+    },
+    {
+      "Attack": "scanning",
+      "detected": 0,
+      "n": 1638,
+      "recall": 0.0,
+      "seen_in_train": true
+    }
+  ],
+  "selected_id": "single:total_bytes:4",
+  "selected_rule": {
+    "conditions": [
+      {
+        "feature": "total_bytes",
+        "op": ">=",
+        "threshold": 30691.78000000031
+      }
+    ],
+    "kind": "and"
+  },
+  "selected_source_metrics": [
+    {
+      "FN": 1799,
+      "FP": 2,
+      "TN": 1503,
+      "TP": 0,
+      "alert_rate": 0.0006053268765133172,
+      "attack": 1799,
+      "benign": 1505,
+      "f1": 0.0,
+      "fpr": 0.00132890365448505,
+      "n": 3304,
+      "precision": 0.0,
+      "recall": 0.0,
+      "source_file": "merged_part_0.parquet"
+    },
+    {
+      "FN": 358,
+      "FP": 0,
+      "TN": 469,
+      "TP": 1,
+      "alert_rate": 0.0012077294685990338,
+      "attack": 359,
+      "benign": 469,
+      "f1": 0.005555555555555556,
+      "fpr": 0.0,
+      "n": 828,
+      "precision": 1.0,
+      "recall": 0.002785515320334262,
+      "source_file": "merged_part_29.parquet"
+    },
+    {
+      "FN": 1468,
+      "FP": 8,
+      "TN": 1281,
+      "TP": 1,
+      "alert_rate": 0.0032632342277012327,
+      "attack": 1469,
+      "benign": 1289,
+      "f1": 0.0013531799729364006,
+      "fpr": 0.0062063615205585725,
+      "n": 2758,
+      "precision": 0.1111111111111111,
+      "recall": 0.0006807351940095302,
+      "source_file": "merged_part_39.parquet"
+    },
+    {
+      "FN": 2608,
+      "FP": 8,
+      "TN": 2804,
+      "TP": 1,
+      "alert_rate": 0.0016602102933038186,
+      "attack": 2609,
+      "benign": 2812,
+      "f1": 0.0007639419404125286,
+      "fpr": 0.002844950213371266,
+      "n": 5421,
+      "precision": 0.1111111111111111,
+      "recall": 0.0003832886163280951,
+      "source_file": "merged_part_62.parquet"
+    }
+  ],
+  "selection_policy": {
+    "fpr_cap": 0.01,
+    "priority": [
+      "feasible",
+      "recall_desc",
+      "precision_desc",
+      "conditions_asc",
+      "id_asc"
+    ],
+    "source_fpr_cap": 0.05,
+    "source_min_benign": 100
+  },
+  "split": {
+    "counts": {
+      "invalid_time": 0,
+      "purged_before_test": 1,
+      "purged_before_validation": 0,
+      "test_reserved_uninspected": 38449,
+      "train": 49239,
+      "validation": 12311
+    },
+    "purge": "END >= next boundary",
+    "test_cutoff_ms": 1556226571343,
+    "test_evaluated": false,
+    "validation_cutoff_ms": 1556083366577
+  },
+  "status": "research_reference_only_validation_tuned_not_tested",
+  "train_evidence": [
+    {
+      "FN": 5513,
+      "FP": 8910,
+      "TN": 31016,
+      "TP": 3800,
+      "alert_rate": 0.2581287191047747,
+      "f1": 0.3450937656086818,
+      "feature": "total_bytes",
+      "fpr": 0.2231628512748585,
+      "keep_hypothesis": true,
+      "lift": 1.5807298968650625,
+      "n": 49239,
+      "op": ">=",
+      "precision": 0.2989771833202203,
+      "recall": 0.40803178352840114,
+      "threshold": 840.0
+    },
+    {
+      "FN": 6139,
+      "FP": 9327,
+      "TN": 30599,
+      "TP": 3174,
+      "alert_rate": 0.25388411624931456,
+      "f1": 0.29100577610708717,
+      "feature": "total_packets",
+      "fpr": 0.23360717327055053,
+      "keep_hypothesis": true,
+      "lift": 1.3423995209557509,
+      "n": 49239,
+      "op": ">=",
+      "precision": 0.253899688024958,
+      "recall": 0.340813916031354,
+      "threshold": 9.0
+    },
+    {
+      "FN": 4212,
+      "FP": 9507,
+      "TN": 30419,
+      "TP": 5101,
+      "alert_rate": 0.29667539958163247,
+      "f1": 0.4264871869905104,
+      "feature": "IN_PKTS",
+      "fpr": 0.23811551370034564,
+      "keep_hypothesis": true,
+      "lift": 1.8462231171398402,
+      "n": 49239,
+      "op": ">=",
+      "precision": 0.3491922234392114,
+      "recall": 0.547728980994309,
+      "threshold": 5.0
+    },
+    {
+      "FN": 7132,
+      "FP": 2725,
+      "TN": 37201,
+      "TP": 2181,
+      "alert_rate": 0.09963646702816872,
+      "f1": 0.3067726281735706,
+      "feature": "duration_ms",
+      "fpr": 0.06825126483995392,
+      "keep_hypothesis": true,
+      "lift": 2.350432280201844,
+      "n": 49239,
+      "op": ">=",
+      "precision": 0.44455768446799837,
+      "recall": 0.23418876838827446,
+      "threshold": 20240.300000000003
+    },
+    {
+      "FN": 3276,
+      "FP": 6349,
+      "TN": 33577,
+      "TP": 6037,
+      "alert_rate": 0.25154856922358293,
+      "f1": 0.5564311719434075,
+      "feature": "in_bytes_per_packet",
+      "fpr": 0.15901918549316235,
+      "keep_hypothesis": true,
+      "lift": 2.5769721286241767,
+      "n": 49239,
+      "op": ">=",
+      "precision": 0.48740513482964637,
+      "recall": 0.6482336518844626,
+      "threshold": 99.6
+    },
+    {
+      "FN": 2117,
+      "FP": 18385,
+      "TN": 21541,
+      "TP": 7196,
+      "alert_rate": 0.5195272040455736,
+      "f1": 0.41244913165587205,
+      "feature": "longest_packet",
+      "fpr": 0.46047688223212946,
+      "keep_hypothesis": true,
+      "lift": 1.4872817820582196,
+      "n": 49239,
+      "op": ">=",
+      "precision": 0.28130252922090615,
+      "recall": 0.7726833458606249,
+      "threshold": 86.0
+    },
+    {
+      "FN": 3115,
+      "FP": 18424,
+      "TN": 21502,
+      "TP": 6198,
+      "alert_rate": 0.500050772761429,
+      "f1": 0.3652865772800943,
+      "feature": "response_ratio",
+      "fpr": 0.4614536893252517,
+      "keep_hypothesis": true,
+      "lift": 1.3309074808876782,
+      "n": 49239,
+      "op": "<=",
+      "precision": 0.2517260986109983,
+      "recall": 0.6655213142918501,
+      "threshold": 0.8
+    },
+    {
+      "FN": 14,
+      "FP": 38980,
+      "TN": 946,
+      "TP": 9299,
+      "alert_rate": 0.9805032596112837,
+      "f1": 0.32292679538824837,
+      "feature": "small_packet_fraction",
+      "fpr": 0.9763061664078545,
+      "keep_hypothesis": false,
+      "lift": 1.018351255052332,
+      "n": 49239,
+      "op": "<=",
+      "precision": 0.1926096232316328,
+      "recall": 0.9984967250080533,
+      "threshold": 1.0
+    },
+    {
+      "FN": 720,
+      "FP": 25715,
+      "TN": 14211,
+      "TP": 8593,
+      "alert_rate": 0.6967647596417474,
+      "f1": 0.3939845487265308,
+      "feature": "tcp_syn",
+      "fpr": 0.6440665230676752,
+      "keep_hypothesis": true,
+      "lift": 1.3242471033900982,
+      "n": 49239,
+      "op": ">=",
+      "precision": 0.25046636353037194,
+      "recall": 0.9226887146998819,
+      "threshold": 1.0
+    },
+    {
+      "FN": 7201,
+      "FP": 11952,
+      "TN": 27974,
+      "TP": 2112,
+      "alert_rate": 0.28562724669469325,
+      "f1": 0.1806904222098644,
+      "feature": "tcp_rst",
+      "fpr": 0.29935380453839605,
+      "keep_hypothesis": false,
+      "lift": 0.7939710683696943,
+      "n": 49239,
+      "op": ">=",
+      "precision": 0.15017064846416384,
+      "recall": 0.22677977021367982,
+      "threshold": 1.0
+    },
+    {
+      "FN": 148,
+      "FP": 29421,
+      "TN": 10505,
+      "TP": 9165,
+      "alert_rate": 0.7836471089989643,
+      "f1": 0.38268022296916426,
+      "feature": "is_tcp",
+      "fpr": 0.7368882432500126,
+      "keep_hypothesis": true,
+      "lift": 1.2558053548574004,
+      "n": 49239,
+      "op": ">=",
+      "precision": 0.23752138081169336,
+      "recall": 0.9841082357994202,
+      "threshold": 1.0
+    }
+  ],
+  "train_results": [
+    {
+      "FN": 9313,
+      "FP": 0,
+      "TN": 39926,
+      "TP": 0,
+      "alert_rate": 0.0,
+      "f1": 0.0,
+      "fpr": 0.0,
+      "id": "always_benign",
+      "n": 49239,
+      "precision": null,
+      "recall": 0.0
+    },
+    {
+      "FN": 0,
+      "FP": 39926,
+      "TN": 0,
+      "TP": 9313,
+      "alert_rate": 1.0,
+      "f1": 0.3181103975952999,
+      "fpr": 1.0,
+      "id": "always_attack",
+      "n": 49239,
+      "precision": 0.1891386908751193,
+      "recall": 1.0
+    },
+    {
+      "FN": 2226,
+      "FP": 17579,
+      "TN": 22347,
+      "TP": 7087,
+      "alert_rate": 0.5009443733625785,
+      "f1": 0.4171399982342035,
+      "fpr": 0.44028953564093576,
+      "id": "single:total_bytes:0",
+      "n": 49239,
+      "precision": 0.28731857617773454,
+      "recall": 0.7609792762804681
+    },
+    {
+      "FN": 5513,
+      "FP": 8910,
+      "TN": 31016,
+      "TP": 3800,
+      "alert_rate": 0.2581287191047747,
+      "f1": 0.3450937656086818,
+      "fpr": 0.2231628512748585,
+      "id": "single:total_bytes:1",
+      "n": 49239,
+      "precision": 0.2989771833202203,
+      "recall": 0.40803178352840114
+    },
+    {
+      "FN": 8994,
+      "FP": 4625,
+      "TN": 35301,
+      "TP": 319,
+      "alert_rate": 0.10040821300188875,
+      "f1": 0.04474994739426247,
+      "fpr": 0.11583930271001353,
+      "id": "single:total_bytes:2",
+      "n": 49239,
+      "precision": 0.06452265372168285,
+      "recall": 0.034253194459357886
+    },
+    {
+      "FN": 9022,
+      "FP": 2172,
+      "TN": 37754,
+      "TP": 291,
+      "alert_rate": 0.05002132455980016,
+      "f1": 0.04942255434782609,
+      "fpr": 0.05440064118619446,
+      "id": "single:total_bytes:3",
+      "n": 49239,
+      "precision": 0.11814859926918392,
+      "recall": 0.031246644475464404
+    },
+    {
+      "FN": 9238,
+      "FP": 418,
+      "TN": 39508,
+      "TP": 75,
+      "alert_rate": 0.010012388553788663,
+      "f1": 0.015296757087497451,
+      "fpr": 0.010469368331413114,
+      "id": "single:total_bytes:4",
+      "n": 49239,
+      "precision": 0.15212981744421908,
+      "recall": 0.00805325888542897
+    },
+    {
+      "FN": 1797,
+      "FP": 25792,
+      "TN": 14134,
+      "TP": 7516,
+      "alert_rate": 0.6764556550701679,
+      "f1": 0.35268998850331995,
+      "fpr": 0.6459950909181986,
+      "id": "single:total_packets:0",
+      "n": 49239,
+      "precision": 0.2256514951363036,
+      "recall": 0.8070439171051219
+    },
+    {
+      "FN": 6139,
+      "FP": 9327,
+      "TN": 30599,
+      "TP": 3174,
+      "alert_rate": 0.25388411624931456,
+      "f1": 0.29100577610708717,
+      "fpr": 0.23360717327055053,
+      "id": "single:total_packets:1",
+      "n": 49239,
+      "precision": 0.253899688024958,
+      "recall": 0.340813916031354
+    },
+    {
+      "FN": 8984,
+      "FP": 5049,
+      "TN": 34877,
+      "TP": 329,
+      "alert_rate": 0.10922236438595423,
+      "f1": 0.0447893267987203,
+      "fpr": 0.12645894905575314,
+      "id": "single:total_packets:2",
+      "n": 49239,
+      "precision": 0.06117515805132019,
+      "recall": 0.035326962310748417
+    },
+    {
+      "FN": 9016,
+      "FP": 2214,
+      "TN": 37712,
+      "TP": 297,
+      "alert_rate": 0.05099616157923597,
+      "f1": 0.050236806495263873,
+      "fpr": 0.05545258728647999,
+      "id": "single:total_packets:3",
+      "n": 49239,
+      "precision": 0.11827956989247312,
+      "recall": 0.031890905186298724
+    },
+    {
+      "FN": 9223,
+      "FP": 425,
+      "TN": 39501,
+      "TP": 90,
+      "alert_rate": 0.010459188854363411,
+      "f1": 0.018315018315018316,
+      "fpr": 0.010644692681460703,
+      "id": "single:total_packets:4",
+      "n": 49239,
+      "precision": 0.17475728155339806,
+      "recall": 0.009663910662514765
+    },
+    {
+      "FN": 0,
+      "FP": 39926,
+      "TN": 0,
+      "TP": 9313,
+      "alert_rate": 1.0,
+      "f1": 0.3181103975952999,
+      "fpr": 1.0,
+      "id": "single:IN_PKTS:0",
+      "n": 49239,
+      "precision": 0.1891386908751193,
+      "recall": 1.0
+    },
+    {
+      "FN": 4212,
+      "FP": 9507,
+      "TN": 30419,
+      "TP": 5101,
+      "alert_rate": 0.29667539958163247,
+      "f1": 0.4264871869905104,
+      "fpr": 0.23811551370034564,
+      "id": "single:IN_PKTS:1",
+      "n": 49239,
+      "precision": 0.3491922234392114,
+      "recall": 0.547728980994309
+    },
+    {
+      "FN": 8972,
+      "FP": 4940,
+      "TN": 34986,
+      "TP": 341,
+      "alert_rate": 0.10725238124251102,
+      "f1": 0.04673153350692065,
+      "fpr": 0.12372889846215498,
+      "id": "single:IN_PKTS:2",
+      "n": 49239,
+      "precision": 0.0645711039575838,
+      "recall": 0.036615483732417055
+    },
+    {
+      "FN": 9013,
+      "FP": 2203,
+      "TN": 37723,
+      "TP": 300,
+      "alert_rate": 0.050833688742663335,
+      "f1": 0.05077860528097495,
+      "fpr": 0.05517707759354806,
+      "id": "single:IN_PKTS:3",
+      "n": 49239,
+      "precision": 0.11985617259288853,
+      "recall": 0.03221303554171588
+    },
+    {
+      "FN": 9221,
+      "FP": 428,
+      "TN": 39498,
+      "TP": 92,
+      "alert_rate": 0.010560734377221308,
+      "f1": 0.018712498728770465,
+      "fpr": 0.010719831688623954,
+      "id": "single:IN_PKTS:4",
+      "n": 49239,
+      "precision": 0.17692307692307693,
+      "recall": 0.00987866423279287
+    },
+    {
+      "FN": 142,
+      "FP": 39887,
+      "TN": 39,
+      "TP": 9171,
+      "alert_rate": 0.9963240520725442,
+      "f1": 0.31423138202189443,
+      "fpr": 0.9990231929068777,
+      "id": "single:duration_ms:0",
+      "n": 49239,
+      "precision": 0.1869419870357536,
+      "recall": 0.9847524965102545
+    },
+    {
+      "FN": 4840,
+      "FP": 7793,
+      "TN": 32133,
+      "TP": 4473,
+      "alert_rate": 0.2491114766749934,
+      "f1": 0.41456972056165714,
+      "fpr": 0.19518609427440767,
+      "id": "single:duration_ms:1",
+      "n": 49239,
+      "precision": 0.3646665579651068,
+      "recall": 0.4802963599269838
+    },
+    {
+      "FN": 7132,
+      "FP": 2725,
+      "TN": 37201,
+      "TP": 2181,
+      "alert_rate": 0.09963646702816872,
+      "f1": 0.3067726281735706,
+      "fpr": 0.06825126483995392,
+      "id": "single:duration_ms:2",
+      "n": 49239,
+      "precision": 0.44455768446799837,
+      "recall": 0.23418876838827446
+    },
+    {
+      "FN": 9202,
+      "FP": 2354,
+      "TN": 37572,
+      "TP": 111,
+      "alert_rate": 0.05006194276894332,
+      "f1": 0.018848700967906265,
+      "fpr": 0.058959074287431745,
+      "id": "single:duration_ms:3",
+      "n": 49239,
+      "precision": 0.04503042596348884,
+      "recall": 0.011918823150434877
+    },
+    {
+      "FN": 9297,
+      "FP": 475,
+      "TN": 39451,
+      "TP": 16,
+      "alert_rate": 0.009971770344645504,
+      "f1": 0.0032639738882088943,
+      "fpr": 0.011897009467514902,
+      "id": "single:duration_ms:4",
+      "n": 49239,
+      "precision": 0.032586558044806514,
+      "recall": 0.0017180285622248469
+    },
+    {
+      "FN": 2222,
+      "FP": 17574,
+      "TN": 22352,
+      "TP": 7091,
+      "alert_rate": 0.5009240642580068,
+      "f1": 0.41738772146683145,
+      "fpr": 0.4401643039623303,
+      "id": "single:in_bytes_per_packet:0",
+      "n": 49239,
+      "precision": 0.2874923981350091,
+      "recall": 0.7614087834210244
+    },
+    {
+      "FN": 3276,
+      "FP": 6349,
+      "TN": 33577,
+      "TP": 6037,
+      "alert_rate": 0.25154856922358293,
+      "f1": 0.5564311719434075,
+      "fpr": 0.15901918549316235,
+      "id": "single:in_bytes_per_packet:1",
+      "n": 49239,
+      "precision": 0.48740513482964637,
+      "recall": 0.6482336518844626
+    },
+    {
+      "FN": 5936,
+      "FP": 4063,
+      "TN": 35863,
+      "TP": 3377,
+      "alert_rate": 0.15109973801255103,
+      "f1": 0.40315167432698623,
+      "fpr": 0.10176326203476431,
+      "id": "single:in_bytes_per_packet:2",
+      "n": 49239,
+      "precision": 0.4538978494623656,
+      "recall": 0.36261140341458176
+    },
+    {
+      "FN": 9245,
+      "FP": 2440,
+      "TN": 37486,
+      "TP": 68,
+      "alert_rate": 0.05093523426552123,
+      "f1": 0.011504948819896794,
+      "fpr": 0.061113059159444975,
+      "id": "single:in_bytes_per_packet:3",
+      "n": 49239,
+      "precision": 0.02711323763955343,
+      "recall": 0.0073016213894556
+    },
+    {
+      "FN": 9280,
+      "FP": 460,
+      "TN": 39466,
+      "TP": 33,
+      "alert_rate": 0.010012388553788663,
+      "f1": 0.006730573118498878,
+      "fpr": 0.011521314431698642,
+      "id": "single:in_bytes_per_packet:4",
+      "n": 49239,
+      "precision": 0.06693711967545639,
+      "recall": 0.003543433909588747
+    },
+    {
+      "FN": 2117,
+      "FP": 18385,
+      "TN": 21541,
+      "TP": 7196,
+      "alert_rate": 0.5195272040455736,
+      "f1": 0.41244913165587205,
+      "fpr": 0.46047688223212946,
+      "id": "single:longest_packet:0",
+      "n": 49239,
+      "precision": 0.28130252922090615,
+      "recall": 0.7726833458606249
+    },
+    {
+      "FN": 6268,
+      "FP": 9302,
+      "TN": 30624,
+      "TP": 3045,
+      "alert_rate": 0.2507565141452913,
+      "f1": 0.28116343490304707,
+      "fpr": 0.23298101487752343,
+      "id": "single:longest_packet:1",
+      "n": 49239,
+      "precision": 0.24661861180853648,
+      "recall": 0.3269623107484162
+    },
+    {
+      "FN": 9275,
+      "FP": 5527,
+      "TN": 34399,
+      "TP": 38,
+      "alert_rate": 0.11302016694083958,
+      "f1": 0.005108213469552359,
+      "fpr": 0.13843109753043129,
+      "id": "single:longest_packet:2",
+      "n": 49239,
+      "precision": 0.006828391734052111,
+      "recall": 0.004080317835284011
+    },
+    {
+      "FN": 9292,
+      "FP": 2461,
+      "TN": 37465,
+      "TP": 21,
+      "alert_rate": 0.05040719754666017,
+      "f1": 0.0035608308605341245,
+      "fpr": 0.06163903220958774,
+      "id": "single:longest_packet:3",
+      "n": 49239,
+      "precision": 0.008460918614020952,
+      "recall": 0.002254912487920112
+    },
+    {
+      "FN": 9294,
+      "FP": 1830,
+      "TN": 38096,
+      "TP": 19,
+      "alert_rate": 0.037551534352850385,
+      "f1": 0.003404407812220032,
+      "fpr": 0.04583479436958373,
+      "id": "single:longest_packet:4",
+      "n": 49239,
+      "precision": 0.010275824770146024,
+      "recall": 0.0020401589176420056
+    },
+    {
+      "FN": 3115,
+      "FP": 18424,
+      "TN": 21502,
+      "TP": 6198,
+      "alert_rate": 0.500050772761429,
+      "f1": 0.3652865772800943,
+      "fpr": 0.4614536893252517,
+      "id": "single:response_ratio:0",
+      "n": 49239,
+      "precision": 0.2517260986109983,
+      "recall": 0.6655213142918501
+    },
+    {
+      "FN": 44,
+      "FP": 37809,
+      "TN": 2117,
+      "TP": 9269,
+      "alert_rate": 0.9561120250208168,
+      "f1": 0.3287404018371726,
+      "fpr": 0.9469769072784652,
+      "id": "single:response_ratio:1",
+      "n": 49239,
+      "precision": 0.19688601894727897,
+      "recall": 0.9952754214538817
+    },
+    {
+      "FN": 24,
+      "FP": 39457,
+      "TN": 469,
+      "TP": 9289,
+      "alert_rate": 0.9899876114462114,
+      "f1": 0.3199848430045299,
+      "fpr": 0.9882532685468116,
+      "id": "single:response_ratio:2",
+      "n": 49239,
+      "precision": 0.19055922537233824,
+      "recall": 0.9974229571566627
+    },
+    {
+      "FN": 720,
+      "FP": 25715,
+      "TN": 14211,
+      "TP": 8593,
+      "alert_rate": 0.6967647596417474,
+      "f1": 0.3939845487265308,
+      "fpr": 0.6440665230676752,
+      "id": "single:tcp_syn:0",
+      "n": 49239,
+      "precision": 0.25046636353037194,
+      "recall": 0.9226887146998819
+    },
+    {
+      "FN": 148,
+      "FP": 29421,
+      "TN": 10505,
+      "TP": 9165,
+      "alert_rate": 0.7836471089989643,
+      "f1": 0.38268022296916426,
+      "fpr": 0.7368882432500126,
+      "id": "single:is_tcp:0",
+      "n": 49239,
+      "precision": 0.23752138081169336,
+      "recall": 0.9841082357994202
+    },
+    {
+      "FN": 7341,
+      "FP": 1078,
+      "TN": 38848,
+      "TP": 1972,
+      "alert_rate": 0.06194276894331729,
+      "f1": 0.3190164199627922,
+      "fpr": 0.02699994990732856,
+      "id": "AND:in_bytes_per_packet&duration_ms",
+      "n": 49239,
+      "precision": 0.6465573770491804,
+      "recall": 0.21174702029421238
+    },
+    {
+      "FN": 5252,
+      "FP": 5824,
+      "TN": 34102,
+      "TP": 4061,
+      "alert_rate": 0.20075549869006276,
+      "f1": 0.4230649025940202,
+      "fpr": 0.14586985923959325,
+      "id": "AND:in_bytes_per_packet&IN_PKTS",
+      "n": 49239,
+      "precision": 0.41082448153768336,
+      "recall": 0.43605712444969397
+    },
+    {
+      "FN": 5210,
+      "FP": 2520,
+      "TN": 37406,
+      "TP": 4103,
+      "alert_rate": 0.13450719957757062,
+      "f1": 0.5149347389558233,
+      "fpr": 0.06311676601713169,
+      "id": "AND:in_bytes_per_packet&response_ratio",
+      "n": 49239,
+      "precision": 0.619507775932357,
+      "recall": 0.4405669494255342
+    },
+    {
+      "FN": 3296,
+      "FP": 5672,
+      "TN": 34254,
+      "TP": 6017,
+      "alert_rate": 0.23739312333719206,
+      "f1": 0.5729930482811161,
+      "fpr": 0.14206281620998848,
+      "id": "AND:in_bytes_per_packet&tcp_syn",
+      "n": 49239,
+      "precision": 0.5147574642826589,
+      "recall": 0.6460861161816815
+    },
+    {
+      "FN": 7856,
+      "FP": 2631,
+      "TN": 37295,
+      "TP": 1457,
+      "alert_rate": 0.08302361948861675,
+      "f1": 0.21744645921946124,
+      "fpr": 0.06589690928217201,
+      "id": "AND:duration_ms&IN_PKTS",
+      "n": 49239,
+      "precision": 0.35640900195694714,
+      "recall": 0.15644797594760013
+    },
+    {
+      "FN": 7249,
+      "FP": 363,
+      "TN": 39563,
+      "TP": 2064,
+      "alert_rate": 0.0492901967952233,
+      "f1": 0.351618398637138,
+      "fpr": 0.009091819866753495,
+      "id": "AND:duration_ms&response_ratio",
+      "n": 49239,
+      "precision": 0.8504326328800988,
+      "recall": 0.22162568452700526
+    },
+    {
+      "FN": 7142,
+      "FP": 2212,
+      "TN": 37714,
+      "TP": 2171,
+      "alert_rate": 0.08901480533723267,
+      "f1": 0.3170268691588785,
+      "fpr": 0.05540249461503782,
+      "id": "AND:duration_ms&tcp_syn",
+      "n": 49239,
+      "precision": 0.4953228382386493,
+      "recall": 0.23311500053688392
+    },
+    {
+      "FN": 6797,
+      "FP": 2840,
+      "TN": 37086,
+      "TP": 2516,
+      "alert_rate": 0.10877556408537947,
+      "f1": 0.3430363351285023,
+      "fpr": 0.07113159344787857,
+      "id": "AND:IN_PKTS&response_ratio",
+      "n": 49239,
+      "precision": 0.4697535474234503,
+      "recall": 0.2701599914098572
+    },
+    {
+      "FN": 4225,
+      "FP": 8670,
+      "TN": 31256,
+      "TP": 5088,
+      "alert_rate": 0.2794126606957899,
+      "f1": 0.4410732087902562,
+      "fpr": 0.21715173070179833,
+      "id": "AND:IN_PKTS&tcp_syn",
+      "n": 49239,
+      "precision": 0.36982119494112514,
+      "recall": 0.5463330827875014
+    },
+    {
+      "FN": 3686,
+      "FP": 14312,
+      "TN": 25614,
+      "TP": 5627,
+      "alert_rate": 0.4049432360527224,
+      "f1": 0.38472583071242994,
+      "fpr": 0.3584631568401543,
+      "id": "AND:response_ratio&tcp_syn",
+      "n": 49239,
+      "precision": 0.28221074276543456,
+      "recall": 0.6042091699774509
+    },
+    {
+      "FN": 8048,
+      "FP": 1063,
+      "TN": 38863,
+      "TP": 1265,
+      "alert_rate": 0.047279595442636935,
+      "f1": 0.21733528047418607,
+      "fpr": 0.026624254871512296,
+      "id": "AND:in_bytes_per_packet&duration_ms&IN_PKTS",
+      "n": 49239,
+      "precision": 0.5433848797250859,
+      "recall": 0.13583163320090197
+    },
+    {
+      "FN": 7438,
+      "FP": 178,
+      "TN": 39748,
+      "TP": 1875,
+      "alert_rate": 0.04169459168545259,
+      "f1": 0.329931374274151,
+      "fpr": 0.004458247758352953,
+      "id": "AND:in_bytes_per_packet&duration_ms&response_ratio",
+      "n": 49239,
+      "precision": 0.913297613248904,
+      "recall": 0.20133147213572425
+    },
+    {
+      "FN": 7344,
+      "FP": 911,
+      "TN": 39015,
+      "TP": 1969,
+      "alert_rate": 0.058490221166148784,
+      "f1": 0.32297219716230624,
+      "fpr": 0.02281721184190753,
+      "id": "AND:in_bytes_per_packet&duration_ms&tcp_syn",
+      "n": 49239,
+      "precision": 0.6836805555555555,
+      "recall": 0.21142488993879524
+    },
+    {
+      "FN": 7143,
+      "FP": 2320,
+      "TN": 37606,
+      "TP": 2170,
+      "alert_rate": 0.09118787952639168,
+      "f1": 0.3144244004926465,
+      "fpr": 0.058107498872914894,
+      "id": "AND:in_bytes_per_packet&IN_PKTS&response_ratio",
+      "n": 49239,
+      "precision": 0.48329621380846327,
+      "recall": 0.23300762375174489
+    },
+    {
+      "FN": 5255,
+      "FP": 5622,
+      "TN": 34304,
+      "TP": 4058,
+      "alert_rate": 0.19659213225288896,
+      "f1": 0.42731532669931027,
+      "fpr": 0.14081049942393428,
+      "id": "AND:in_bytes_per_packet&IN_PKTS&tcp_syn",
+      "n": 49239,
+      "precision": 0.41921487603305785,
+      "recall": 0.4357349940942768
+    },
+    {
+      "FN": 5214,
+      "FP": 2203,
+      "TN": 37723,
+      "TP": 4099,
+      "alert_rate": 0.12798797701009362,
+      "f1": 0.5250080051232789,
+      "fpr": 0.05517707759354806,
+      "id": "AND:in_bytes_per_packet&response_ratio&tcp_syn",
+      "n": 49239,
+      "precision": 0.6504284354173279,
+      "recall": 0.440137442284978
+    },
+    {
+      "FN": 7955,
+      "FP": 341,
+      "TN": 39585,
+      "TP": 1358,
+      "alert_rate": 0.034505168667113464,
+      "f1": 0.24664002905920815,
+      "fpr": 0.008540800480889645,
+      "id": "AND:duration_ms&IN_PKTS&response_ratio",
+      "n": 49239,
+      "precision": 0.7992937021777516,
+      "recall": 0.14581767421883388
+    },
+    {
+      "FN": 7865,
+      "FP": 2166,
+      "TN": 37760,
+      "TP": 1448,
+      "alert_rate": 0.07339710392168809,
+      "f1": 0.22402722982904,
+      "fpr": 0.05425036317186795,
+      "id": "AND:duration_ms&IN_PKTS&tcp_syn",
+      "n": 49239,
+      "precision": 0.4006640841173215,
+      "recall": 0.15548158488134864
+    },
+    {
+      "FN": 7258,
+      "FP": 86,
+      "TN": 39840,
+      "TP": 2055,
+      "alert_rate": 0.04348179288775158,
+      "f1": 0.35882661079099004,
+      "fpr": 0.0021539848720132245,
+      "id": "AND:duration_ms&response_ratio&tcp_syn",
+      "n": 49239,
+      "precision": 0.9598318542737039,
+      "recall": 0.22065929346075377
+    },
+    {
+      "FN": 6807,
+      "FP": 2421,
+      "TN": 37505,
+      "TP": 2506,
+      "alert_rate": 0.1000629582241719,
+      "f1": 0.35196629213483144,
+      "fpr": 0.06063717878074438,
+      "id": "AND:IN_PKTS&response_ratio&tcp_syn",
+      "n": 49239,
+      "precision": 0.5086259387050944,
+      "recall": 0.2690862235584667
+    }
+  ],
+  "train_screen": {
+    "min_lift": 1.2,
+    "min_support": 100,
+    "min_tp": 20,
+    "quantiles": [
+      0.5,
+      0.75,
+      0.9,
+      0.95,
+      0.99
+    ]
+  },
+  "validation_results": [
+    {
+      "FN": 6236,
+      "FP": 0,
+      "TN": 6075,
+      "TP": 0,
+      "alert_rate": 0.0,
+      "conditions": 0,
+      "config": "{\"kind\": \"constant\", \"prediction\": 0}",
+      "f1": 0.0,
+      "family": "always_benign",
+      "feasible": true,
+      "fpr": 0.0,
+      "id": "always_benign",
+      "n": 12311,
+      "precision": null,
+      "recall": 0.0,
+      "worst_eligible_source_fpr": 0.0
+    },
+    {
+      "FN": 0,
+      "FP": 6075,
+      "TN": 0,
+      "TP": 6236,
+      "alert_rate": 1.0,
+      "conditions": 0,
+      "config": "{\"kind\": \"constant\", \"prediction\": 1}",
+      "f1": 0.6724537661077263,
+      "family": "always_attack",
+      "feasible": false,
+      "fpr": 1.0,
+      "id": "always_attack",
+      "n": 12311,
+      "precision": 0.5065388676793112,
+      "recall": 1.0,
+      "worst_eligible_source_fpr": 1.0
+    },
+    {
+      "FN": 2338,
+      "FP": 1669,
+      "TN": 4406,
+      "TP": 3898,
+      "alert_rate": 0.4521972219965884,
+      "conditions": 1,
+      "config": "{\"conditions\": [{\"feature\": \"total_bytes\", \"op\": \">=\", \"threshold\": 170.0}], \"kind\": \"and\"}",
+      "f1": 0.6605100398203847,
+      "family": "single:total_bytes",
+      "feasible": false,
+      "fpr": 0.27473251028806583,
+      "id": "single:total_bytes:0",
+      "n": 12311,
+      "precision": 0.7001975929585055,
+      "recall": 0.6250801796023092,
+      "worst_eligible_source_fpr": 0.3603411513859275
+    },
+    {
+      "FN": 4628,
+      "FP": 687,
+      "TN": 5388,
+      "TP": 1608,
+      "alert_rate": 0.18641864998781577,
+      "conditions": 1,
+      "config": "{\"conditions\": [{\"feature\": \"total_bytes\", \"op\": \">=\", \"threshold\": 840.0}], \"kind\": \"and\"}",
+      "f1": 0.3769780799437346,
+      "family": "single:total_bytes",
+      "feasible": false,
+      "fpr": 0.11308641975308642,
+      "id": "single:total_bytes:1",
+      "n": 12311,
+      "precision": 0.7006535947712418,
+      "recall": 0.2578576010262989,
+      "worst_eligible_source_fpr": 0.19627618308766487
+    },
+    {
+      "FN": 5327,
+      "FP": 472,
+      "TN": 5603,
+      "TP": 909,
+      "alert_rate": 0.1121761026724068,
+      "conditions": 1,
+      "config": "{\"conditions\": [{\"feature\": \"total_bytes\", \"op\": \">=\", \"threshold\": 3413.0}], \"kind\": \"and\"}",
+      "f1": 0.23867664434816857,
+      "family": "single:total_bytes",
+      "feasible": false,
+      "fpr": 0.07769547325102881,
+      "id": "single:total_bytes:2",
+      "n": 12311,
+      "precision": 0.6582186821144098,
+      "recall": 0.1457665169980757,
+      "worst_eligible_source_fpr": 0.13421256788207914
+    },
+    {
+      "FN": 5792,
+      "FP": 120,
+      "TN": 5955,
+      "TP": 444,
+      "alert_rate": 0.04581268784014296,
+      "conditions": 1,
+      "config": "{\"conditions\": [{\"feature\": \"total_bytes\", \"op\": \">=\", \"threshold\": 5903.0}], \"kind\": \"and\"}",
+      "f1": 0.13058823529411764,
+      "family": "single:total_bytes",
+      "feasible": false,
+      "fpr": 0.019753086419753086,
+      "id": "single:total_bytes:3",
+      "n": 12311,
+      "precision": 0.7872340425531915,
+      "recall": 0.07119948685054522,
+      "worst_eligible_source_fpr": 0.03335919317300233
+    },
+    {
+      "FN": 6233,
+      "FP": 18,
+      "TN": 6057,
+      "TP": 3,
+      "alert_rate": 0.0017057915685159614,
+      "conditions": 1,
+      "config": "{\"conditions\": [{\"feature\": \"total_bytes\", \"op\": \">=\", \"threshold\": 30691.78000000031}], \"kind\": \"and\"}",
+      "f1": 0.000958926002876778,
+      "family": "single:total_bytes",
+      "feasible": true,
+      "fpr": 0.002962962962962963,
+      "id": "single:total_bytes:4",
+      "n": 12311,
+      "precision": 0.14285714285714285,
+      "recall": 0.0004810776138550353,
+      "worst_eligible_source_fpr": 0.0062063615205585725
+    },
+    {
+      "FN": 1340,
+      "FP": 2932,
+      "TN": 3143,
+      "TP": 4896,
+      "alert_rate": 0.6358541142068069,
+      "conditions": 1,
+      "config": "{\"conditions\": [{\"feature\": \"total_packets\", \"op\": \">=\", \"threshold\": 2.0}], \"kind\": \"and\"}",
+      "f1": 0.6962457337883959,
+      "family": "single:total_packets",
+      "feasible": false,
+      "fpr": 0.48263374485596705,
+      "id": "single:total_packets:0",
+      "n": 12311,
+      "precision": 0.625447112927951,
+      "recall": 0.7851186658114175,
+      "worst_eligible_source_fpr": 0.5756929637526652
+    },
+    {
+      "FN": 4656,
+      "FP": 617,
+      "TN": 5458,
+      "TP": 1580,
+      "alert_rate": 0.17845828933474128,
+      "conditions": 1,
+      "config": "{\"conditions\": [{\"feature\": \"total_packets\", \"op\": \">=\", \"threshold\": 9.0}], \"kind\": \"and\"}",
+      "f1": 0.37471836831495314,
+      "family": "single:total_packets",
+      "feasible": false,
+      "fpr": 0.10156378600823045,
+      "id": "single:total_packets:1",
+      "n": 12311,
+      "precision": 0.7191624943104233,
+      "recall": 0.25336754329698524,
+      "worst_eligible_source_fpr": 0.17765709852598913
+    },
+    {
+      "FN": 5742,
+      "FP": 303,
+      "TN": 5772,
+      "TP": 494,
+      "alert_rate": 0.0647388514336772,
+      "conditions": 1,
+      "config": "{\"conditions\": [{\"feature\": \"total_packets\", \"op\": \">=\", \"threshold\": 18.0}], \"kind\": \"and\"}",
+      "f1": 0.14048059149722736,
+      "family": "single:total_packets",
+      "feasible": false,
+      "fpr": 0.04987654320987654,
+      "id": "single:total_packets:2",
+      "n": 12311,
+      "precision": 0.6198243412797992,
+      "recall": 0.07921744708146247,
+      "worst_eligible_source_fpr": 0.09309542280837858
+    },
+    {
+      "FN": 5892,
+      "FP": 274,
+      "TN": 5801,
+      "TP": 344,
+      "alert_rate": 0.05019900901632686,
+      "conditions": 1,
+      "config": "{\"conditions\": [{\"feature\": \"total_packets\", \"op\": \">=\", \"threshold\": 30.0}], \"kind\": \"and\"}",
+      "f1": 0.10037934053107675,
+      "family": "single:total_packets",
+      "feasible": false,
+      "fpr": 0.04510288065843621,
+      "id": "single:total_packets:3",
+      "n": 12311,
+      "precision": 0.5566343042071198,
+      "recall": 0.055163566388710714,
+      "worst_eligible_source_fpr": 0.08611326609775019
+    },
+    {
+      "FN": 5892,
+      "FP": 271,
+      "TN": 5804,
+      "TP": 344,
+      "alert_rate": 0.04995532450653887,
+      "conditions": 1,
+      "config": "{\"conditions\": [{\"feature\": \"total_packets\", \"op\": \">=\", \"threshold\": 88.0}], \"kind\": \"and\"}",
+      "f1": 0.10042329586921617,
+      "family": "single:total_packets",
+      "feasible": false,
+      "fpr": 0.044609053497942384,
+      "id": "single:total_packets:4",
+      "n": 12311,
+      "precision": 0.5593495934959349,
+      "recall": 0.055163566388710714,
+      "worst_eligible_source_fpr": 0.08533747090768037
+    },
+    {
+      "FN": 0,
+      "FP": 6075,
+      "TN": 0,
+      "TP": 6236,
+      "alert_rate": 1.0,
+      "conditions": 1,
+      "config": "{\"conditions\": [{\"feature\": \"IN_PKTS\", \"op\": \">=\", \"threshold\": 1.0}], \"kind\": \"and\"}",
+      "f1": 0.6724537661077263,
+      "family": "single:IN_PKTS",
+      "feasible": false,
+      "fpr": 1.0,
+      "id": "single:IN_PKTS:0",
+      "n": 12311,
+      "precision": 0.5065388676793112,
+      "recall": 1.0,
+      "worst_eligible_source_fpr": 1.0
+    },
+    {
+      "FN": 4703,
+      "FP": 667,
+      "TN": 5408,
+      "TP": 1533,
+      "alert_rate": 0.1787019738445293,
+      "conditions": 1,
+      "config": "{\"conditions\": [{\"feature\": \"IN_PKTS\", \"op\": \">=\", \"threshold\": 5.0}], \"kind\": \"and\"}",
+      "f1": 0.3634423897581792,
+      "family": "single:IN_PKTS",
+      "feasible": false,
+      "fpr": 0.10979423868312757,
+      "id": "single:IN_PKTS:1",
+      "n": 12311,
+      "precision": 0.6968181818181818,
+      "recall": 0.24583066067992304,
+      "worst_eligible_source_fpr": 0.186966640806827
+    },
+    {
+      "FN": 5833,
+      "FP": 358,
+      "TN": 5717,
+      "TP": 403,
+      "alert_rate": 0.06181463731622126,
+      "conditions": 1,
+      "config": "{\"conditions\": [{\"feature\": \"IN_PKTS\", \"op\": \">=\", \"threshold\": 10.0}], \"kind\": \"and\"}",
+      "f1": 0.11519222523938831,
+      "family": "single:IN_PKTS",
+      "feasible": false,
+      "fpr": 0.05893004115226337,
+      "id": "single:IN_PKTS:2",
+      "n": 12311,
+      "precision": 0.5295663600525624,
+      "recall": 0.06462475946119307,
+      "worst_eligible_source_fpr": 0.10628394103956555
+    },
+    {
+      "FN": 5890,
+      "FP": 279,
+      "TN": 5796,
+      "TP": 346,
+      "alert_rate": 0.050767606205832184,
+      "conditions": 1,
+      "config": "{\"conditions\": [{\"feature\": \"IN_PKTS\", \"op\": \">=\", \"threshold\": 15.0}], \"kind\": \"and\"}",
+      "f1": 0.10085993295437982,
+      "family": "single:IN_PKTS",
+      "feasible": false,
+      "fpr": 0.045925925925925926,
+      "id": "single:IN_PKTS:3",
+      "n": 12311,
+      "precision": 0.5536,
+      "recall": 0.055484284797947404,
+      "worst_eligible_source_fpr": 0.08688906128782002
+    },
+    {
+      "FN": 5892,
+      "FP": 272,
+      "TN": 5803,
+      "TP": 344,
+      "alert_rate": 0.0500365526764682,
+      "conditions": 1,
+      "config": "{\"conditions\": [{\"feature\": \"IN_PKTS\", \"op\": \">=\", \"threshold\": 40.0}], \"kind\": \"and\"}",
+      "f1": 0.10040863981319323,
+      "family": "single:IN_PKTS",
+      "feasible": false,
+      "fpr": 0.04477366255144033,
+      "id": "single:IN_PKTS:4",
+      "n": 12311,
+      "precision": 0.5584415584415584,
+      "recall": 0.055163566388710714,
+      "worst_eligible_source_fpr": 0.08611326609775019
+    },
+    {
+      "FN": 0,
+      "FP": 6075,
+      "TN": 0,
+      "TP": 6236,
+      "alert_rate": 1.0,
+      "conditions": 1,
+      "config": "{\"conditions\": [{\"feature\": \"duration_ms\", \"op\": \">=\", \"threshold\": 1.0}], \"kind\": \"and\"}",
+      "f1": 0.6724537661077263,
+      "family": "single:duration_ms",
+      "feasible": false,
+      "fpr": 1.0,
+      "id": "single:duration_ms:0",
+      "n": 12311,
+      "precision": 0.5065388676793112,
+      "recall": 1.0,
+      "worst_eligible_source_fpr": 1.0
+    },
+    {
+      "FN": 5889,
+      "FP": 248,
+      "TN": 5827,
+      "TP": 347,
+      "alert_rate": 0.04833076110795224,
+      "conditions": 1,
+      "config": "{\"conditions\": [{\"feature\": \"duration_ms\", \"op\": \">=\", \"threshold\": 949.0}], \"kind\": \"and\"}",
+      "f1": 0.10159566681305812,
+      "family": "single:duration_ms",
+      "feasible": false,
+      "fpr": 0.04082304526748971,
+      "id": "single:duration_ms:1",
+      "n": 12311,
+      "precision": 0.5831932773109244,
+      "recall": 0.055644644002565746,
+      "worst_eligible_source_fpr": 0.0504266873545384
+    },
+    {
+      "FN": 6236,
+      "FP": 0,
+      "TN": 6075,
+      "TP": 0,
+      "alert_rate": 0.0,
+      "conditions": 1,
+      "config": "{\"conditions\": [{\"feature\": \"duration_ms\", \"op\": \">=\", \"threshold\": 20240.300000000003}], \"kind\": \"and\"}",
+      "f1": 0.0,
+      "family": "single:duration_ms",
+      "feasible": true,
+      "fpr": 0.0,
+      "id": "single:duration_ms:2",
+      "n": 12311,
+      "precision": null,
+      "recall": 0.0,
+      "worst_eligible_source_fpr": 0.0
+    },
+    {
+      "FN": 6236,
+      "FP": 0,
+      "TN": 6075,
+      "TP": 0,
+      "alert_rate": 0.0,
+      "conditions": 1,
+      "config": "{\"conditions\": [{\"feature\": \"duration_ms\", \"op\": \">=\", \"threshold\": 60001.0}], \"kind\": \"and\"}",
+      "f1": 0.0,
+      "family": "single:duration_ms",
+      "feasible": true,
+      "fpr": 0.0,
+      "id": "single:duration_ms:3",
+      "n": 12311,
+      "precision": null,
+      "recall": 0.0,
+      "worst_eligible_source_fpr": 0.0
+    },
+    {
+      "FN": 6236,
+      "FP": 0,
+      "TN": 6075,
+      "TP": 0,
+      "alert_rate": 0.0,
+      "conditions": 1,
+      "config": "{\"conditions\": [{\"feature\": \"duration_ms\", \"op\": \">=\", \"threshold\": 118011.58}], \"kind\": \"and\"}",
+      "f1": 0.0,
+      "family": "single:duration_ms",
+      "feasible": true,
+      "fpr": 0.0,
+      "id": "single:duration_ms:4",
+      "n": 12311,
+      "precision": null,
+      "recall": 0.0,
+      "worst_eligible_source_fpr": 0.0
+    },
+    {
+      "FN": 4374,
+      "FP": 2591,
+      "TN": 3484,
+      "TP": 1862,
+      "alert_rate": 0.3617090406953131,
+      "conditions": 1,
+      "config": "{\"conditions\": [{\"feature\": \"in_bytes_per_packet\", \"op\": \">=\", \"threshold\": 60.0}], \"kind\": \"and\"}",
+      "f1": 0.3483955468238376,
+      "family": "single:in_bytes_per_packet",
+      "feasible": false,
+      "fpr": 0.42650205761316873,
+      "id": "single:in_bytes_per_packet:0",
+      "n": 12311,
+      "precision": 0.4181450707388278,
+      "recall": 0.29858883899935856,
+      "worst_eligible_source_fpr": 0.6844349680170576
+    },
+    {
+      "FN": 5317,
+      "FP": 1087,
+      "TN": 4988,
+      "TP": 919,
+      "alert_rate": 0.16294370887823897,
+      "conditions": 1,
+      "config": "{\"conditions\": [{\"feature\": \"in_bytes_per_packet\", \"op\": \">=\", \"threshold\": 99.6}], \"kind\": \"and\"}",
+      "f1": 0.2230041252123271,
+      "family": "single:in_bytes_per_packet",
+      "feasible": false,
+      "fpr": 0.17893004115226338,
+      "id": "single:in_bytes_per_packet:1",
+      "n": 12311,
+      "precision": 0.4581256231306082,
+      "recall": 0.14737010904425915,
+      "worst_eligible_source_fpr": 0.3582089552238806
+    },
+    {
+      "FN": 5974,
+      "FP": 1016,
+      "TN": 5059,
+      "TP": 262,
+      "alert_rate": 0.10380960116968564,
+      "conditions": 1,
+      "config": "{\"conditions\": [{\"feature\": \"in_bytes_per_packet\", \"op\": \">=\", \"threshold\": 140.0}], \"kind\": \"and\"}",
+      "f1": 0.0697364918818206,
+      "family": "single:in_bytes_per_packet",
+      "feasible": false,
+      "fpr": 0.16724279835390946,
+      "id": "single:in_bytes_per_packet:2",
+      "n": 12311,
+      "precision": 0.20500782472613457,
+      "recall": 0.04201411161000641,
+      "worst_eligible_source_fpr": 0.3582089552238806
+    },
+    {
+      "FN": 6107,
+      "FP": 981,
+      "TN": 5094,
+      "TP": 129,
+      "alert_rate": 0.09016326862155796,
+      "conditions": 1,
+      "config": "{\"conditions\": [{\"feature\": \"in_bytes_per_packet\", \"op\": \">=\", \"threshold\": 168.44444444444446}], \"kind\": \"and\"}",
+      "f1": 0.03512115436972502,
+      "family": "single:in_bytes_per_packet",
+      "feasible": false,
+      "fpr": 0.16148148148148148,
+      "id": "single:in_bytes_per_packet:3",
+      "n": 12311,
+      "precision": 0.11621621621621622,
+      "recall": 0.020686337395766516,
+      "worst_eligible_source_fpr": 0.3582089552238806
+    },
+    {
+      "FN": 6170,
+      "FP": 926,
+      "TN": 5149,
+      "TP": 66,
+      "alert_rate": 0.08057834456989683,
+      "conditions": 1,
+      "config": "{\"conditions\": [{\"feature\": \"in_bytes_per_packet\", \"op\": \">=\", \"threshold\": 219.30532880518757}], \"kind\": \"and\"}",
+      "f1": 0.018262313226342003,
+      "family": "single:in_bytes_per_packet",
+      "feasible": false,
+      "fpr": 0.15242798353909465,
+      "id": "single:in_bytes_per_packet:4",
+      "n": 12311,
+      "precision": 0.06653225806451613,
+      "recall": 0.010583707504810776,
+      "worst_eligible_source_fpr": 0.35607675906183367
+    },
+    {
+      "FN": 4638,
+      "FP": 1621,
+      "TN": 4454,
+      "TP": 1598,
+      "alert_rate": 0.26147347900251805,
+      "conditions": 1,
+      "config": "{\"conditions\": [{\"feature\": \"longest_packet\", \"op\": \">=\", \"threshold\": 86.0}], \"kind\": \"and\"}",
+      "f1": 0.33802221047065045,
+      "family": "single:longest_packet",
+      "feasible": false,
+      "fpr": 0.26683127572016463,
+      "id": "single:longest_packet:0",
+      "n": 12311,
+      "precision": 0.49642746194470333,
+      "recall": 0.25625400898011547,
+      "worst_eligible_source_fpr": 0.4200426439232409
+    },
+    {
+      "FN": 4812,
+      "FP": 1132,
+      "TN": 4943,
+      "TP": 1424,
+      "alert_rate": 0.20761920233937128,
+      "conditions": 1,
+      "config": "{\"conditions\": [{\"feature\": \"longest_packet\", \"op\": \">=\", \"threshold\": 192.0}], \"kind\": \"and\"}",
+      "f1": 0.32393084622383983,
+      "family": "single:longest_packet",
+      "feasible": false,
+      "fpr": 0.18633744855967077,
+      "id": "single:longest_packet:1",
+      "n": 12311,
+      "precision": 0.5571205007824727,
+      "recall": 0.2283515073765234,
+      "worst_eligible_source_fpr": 0.35607675906183367
+    },
+    {
+      "FN": 5264,
+      "FP": 230,
+      "TN": 5845,
+      "TP": 972,
+      "alert_rate": 0.09763626025505645,
+      "conditions": 1,
+      "config": "{\"conditions\": [{\"feature\": \"longest_packet\", \"op\": \">=\", \"threshold\": 1213.0}], \"kind\": \"and\"}",
+      "f1": 0.26136058080129065,
+      "family": "single:longest_packet",
+      "feasible": false,
+      "fpr": 0.03786008230452675,
+      "id": "single:longest_packet:2",
+      "n": 12311,
+      "precision": 0.8086522462562395,
+      "recall": 0.15586914688903142,
+      "worst_eligible_source_fpr": 0.06283941039565555
+    },
+    {
+      "FN": 5492,
+      "FP": 200,
+      "TN": 5875,
+      "TP": 744,
+      "alert_rate": 0.07667939241328893,
+      "conditions": 1,
+      "config": "{\"conditions\": [{\"feature\": \"longest_packet\", \"op\": \">=\", \"threshold\": 1450.0}], \"kind\": \"and\"}",
+      "f1": 0.20724233983286908,
+      "family": "single:longest_packet",
+      "feasible": false,
+      "fpr": 0.03292181069958848,
+      "id": "single:longest_packet:3",
+      "n": 12311,
+      "precision": 0.788135593220339,
+      "recall": 0.11930724823604875,
+      "worst_eligible_source_fpr": 0.05508145849495733
+    },
+    {
+      "FN": 5493,
+      "FP": 195,
+      "TN": 5880,
+      "TP": 743,
+      "alert_rate": 0.07619202339371293,
+      "conditions": 1,
+      "config": "{\"conditions\": [{\"feature\": \"longest_packet\", \"op\": \">=\", \"threshold\": 1500.0}], \"kind\": \"and\"}",
+      "f1": 0.20713688318929468,
+      "family": "single:longest_packet",
+      "feasible": false,
+      "fpr": 0.03209876543209877,
+      "id": "single:longest_packet:4",
+      "n": 12311,
+      "precision": 0.7921108742004265,
+      "recall": 0.1191468890314304,
+      "worst_eligible_source_fpr": 0.05508145849495733
+    },
+    {
+      "FN": 2061,
+      "FP": 3894,
+      "TN": 2181,
+      "TP": 4175,
+      "alert_rate": 0.6554301031597758,
+      "conditions": 1,
+      "config": "{\"conditions\": [{\"feature\": \"response_ratio\", \"op\": \"<=\", \"threshold\": 0.8}], \"kind\": \"and\"}",
+      "f1": 0.5837119888150997,
+      "family": "single:response_ratio",
+      "feasible": false,
+      "fpr": 0.6409876543209877,
+      "id": "single:response_ratio:0",
+      "n": 12311,
+      "precision": 0.5174123187507745,
+      "recall": 0.6694996792815907,
+      "worst_eligible_source_fpr": 0.7517455391776571
+    },
+    {
+      "FN": 698,
+      "FP": 5950,
+      "TN": 125,
+      "TP": 5538,
+      "alert_rate": 0.9331492161481602,
+      "conditions": 1,
+      "config": "{\"conditions\": [{\"feature\": \"response_ratio\", \"op\": \"<=\", \"threshold\": 1.0}], \"kind\": \"and\"}",
+      "f1": 0.6249153689911984,
+      "family": "single:response_ratio",
+      "feasible": false,
+      "fpr": 0.9794238683127572,
+      "id": "single:response_ratio:1",
+      "n": 12311,
+      "precision": 0.4820682451253482,
+      "recall": 0.8880692751763951,
+      "worst_eligible_source_fpr": 1.0
+    },
+    {
+      "FN": 218,
+      "FP": 5993,
+      "TN": 82,
+      "TP": 6018,
+      "alert_rate": 0.9756315490212005,
+      "conditions": 1,
+      "config": "{\"conditions\": [{\"feature\": \"response_ratio\", \"op\": \"<=\", \"threshold\": 1.431523809523822}], \"kind\": \"and\"}",
+      "f1": 0.659615279223982,
+      "family": "single:response_ratio",
+      "feasible": false,
+      "fpr": 0.9865020576131687,
+      "id": "single:response_ratio:2",
+      "n": 12311,
+      "precision": 0.5010407126800432,
+      "recall": 0.9650416933932008,
+      "worst_eligible_source_fpr": 1.0
+    },
+    {
+      "FN": 857,
+      "FP": 2845,
+      "TN": 3230,
+      "TP": 5379,
+      "alert_rate": 0.6680204694988222,
+      "conditions": 1,
+      "config": "{\"conditions\": [{\"feature\": \"tcp_syn\", \"op\": \">=\", \"threshold\": 1.0}], \"kind\": \"and\"}",
+      "f1": 0.7439834024896266,
+      "family": "single:tcp_syn",
+      "feasible": false,
+      "fpr": 0.4683127572016461,
+      "id": "single:tcp_syn:0",
+      "n": 12311,
+      "precision": 0.6540612840466926,
+      "recall": 0.8625721616420783,
+      "worst_eligible_source_fpr": 0.6625290923196276
+    },
+    {
+      "FN": 410,
+      "FP": 5554,
+      "TN": 521,
+      "TP": 5826,
+      "alert_rate": 0.9243765737957924,
+      "conditions": 1,
+      "config": "{\"conditions\": [{\"feature\": \"is_tcp\", \"op\": \">=\", \"threshold\": 1.0}], \"kind\": \"and\"}",
+      "f1": 0.6614441416893733,
+      "family": "single:is_tcp",
+      "feasible": false,
+      "fpr": 0.9142386831275721,
+      "id": "single:is_tcp:0",
+      "n": 12311,
+      "precision": 0.5119507908611599,
+      "recall": 0.9342527261064785,
+      "worst_eligible_source_fpr": 0.9270752521334368
+    },
+    {
+      "FN": 6236,
+      "FP": 0,
+      "TN": 6075,
+      "TP": 0,
+      "alert_rate": 0.0,
+      "conditions": 2,
+      "config": "{\"conditions\": [{\"feature\": \"in_bytes_per_packet\", \"op\": \">=\", \"threshold\": 99.6}, {\"feature\": \"duration_ms\", \"op\": \">=\", \"threshold\": 20240.300000000003}], \"kind\": \"and\"}",
+      "f1": 0.0,
+      "family": "AND:in_bytes_per_packet&duration_ms",
+      "feasible": true,
+      "fpr": 0.0,
+      "id": "AND:in_bytes_per_packet&duration_ms",
+      "n": 12311,
+      "precision": null,
+      "recall": 0.0,
+      "worst_eligible_source_fpr": 0.0
+    },
+    {
+      "FN": 5542,
+      "FP": 223,
+      "TN": 5852,
+      "TP": 694,
+      "alert_rate": 0.07448623182519698,
+      "conditions": 2,
+      "config": "{\"conditions\": [{\"feature\": \"in_bytes_per_packet\", \"op\": \">=\", \"threshold\": 99.6}, {\"feature\": \"IN_PKTS\", \"op\": \">=\", \"threshold\": 5.0}], \"kind\": \"and\"}",
+      "f1": 0.19404445687124283,
+      "family": "AND:in_bytes_per_packet&IN_PKTS",
+      "feasible": false,
+      "fpr": 0.03670781893004115,
+      "id": "AND:in_bytes_per_packet&IN_PKTS",
+      "n": 12311,
+      "precision": 0.7568157033805889,
+      "recall": 0.11128928800513149,
+      "worst_eligible_source_fpr": 0.05275407292474787
+    },
+    {
+      "FN": 6012,
+      "FP": 978,
+      "TN": 5097,
+      "TP": 224,
+      "alert_rate": 0.09763626025505645,
+      "conditions": 2,
+      "config": "{\"conditions\": [{\"feature\": \"in_bytes_per_packet\", \"op\": \">=\", \"threshold\": 99.6}, {\"feature\": \"response_ratio\", \"op\": \"<=\", \"threshold\": 0.8}], \"kind\": \"and\"}",
+      "f1": 0.060231244958322126,
+      "family": "AND:in_bytes_per_packet&response_ratio",
+      "feasible": false,
+      "fpr": 0.16098765432098766,
+      "id": "AND:in_bytes_per_packet&response_ratio",
+      "n": 12311,
+      "precision": 0.18635607321131448,
+      "recall": 0.0359204618345093,
+      "worst_eligible_source_fpr": 0.3582089552238806
+    },
+    {
+      "FN": 5446,
+      "FP": 94,
+      "TN": 5981,
+      "TP": 790,
+      "alert_rate": 0.07180570221752904,
+      "conditions": 2,
+      "config": "{\"conditions\": [{\"feature\": \"in_bytes_per_packet\", \"op\": \">=\", \"threshold\": 99.6}, {\"feature\": \"tcp_syn\", \"op\": \">=\", \"threshold\": 1.0}], \"kind\": \"and\"}",
+      "f1": 0.22191011235955055,
+      "family": "AND:in_bytes_per_packet&tcp_syn",
+      "feasible": false,
+      "fpr": 0.015473251028806584,
+      "id": "AND:in_bytes_per_packet&tcp_syn",
+      "n": 12311,
+      "precision": 0.8936651583710408,
+      "recall": 0.12668377164849262,
+      "worst_eligible_source_fpr": 0.02948021722265322
+    },
+    {
+      "FN": 6236,
+      "FP": 0,
+      "TN": 6075,
+      "TP": 0,
+      "alert_rate": 0.0,
+      "conditions": 2,
+      "config": "{\"conditions\": [{\"feature\": \"duration_ms\", \"op\": \">=\", \"threshold\": 20240.300000000003}, {\"feature\": \"IN_PKTS\", \"op\": \">=\", \"threshold\": 5.0}], \"kind\": \"and\"}",
+      "f1": 0.0,
+      "family": "AND:duration_ms&IN_PKTS",
+      "feasible": true,
+      "fpr": 0.0,
+      "id": "AND:duration_ms&IN_PKTS",
+      "n": 12311,
+      "precision": null,
+      "recall": 0.0,
+      "worst_eligible_source_fpr": 0.0
+    },
+    {
+      "FN": 6236,
+      "FP": 0,
+      "TN": 6075,
+      "TP": 0,
+      "alert_rate": 0.0,
+      "conditions": 2,
+      "config": "{\"conditions\": [{\"feature\": \"duration_ms\", \"op\": \">=\", \"threshold\": 20240.300000000003}, {\"feature\": \"response_ratio\", \"op\": \"<=\", \"threshold\": 0.8}], \"kind\": \"and\"}",
+      "f1": 0.0,
+      "family": "AND:duration_ms&response_ratio",
+      "feasible": true,
+      "fpr": 0.0,
+      "id": "AND:duration_ms&response_ratio",
+      "n": 12311,
+      "precision": null,
+      "recall": 0.0,
+      "worst_eligible_source_fpr": 0.0
+    },
+    {
+      "FN": 6236,
+      "FP": 0,
+      "TN": 6075,
+      "TP": 0,
+      "alert_rate": 0.0,
+      "conditions": 2,
+      "config": "{\"conditions\": [{\"feature\": \"duration_ms\", \"op\": \">=\", \"threshold\": 20240.300000000003}, {\"feature\": \"tcp_syn\", \"op\": \">=\", \"threshold\": 1.0}], \"kind\": \"and\"}",
+      "f1": 0.0,
+      "family": "AND:duration_ms&tcp_syn",
+      "feasible": true,
+      "fpr": 0.0,
+      "id": "AND:duration_ms&tcp_syn",
+      "n": 12311,
+      "precision": null,
+      "recall": 0.0,
+      "worst_eligible_source_fpr": 0.0
+    },
+    {
+      "FN": 5660,
+      "FP": 535,
+      "TN": 5540,
+      "TP": 576,
+      "alert_rate": 0.09024449679148729,
+      "conditions": 2,
+      "config": "{\"conditions\": [{\"feature\": \"IN_PKTS\", \"op\": \">=\", \"threshold\": 5.0}, {\"feature\": \"response_ratio\", \"op\": \"<=\", \"threshold\": 0.8}], \"kind\": \"and\"}",
+      "f1": 0.15679869334422214,
+      "family": "AND:IN_PKTS&response_ratio",
+      "feasible": false,
+      "fpr": 0.08806584362139917,
+      "id": "AND:IN_PKTS&response_ratio",
+      "n": 12311,
+      "precision": 0.5184518451845185,
+      "recall": 0.09236690186016677,
+      "worst_eligible_source_fpr": 0.15050426687354537
+    },
+    {
+      "FN": 4753,
+      "FP": 480,
+      "TN": 5595,
+      "TP": 1483,
+      "alert_rate": 0.15945089757127773,
+      "conditions": 2,
+      "config": "{\"conditions\": [{\"feature\": \"IN_PKTS\", \"op\": \">=\", \"threshold\": 5.0}, {\"feature\": \"tcp_syn\", \"op\": \">=\", \"threshold\": 1.0}], \"kind\": \"and\"}",
+      "f1": 0.36175143310159774,
+      "family": "AND:IN_PKTS&tcp_syn",
+      "feasible": false,
+      "fpr": 0.07901234567901234,
+      "id": "AND:IN_PKTS&tcp_syn",
+      "n": 12311,
+      "precision": 0.7554763117677025,
+      "recall": 0.23781270044900576,
+      "worst_eligible_source_fpr": 0.14507370054305663
+    },
+    {
+      "FN": 2411,
+      "FP": 2086,
+      "TN": 3989,
+      "TP": 3825,
+      "alert_rate": 0.48013971245227843,
+      "conditions": 2,
+      "config": "{\"conditions\": [{\"feature\": \"response_ratio\", \"op\": \"<=\", \"threshold\": 0.8}, {\"feature\": \"tcp_syn\", \"op\": \">=\", \"threshold\": 1.0}], \"kind\": \"and\"}",
+      "f1": 0.6297851321313904,
+      "family": "AND:response_ratio&tcp_syn",
+      "feasible": false,
+      "fpr": 0.3433744855967078,
+      "id": "AND:response_ratio&tcp_syn",
+      "n": 12311,
+      "precision": 0.6470986296734901,
+      "recall": 0.61337395766517,
+      "worst_eligible_source_fpr": 0.5484871993793639
+    },
+    {
+      "FN": 6236,
+      "FP": 0,
+      "TN": 6075,
+      "TP": 0,
+      "alert_rate": 0.0,
+      "conditions": 3,
+      "config": "{\"conditions\": [{\"feature\": \"in_bytes_per_packet\", \"op\": \">=\", \"threshold\": 99.6}, {\"feature\": \"duration_ms\", \"op\": \">=\", \"threshold\": 20240.300000000003}, {\"feature\": \"IN_PKTS\", \"op\": \">=\", \"threshold\": 5.0}], \"kind\": \"and\"}",
+      "f1": 0.0,
+      "family": "AND:in_bytes_per_packet&duration_ms&IN_PKTS",
+      "feasible": true,
+      "fpr": 0.0,
+      "id": "AND:in_bytes_per_packet&duration_ms&IN_PKTS",
+      "n": 12311,
+      "precision": null,
+      "recall": 0.0,
+      "worst_eligible_source_fpr": 0.0
+    },
+    {
+      "FN": 6236,
+      "FP": 0,
+      "TN": 6075,
+      "TP": 0,
+      "alert_rate": 0.0,
+      "conditions": 3,
+      "config": "{\"conditions\": [{\"feature\": \"in_bytes_per_packet\", \"op\": \">=\", \"threshold\": 99.6}, {\"feature\": \"duration_ms\", \"op\": \">=\", \"threshold\": 20240.300000000003}, {\"feature\": \"response_ratio\", \"op\": \"<=\", \"threshold\": 0.8}], \"kind\": \"and\"}",
+      "f1": 0.0,
+      "family": "AND:in_bytes_per_packet&duration_ms&response_ratio",
+      "feasible": true,
+      "fpr": 0.0,
+      "id": "AND:in_bytes_per_packet&duration_ms&response_ratio",
+      "n": 12311,
+      "precision": null,
+      "recall": 0.0,
+      "worst_eligible_source_fpr": 0.0
+    },
+    {
+      "FN": 6236,
+      "FP": 0,
+      "TN": 6075,
+      "TP": 0,
+      "alert_rate": 0.0,
+      "conditions": 3,
+      "config": "{\"conditions\": [{\"feature\": \"in_bytes_per_packet\", \"op\": \">=\", \"threshold\": 99.6}, {\"feature\": \"duration_ms\", \"op\": \">=\", \"threshold\": 20240.300000000003}, {\"feature\": \"tcp_syn\", \"op\": \">=\", \"threshold\": 1.0}], \"kind\": \"and\"}",
+      "f1": 0.0,
+      "family": "AND:in_bytes_per_packet&duration_ms&tcp_syn",
+      "feasible": true,
+      "fpr": 0.0,
+      "id": "AND:in_bytes_per_packet&duration_ms&tcp_syn",
+      "n": 12311,
+      "precision": null,
+      "recall": 0.0,
+      "worst_eligible_source_fpr": 0.0
+    },
+    {
+      "FN": 6121,
+      "FP": 191,
+      "TN": 5884,
+      "TP": 115,
+      "alert_rate": 0.024855819998375436,
+      "conditions": 3,
+      "config": "{\"conditions\": [{\"feature\": \"in_bytes_per_packet\", \"op\": \">=\", \"threshold\": 99.6}, {\"feature\": \"IN_PKTS\", \"op\": \">=\", \"threshold\": 5.0}, {\"feature\": \"response_ratio\", \"op\": \"<=\", \"threshold\": 0.8}], \"kind\": \"and\"}",
+      "f1": 0.035157444206664626,
+      "family": "AND:in_bytes_per_packet&IN_PKTS&response_ratio",
+      "feasible": false,
+      "fpr": 0.031440329218106994,
+      "id": "AND:in_bytes_per_packet&IN_PKTS&response_ratio",
+      "n": 12311,
+      "precision": 0.3758169934640523,
+      "recall": 0.018441308531109684,
+      "worst_eligible_source_fpr": 0.04654771140418929
+    },
+    {
+      "FN": 5587,
+      "FP": 71,
+      "TN": 6004,
+      "TP": 649,
+      "alert_rate": 0.05848428234911868,
+      "conditions": 3,
+      "config": "{\"conditions\": [{\"feature\": \"in_bytes_per_packet\", \"op\": \">=\", \"threshold\": 99.6}, {\"feature\": \"IN_PKTS\", \"op\": \">=\", \"threshold\": 5.0}, {\"feature\": \"tcp_syn\", \"op\": \">=\", \"threshold\": 1.0}], \"kind\": \"and\"}",
+      "f1": 0.18660149511213342,
+      "family": "AND:in_bytes_per_packet&IN_PKTS&tcp_syn",
+      "feasible": false,
+      "fpr": 0.01168724279835391,
+      "id": "AND:in_bytes_per_packet&IN_PKTS&tcp_syn",
+      "n": 12311,
+      "precision": 0.9013888888888889,
+      "recall": 0.10407312379730596,
+      "worst_eligible_source_fpr": 0.02017067494181536
+    },
+    {
+      "FN": 6071,
+      "FP": 81,
+      "TN": 5994,
+      "TP": 165,
+      "alert_rate": 0.019982129802615548,
+      "conditions": 3,
+      "config": "{\"conditions\": [{\"feature\": \"in_bytes_per_packet\", \"op\": \">=\", \"threshold\": 99.6}, {\"feature\": \"response_ratio\", \"op\": \"<=\", \"threshold\": 0.8}, {\"feature\": \"tcp_syn\", \"op\": \">=\", \"threshold\": 1.0}], \"kind\": \"and\"}",
+      "f1": 0.050910212897253934,
+      "family": "AND:in_bytes_per_packet&response_ratio&tcp_syn",
+      "feasible": false,
+      "fpr": 0.013333333333333334,
+      "id": "AND:in_bytes_per_packet&response_ratio&tcp_syn",
+      "n": 12311,
+      "precision": 0.6707317073170732,
+      "recall": 0.02645926876202694,
+      "worst_eligible_source_fpr": 0.023273855702094646
+    },
+    {
+      "FN": 6236,
+      "FP": 0,
+      "TN": 6075,
+      "TP": 0,
+      "alert_rate": 0.0,
+      "conditions": 3,
+      "config": "{\"conditions\": [{\"feature\": \"duration_ms\", \"op\": \">=\", \"threshold\": 20240.300000000003}, {\"feature\": \"IN_PKTS\", \"op\": \">=\", \"threshold\": 5.0}, {\"feature\": \"response_ratio\", \"op\": \"<=\", \"threshold\": 0.8}], \"kind\": \"and\"}",
+      "f1": 0.0,
+      "family": "AND:duration_ms&IN_PKTS&response_ratio",
+      "feasible": true,
+      "fpr": 0.0,
+      "id": "AND:duration_ms&IN_PKTS&response_ratio",
+      "n": 12311,
+      "precision": null,
+      "recall": 0.0,
+      "worst_eligible_source_fpr": 0.0
+    },
+    {
+      "FN": 6236,
+      "FP": 0,
+      "TN": 6075,
+      "TP": 0,
+      "alert_rate": 0.0,
+      "conditions": 3,
+      "config": "{\"conditions\": [{\"feature\": \"duration_ms\", \"op\": \">=\", \"threshold\": 20240.300000000003}, {\"feature\": \"IN_PKTS\", \"op\": \">=\", \"threshold\": 5.0}, {\"feature\": \"tcp_syn\", \"op\": \">=\", \"threshold\": 1.0}], \"kind\": \"and\"}",
+      "f1": 0.0,
+      "family": "AND:duration_ms&IN_PKTS&tcp_syn",
+      "feasible": true,
+      "fpr": 0.0,
+      "id": "AND:duration_ms&IN_PKTS&tcp_syn",
+      "n": 12311,
+      "precision": null,
+      "recall": 0.0,
+      "worst_eligible_source_fpr": 0.0
+    },
+    {
+      "FN": 6236,
+      "FP": 0,
+      "TN": 6075,
+      "TP": 0,
+      "alert_rate": 0.0,
+      "conditions": 3,
+      "config": "{\"conditions\": [{\"feature\": \"duration_ms\", \"op\": \">=\", \"threshold\": 20240.300000000003}, {\"feature\": \"response_ratio\", \"op\": \"<=\", \"threshold\": 0.8}, {\"feature\": \"tcp_syn\", \"op\": \">=\", \"threshold\": 1.0}], \"kind\": \"and\"}",
+      "f1": 0.0,
+      "family": "AND:duration_ms&response_ratio&tcp_syn",
+      "feasible": true,
+      "fpr": 0.0,
+      "id": "AND:duration_ms&response_ratio&tcp_syn",
+      "n": 12311,
+      "precision": null,
+      "recall": 0.0,
+      "worst_eligible_source_fpr": 0.0
+    },
+    {
+      "FN": 5699,
+      "FP": 377,
+      "TN": 5698,
+      "TP": 537,
+      "alert_rate": 0.07424254731540898,
+      "conditions": 3,
+      "config": "{\"conditions\": [{\"feature\": \"IN_PKTS\", \"op\": \">=\", \"threshold\": 5.0}, {\"feature\": \"response_ratio\", \"op\": \"<=\", \"threshold\": 0.8}, {\"feature\": \"tcp_syn\", \"op\": \">=\", \"threshold\": 1.0}], \"kind\": \"and\"}",
+      "f1": 0.15020979020979022,
+      "family": "AND:IN_PKTS&response_ratio&tcp_syn",
+      "feasible": false,
+      "fpr": 0.06205761316872428,
+      "id": "AND:IN_PKTS&response_ratio&tcp_syn",
+      "n": 12311,
+      "precision": 0.587527352297593,
+      "recall": 0.08611289288005132,
+      "worst_eligible_source_fpr": 0.11326609775019394
+    }
+  ],
+  "version": "raw-rule-poc-v1",
+  "versions": {
+    "numpy": "2.0.2",
+    "pandas": "2.3.3",
+    "pyarrow": "21.0.0",
+    "python": "3.9.6"
+  }
+}
