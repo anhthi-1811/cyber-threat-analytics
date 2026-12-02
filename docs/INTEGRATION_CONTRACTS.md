@@ -1,8 +1,8 @@
-# Hợp đồng tích hợp: góc nhìn Detection / Airflow / Dashboard
+# Input / Output của Detection, Airflow, Dashboard
 
-> **Draft – Pending Team Approval.** Chưa có hợp đồng nào trong file này được TV1/TV2 xác nhận.
+> **Một phần đã chốt.** Đã xác nhận: UTC (01/12), C1 schema, C2, khoá nhóm Gold C3 (02/12). Các mục còn lại vẫn là bản nháp.
 
-Người phụ trách: Thành viên 3 · Trạng thái: **bản nháp, chờ nhóm chốt** · Cập nhật: 2026-11-30
+Người phụ trách: Thành viên 3 · Trạng thái: **một phần đã chốt** · Cập nhật: 2026-12-02
 
 Tài liệu này liệt kê dữ liệu Thành viên 3 **nhận vào** từ TV1 (Batch) và TV2 (Streaming), cùng dữ liệu TV3 **giao ra**. Hợp đồng gốc của từng thành viên vẫn là nguồn chuẩn; ở đây chỉ trỏ tới, không sao chép.
 
@@ -23,14 +23,14 @@ Nguồn chuẩn: `docs/streaming_contract_v1.md` (v1.1, trạng thái "đề xu�
 
 Ghi chú: trên máy của TV3 hiện **chưa có** `data/replay/` và `data/streaming/runs/`; cần TV2 chia sẻ một run mẫu (gợi ý `run-20261130-082237`) để dựng Dashboard.
 
-## 2. Nhận từ Thành viên 1 (Batch): **chờ**
+## 2. Nhận từ Thành viên 1 (Batch)
 | # | Hợp đồng cần có | Đề xuất / câu hỏi của TV3 | Trạng thái |
 |---|---|---|---|
-| C1 | Silver: đường dẫn, schema, kiểu `Label`, có giữ nguyên tên 55 cột | Giữ nguyên tên cột như hợp đồng Streaming đang giả định; `Label` bigint; 2 cột rate double; ±Inf → NULL | chờ (trùng câu hỏi §6 Q1–3 của hợp đồng Streaming) |
-| C2 | **ID flow ổn định trong Silver** | [P] Mang theo `_source_file` + `_source_row` (vị trí dòng vật lý trong file Raw). Replay set của TV2 và notebook Detection đã dùng cặp này, nên batch và streaming join được với nhau. `flow_id = "<_source_file>:<_source_row>"` | chờ |
-| C3 | Gold: `label_summary`, `flow_counts_by_hour`, `protocol_port_summary`: schema, khoá nhóm, công thức `flow_count`, UTC, Parquet mẫu | Cần trước khi dựng khung Dashboard | chờ |
-| C4 | Entry point job Spark để Airflow gọi | [P] Mỗi job: một lệnh `spark-submit`, tham số `--input`, `--output`, `--run-id`. Ghi vào `.../run_id=<id>/`, thành công thì có `_SUCCESS` + exit code 0, lỗi thì exit code ≠ 0 | chờ |
-| — | Silver mẫu dev (`merged_part_0` + `merged_part_10`) kèm manifest | Kế hoạch hẹn cuối tuần 1 / đầu tuần 2 | chờ |
+| C1 | Silver: đường dẫn, schema, kiểu `Label`, có giữ nguyên tên 55 cột | Giữ nguyên tên cột như hợp đồng Streaming đang giả định; `Label` bigint; 2 cột rate double; ±Inf → NULL | ✅ schema (02/12, TV1): 55 cột gốc + `_source_file` = 56 cột; `Label` bigint; luật quarantine thống nhất với Streaming. **Chờ:** Silver đầy đủ hơn ở tuần 2, full ở tuần 3 |
+| C2 | **ID flow ổn định trong Silver** | [P] Mang theo `_source_file` + `_source_row` (vị trí dòng vật lý trong file Raw). Replay set của TV2 và notebook Detection đã dùng cặp này, nên batch và streaming join được với nhau. `flow_id = "<_source_file>:<_source_row>"` | ✅ đồng ý (02/12, TV1): `_source_row` = vị trí dòng gốc, đếm từ 0, trong từng file Raw; TV1 kiểm chứng trên 2 file đại diện khi làm Bronze → Silver dev (tuần 2). `_source_file` của Silver là đường dẫn tương đối; Detection tự chuẩn hoá về tên file khi tạo `flow_id`. **Chờ:** Silver có `_source_row` |
+| C3 | Gold: `label_summary`, `flow_counts_by_hour`, `protocol_port_summary`: schema, khoá nhóm, công thức `flow_count`, UTC, Parquet mẫu | Cần trước khi dựng khung Dashboard | ✅ khoá nhóm (02/12, TV1): `label_summary` (`Label`, `Attack`); `flow_counts_by_hour` (giờ UTC của `FLOW_START_MILLISECONDS`, `Label`); `protocol_port_summary` (`PROTOCOL`, `L4_DST_PORT`, `Label`, thêm `Label` theo đề xuất TV3); `flow_count = count(*)`. **Chờ:** tên cột giờ (Dashboard đang giả định `hour_utc`) và Parquet Gold mẫu |
+| C4 | Entry point job Spark để Airflow gọi | [P] Mỗi job: một lệnh `spark-submit`, tham số `--input`, `--output`, `--run-id`. Ghi vào `.../run_id=<id>/`, thành công thì có `_SUCCESS` + exit code 0, lỗi thì exit code ≠ 0 | chờ: TV1 gửi lệnh tích hợp + đường dẫn sau khi chạy thử. Hiện chỉ có lệnh mẫu tuần 1 `python -m src.batch.week1 --source-dir <raw> --output-dir <thư mục mới>` (không có `--run-id`, output phải là thư mục chưa tồn tại), **chưa dùng cho DAG** |
+| — | Silver mẫu dev (`merged_part_0` + `merged_part_10`) kèm manifest | Kế hoạch hẹn cuối tuần 1 / đầu tuần 2 | ✅ đã giao `data/batch/week1/dev-v1/silver/` + `manifest.json` (nhánh `batch/week1-silver-handoff`): 20.000 dòng, 2 file |
 
 ## 3. TV3 giao ra
 ### 3.1 Bảng alert Detection [P]
@@ -50,7 +50,7 @@ Ghi chú: trên máy của TV3 hiện **chưa có** `data/replay/` và `data/str
 
 **Không chứa `Label`/`Attack`.** Đánh giá join nhãn thật theo `flow_id` vào bảng riêng `data/detection/evaluation/detection_run_id=<id>/`, gồm confusion matrix, metric tổng và recall theo loại.
 
-### 3.2 Danh sách đầu vào Dashboard [P], phác thảo, chưa chốt
+### 3.2 Danh sách đầu vào Dashboard: khoá Gold đã chốt (02/12), các trang khác còn phác thảo
 | Trang | Nguồn | Cột bắt buộc |
 |---|---|---|
 | Tổng quan nhãn (ground truth) | Gold `label_summary` | `Label`, `Attack`, `flow_count` |

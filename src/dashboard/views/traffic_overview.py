@@ -17,7 +17,7 @@ def gold_status_table(cfg: DashboardConfig, tables: dict) -> None:
              "Cột cần có (nháp)": ", ".join(GOLD_TABLES[key].required), "Ghi chú": res.message}
             for key, res in tables.items()]
     st.dataframe(pd.DataFrame(rows), hide_index=True)
-    st.caption(f"Schema: {SCHEMA_STATUS}. Khi Gold khác schema nháp, trang báo lỗi schema thay vì tự ánh xạ cột.")
+    st.caption(f"Schema: {SCHEMA_STATUS}. Khi Gold khác schema này, trang báo lỗi schema thay vì tự ánh xạ cột.")
 
 
 def render(cfg: DashboardConfig) -> None:

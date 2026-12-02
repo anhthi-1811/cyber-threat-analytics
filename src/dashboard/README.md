@@ -11,7 +11,7 @@ Streamlit dashboard **chỉ đọc** kết quả của Batch, Streaming và Dete
 | Traffic Overview | Gold `data/gold/{label_summary,flow_counts_by_hour,protocol_port_summary}/` | Chưa kết nối (chờ hợp đồng C3) |
 | Attack Analytics | Gold (toàn dataset) hoặc `data/streaming/runs/<run>/aggregates/stream_flow_counts_by_event_time/` (chỉ tập replay) | Chưa kết nối |
 
-Schema Gold trong `data/gold.py` là **bản nháp** (docs/INTEGRATION_CONTRACTS.md §3.2). Nếu Gold thật khác, trang báo "Schema không khớp" kèm danh sách cột thực tế, không tự ánh xạ cột. Nguồn thiếu, rỗng hay lỗi đều hiển thị trạng thái tương ứng; dashboard không tự điền số.
+Khoá nhóm Gold trong `data/gold.py` đã chốt (C3, 02/12); tên cột giờ `hour_utc` còn là giả định (docs/INTEGRATION_CONTRACTS.md §3.2). Nếu Gold thật khác, trang báo "Schema không khớp" kèm danh sách cột thực tế, không tự ánh xạ cột. Nguồn thiếu, rỗng hay lỗi đều hiển thị trạng thái tương ứng; dashboard không tự điền số.
 
 ## Cài đặt (macOS / Python 3.9+)
 

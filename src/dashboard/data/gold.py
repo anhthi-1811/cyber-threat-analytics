@@ -1,7 +1,7 @@
 """Adapter cho bảng Gold (chưa có trong repo).
 
-Schema dưới đây là BẢN NHÁP (docs/INTEGRATION_CONTRACTS.md §3.2), chưa được xác nhận
-(hợp đồng C3). Khi Gold có thật mà khác schema nháp, adapter báo SCHEMA_ERROR kèm danh sách cột
+Khoá nhóm đã chốt (hợp đồng C3, 02/12/2026); tên cột giờ `hour_utc` vẫn là giả định
+(docs/INTEGRATION_CONTRACTS.md §3.2). Khi Gold có thật mà khác schema dưới đây, adapter báo SCHEMA_ERROR kèm danh sách cột
 thực tế, không tự đoán ánh xạ cột.
 """
 from __future__ import annotations
@@ -28,7 +28,7 @@ GOLD_TABLES: Dict[str, GoldTable] = {
     "protocol_port_summary": GoldTable("protocol_port_summary", ["PROTOCOL", "L4_DST_PORT", "Label", "flow_count"],
                                        "Số flow theo protocol × cổng đích × Label"),
 }
-SCHEMA_STATUS = "Bản nháp, chờ xác nhận (hợp đồng C3)"
+SCHEMA_STATUS = "Khoá nhóm đã chốt (C3); tên cột giờ `hour_utc` chờ Parquet Gold mẫu"
 
 
 def load_gold_table(cfg: DashboardConfig, key: str) -> SourceResult:
