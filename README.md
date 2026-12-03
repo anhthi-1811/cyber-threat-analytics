@@ -16,6 +16,9 @@ cyber-threat-analytics/
 ├── docker-compose.yml            # Kafka + JupyterLab/PySpark
 ├── docker/jupyter/               # Dockerfile + thư viện Python thêm
 ├── src/streaming/contract.py     # hợp đồng dữ liệu Streaming (schema, metadata, quy tắc hợp lệ)
+├── src/batch/week1.py           # tạo lại Silver mẫu tuần 1
+├── notebooks/batch/             # notebook EDA BigFlow-NIDS V2
+├── docs/batch_week1_handoff.md   # hướng dẫn và kết quả bàn giao Batch tuần 1
 ├── contracts/                    # schema JSON + payload mẫu để bàn giao cho nhóm
 ├── docs/streaming_contract_v1.md # mô tả hợp đồng dữ liệu cho cả nhóm
 ├── notebooks/streaming/
@@ -31,14 +34,19 @@ cyber-threat-analytics/
 ├── src/streaming/                # code lõi dùng chung: contract, runs, producer, consumer, reconcile, metrics, aggregates
 ├── docs/streaming_metrics.md     # bảng metrics chuẩn: đơn vị, khoảng đo
 ├── docs/streaming_runbook.md     # hướng dẫn chạy + bàn giao đầu ra
-├── data/                         # KHÔNG đưa lên GitHub (đã có trong .gitignore)
-│   ├── raw/bigflow/              # các file .parquet của dataset
-│   ├── replay/<replay_version>/  # tập replay cố định (notebook 01)
-│   └── streaming/runs/<run_id>/  # đầu ra từng lượt chạy: valid/, quarantine/, metrics/, producer/
+├── data/
+│   ├── raw/bigflow/              # dữ liệu Parquet gốc, tải riêng
+│   ├── batch/week1/dev-v1/       # Silver mẫu và manifest có sẵn khi clone
+│   ├── replay/<replay_version>/  # tập replay tạo khi chạy notebook 01
+│   └── streaming/runs/          # đầu ra theo lượt chạy và một run mẫu có sẵn khi clone
 └── reports/                      # biểu đồ (figures/) và bằng chứng kiểm thử (week1/, ...)
 ```
 
-Các phần Batch, Detection, Airflow, Dashboard sẽ được thêm vào `notebooks/<tên phần>/` khi nhóm thống nhất.
+## Dữ liệu bàn giao
+
+- **Batch tuần 1.** Silver mẫu có 20.000 flow và 56 cột, kèm manifest. Xem đường dẫn, schema và lệnh tạo lại mẫu trong [handoff Batch tuần 1](docs/batch_week1_handoff.md).
+- **Streaming.** Run mẫu `run-20261130-082237` có metrics và aggregates để thử tích hợp Dashboard. [Thư mục run mẫu](data/streaming/runs/run-20261130-082237/)
+- **Dữ liệu Raw và các run mới.** Tải BigFlow-NIDS V2 vào `data/raw/bigflow/` theo hướng dẫn cài đặt bên dưới. Giữ dữ liệu Raw, tập replay và đầu ra các lần chạy mới trên máy. Để tạo lại Silver mẫu bằng script Batch tuần 1, cần đủ 67 tệp Parquet Raw.
 
 ## Chạy trên GitHub Codespaces (không cần cài gì trên máy)
 
