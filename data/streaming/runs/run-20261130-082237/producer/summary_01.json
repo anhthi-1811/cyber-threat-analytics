@@ -1,0 +1,17 @@
+{
+  "run_id": "run-20261130-082237",
+  "replay_version": "rv-20261130-raw-200k",
+  "topic": "netflow-raw",
+  "attempt": 1,
+  "started_at_utc": "2026-11-30T08:22:53.810184+00:00",
+  "finished_at_utc": "2026-11-30T08:24:33.936204+00:00",
+  "target_rate": 2000,
+  "sent": 200000,
+  "delivered": 200000,
+  "failed": 0,
+  "elapsed_s": 100.01,
+  "achieved_rate": 1999.8,
+  "first_event_id": "rv-20261130-raw-200k:000000000",
+  "last_event_id": "rv-20261130-raw-200k:000199999",
+  "stopped_early": false
+}

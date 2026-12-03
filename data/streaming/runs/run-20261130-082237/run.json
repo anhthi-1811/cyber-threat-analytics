@@ -1,0 +1,48 @@
+{
+  "run_id": "run-20261130-082237",
+  "replay_version": "rv-20261130-raw-200k",
+  "created_at_utc": "2026-11-30T08:22:37.128725+00:00",
+  "status": "stopped",
+  "contract_version": "streaming-v1.1",
+  "topic": "netflow-raw",
+  "starting_offsets": {
+    "0": 135472,
+    "1": 108499,
+    "2": 56029
+  },
+  "starting_offsets_json": "{\"netflow-raw\": {\"0\": 135472, \"1\": 108499, \"2\": 56029}}",
+  "trigger_interval": "5 seconds",
+  "trigger_interval_s": 5.0,
+  "max_offsets_per_trigger": 20000,
+  "note": null,
+  "query_starts": [
+    {
+      "started_at_utc": "2026-11-30T08:22:44.442796+00:00",
+      "query_id": "4d697a98-28d9-4d80-a734-fbf7fdb7d45a",
+      "spark_run_id": "3a328e9d-ab8c-4d10-ba6a-f12e3e2aeba5",
+      "resumed_from_checkpoint": false,
+      "fault_after_write_batch": null
+    }
+  ],
+  "consumer_started_at_utc": "2026-11-30T08:22:44.444152+00:00",
+  "producer_attempts": 1,
+  "producer_last_summary": {
+    "run_id": "run-20261130-082237",
+    "replay_version": "rv-20261130-raw-200k",
+    "topic": "netflow-raw",
+    "attempt": 1,
+    "started_at_utc": "2026-11-30T08:22:53.810184+00:00",
+    "finished_at_utc": "2026-11-30T08:24:33.936204+00:00",
+    "target_rate": 2000,
+    "sent": 200000,
+    "delivered": 200000,
+    "failed": 0,
+    "elapsed_s": 100.01,
+    "achieved_rate": 1999.8,
+    "first_event_id": "rv-20261130-raw-200k:000000000",
+    "last_event_id": "rv-20261130-raw-200k:000199999",
+    "stopped_early": false
+  },
+  "consumer_stopped_at_utc": "2026-11-30T08:24:59.130067+00:00",
+  "reconciliation": "PASS"
+}
