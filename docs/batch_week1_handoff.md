@@ -37,7 +37,7 @@ Mỗi bảng dùng `flow_count = count(*)`. Tổng `flow_count` của từng b�
 
 - [Silver Parquet](../data/batch/week1/dev-v1/silver/) chứa **20.000 dòng** và **56 cột**. Spark đọc cả thư mục. Mẫu đã được đọc lại để kiểm tra schema và số dòng.
 - [Manifest của mẫu](../data/batch/week1/dev-v1/manifest.json) ghi schema chi tiết, vị trí Silver và quarantine, số dòng theo tệp và số đếm theo nhãn. Mẫu có 7.937 Benign, 8.705 `DDOS_attack-HOIC` và 3.358 `scanning`.
-- Nhánh `batch/week1-silver-handoff` đã chứa Silver và manifest. Manifest cũng mô tả đầu ra `quarantine/` do job tạo. Mẫu có 0 dòng cách ly, nên nhánh chỉ bàn giao dữ liệu Silver và manifest.
+- Nhánh `main` chứa Silver mẫu và manifest. Manifest cũng mô tả đầu ra `quarantine/` do job tạo. Mẫu có 0 dòng cách ly, nên bộ bàn giao gồm dữ liệu Silver và manifest.
 - Để kiểm tra trong phiên PySpark đang chạy từ thư mục gốc của repo, dùng lệnh sau. Kết quả mong đợi là 20.000 dòng và 56 cột. Thành viên 2 đã đối chiếu tên, thứ tự và kiểu của 55 cột nguồn với hợp đồng Streaming. Thành viên 3 đã đối chiếu mẫu với Raw và chạy thử Detection trên mẫu.
 
 ```python
