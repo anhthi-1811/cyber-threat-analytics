@@ -66,6 +66,23 @@ data/replay/<replay_version>/
 - `_event_id` được cấp **một lần khi tạo tập**, theo thứ tự (file nguồn, dòng), **kể cả với các dòng giống hệt nhau**. Theo EDA, dataset có khoảng 2,46 triệu dòng trùng, và kế hoạch giữ chúng.
 - Producer **đọc lại** ID đã lưu chứ không tự sinh, nên hai lần replay cùng phiên bản có cùng ID.
 - Nguồn của tập replay là Silver mẫu do Thành viên 1 giao. Trong lúc chờ, tập được dựng từ file gốc theo đúng quy tắc Silver ở mục 2, và có ghi rõ nguồn trong `manifest.json`.
+- Với Silver (`SOURCE_KIND = "silver"`): notebook 01 đọc mọi file Parquet trong thư mục Silver, chọn dòng theo **cột `_source_file` của Silver** (so theo tên file, ví dụ `merged_part_0.parquet`), và giữ `_source_row` của Silver (vị trí dòng trong Raw) nếu Silver có cột này.
+
+**Nối `_event_id` về dòng gốc** (Detection, đối chiếu với Silver/Batch):
+
+| Cột trong `data/replay/<version>/flows/` | Ý nghĩa |
+|---|---|
+| `_event_id` | ID của flow trong tập replay (khoá nối với đầu ra Streaming) |
+| `_source_file` | **Tên** file Raw, không kèm thư mục, ví dụ `merged_part_0.parquet` |
+| `_source_row` | Vị trí dòng trong file Raw đó, **bắt đầu từ 0** (cùng định nghĩa với Batch) |
+
+```python
+replay = spark.read.parquet("data/replay/<replay_version>/flows").select("_event_id", "_source_file", "_source_row")
+flows  = spark.read.parquet("data/streaming/runs/<run_id>/valid").join(replay, "_event_id")
+# nối với Silver: so theo tên file vì Silver lưu đường dẫn tương đối
+silver = silver.withColumn("_source_file", F.element_at(F.split("_source_file", "/"), -1))
+```
+Payload Kafka **không** mang `_source_file`/`_source_row`, để hợp đồng v1.1 giữ nguyên 58 trường; muốn có thì nối qua tập replay như trên.
 
 ## 5. Đầu ra của Spark
 
@@ -114,15 +131,44 @@ data/streaming/runs/<run_id>/
 
 **Khoá chống trùng:** trong một run, `_event_id` là duy nhất. Khi gộp nhiều run (nhiều lần replay cùng tập), khoá là `(_run_id, _event_id)`. Muốn lấy mỗi flow một lần thì lọc theo một `_run_id`. Mục tiêu nghiệm thu ở tuần 3–4: **mỗi `_event_id` của tập replay xuất hiện đúng một lần** trong `valid + quarantine` của cùng run, kể cả khi restart.
 
-## 6. Cần nhóm xác nhận
+### 5.4 Bảng tổng hợp cho Dashboard: schema v1 (chốt 03/12)
 
-| # | Câu hỏi | Ai |
+Đường dẫn: `data/streaming/runs/<run_id>/aggregates/<bảng>/` (Parquet) + `_manifest.json`. Tính lại toàn bộ sau mỗi lượt replay (notebook 06). Đổi schema phải báo Thành viên 3 trước.
+
+**`stream_flow_counts_by_event_time`**: một dòng = (khung event_time, Label, Attack)
+
+| Cột | Kiểu | Ý nghĩa |
 |---|---|---|
-| 1 | Silver có **giữ nguyên tên 55 cột** như nguồn không? Hợp đồng đang giả định là có. | Thành viên 1 |
-| 2 | Kiểu của `Label` trong Silver là bigint hay int? Hợp đồng đang dùng bigint (long). | Thành viên 1 |
-| 3 | Quy tắc quarantine ở mục 5.2 có khớp quy tắc Silver không? Có cần thêm/bớt quy tắc nào? | Thành viên 1 |
-| 4 | Detection/Dashboard cần những cột nào từ đầu ra Streaming? Đọc theo `run_id` mới nhất hay gộp các run? | Thành viên 3 |
-| 5 | Mọi bảng tổng hợp theo giờ đều dùng **UTC**? | Cả nhóm |
+| `window_start_utc`, `window_end_utc` | timestamp (UTC) | Khung thời gian theo `event_time`, mặc định 1 giờ |
+| `window_size` | string | Ví dụ `1 hour` |
+| `Label` | bigint | 0 / 1 |
+| `Attack` | string | Loại tấn công / `Benign` |
+| `flows` | bigint | Số flow (`count(*)`) |
+| `bytes` | bigint | Tổng `IN_BYTES + OUT_BYTES` |
+| `packets` | bigint | Tổng `IN_PKTS + OUT_PKTS` |
+| `_run_id` | string | Lượt chạy |
+
+**`stream_flow_counts_by_ingest_time`**: một dòng = một khung thời gian xử lý
+
+| Cột | Kiểu | Ý nghĩa |
+|---|---|---|
+| `window_start_utc`, `window_end_utc` | timestamp (UTC) | Khung theo `_ingest_ts`, mặc định 1 phút |
+| `window_size` | string | Ví dụ `1 minute` |
+| `flows`, `attack_flows`, `benign_flows` | bigint | Số flow hợp lệ Spark xử lý trong khung (tổng / Label=1 / Label=0) |
+| `quarantined` | bigint | Số bản ghi vào quarantine trong khung |
+| `_run_id` | string | Lượt chạy |
+
+## 6. Câu hỏi với nhóm
+
+| # | Câu hỏi | Ai | Trả lời / trạng thái |
+|---|---|---|---|
+| 1 | Silver có **giữ nguyên tên 55 cột** như nguồn không? | Thành viên 1 | ✅ (01/12) Giữ nguyên **tên và thứ tự** 55 cột nguồn, thêm `_source_file` để truy vết → Silver có 56 cột. Khớp hợp đồng |
+| 2 | Kiểu của `Label` trong Silver? | Thành viên 1 | ✅ (01/12) `bigint`. Khớp hợp đồng (`long`) |
+| 3 | Quy tắc quarantine ở mục 5.2 có khớp quy tắc Silver không? | Thành viên 1 | ✅ (01/12) Có, với các quy tắc kiểm tra flow và bộ nhãn `0/1` hiện tại: timestamp thiếu hoặc kết thúc trước bắt đầu, `Label` thiếu/sai miền, `Attack` thiếu/rỗng, port/protocol thiếu/ngoài miền, byte/packet âm. Streaming kiểm tra thêm JSON và metadata Kafka. **Nếu sau này đổi mã nhãn, hai bên phải đối chiếu lại** |
+| 4 | Detection/Dashboard cần những cột nào từ đầu ra Streaming? Đọc theo `run_id` mới nhất hay gộp các run? | Thành viên 3 | ✅ (03/12) Detection cần 55 cột nguồn + `_event_id`, `_run_id`, `event_time`, `event_end_time`, `_ingest_ts` (+ `_batch_id`): **đã có đủ** trong `valid/`. Dashboard dùng metrics hiện có, **đọc từng run riêng**; Protocol lấy từ Gold. Schema bảng tổng hợp chốt ở mục 5.4 |
+| 5 | Mọi bảng tổng hợp theo giờ đều dùng **UTC**? | Cả nhóm | Chờ xác nhận. Streaming đang dùng UTC |
+| 6 | Đường dẫn và bố cục thư mục Silver mẫu (part_0 + part_10), thời điểm giao | Thành viên 1 | ✅ (03/12) Nhánh `main`, `data/batch/week1/dev-v1/silver/` (10.000 dòng mỗi file, 56 cột). Đã đối chiếu: 55 cột **đúng tên, thứ tự, kiểu** như hợp đồng. `_source_row` sẽ có ở Silver dev tuần 2 |
+| 7 | `_event_id` có nối được về `_source_file` + `_source_row` không? | Thành viên 3 | ✅ Có, qua tập replay (mục 4). Khoá nguồn ổn định = **(tên file Raw không kèm thư mục, `_source_row` = vị trí dòng trong file Raw, từ 0)**. Silver lưu `_source_file` dạng đường dẫn tương đối nên khi nối với Silver thì so theo **tên file** (`basename`) |
 
 ## 7. Rà soát 3 notebook hiện có (tuần 1)
 

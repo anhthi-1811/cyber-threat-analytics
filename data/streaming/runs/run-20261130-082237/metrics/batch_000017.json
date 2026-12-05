@@ -1,0 +1,34 @@
+{
+  "run_id": "run-20261130-082237",
+  "batch_id": 17,
+  "attempt": 1,
+  "batch_start_utc": "2026-11-30T08:24:15.125345+00:00",
+  "batch_end_utc": "2026-11-30T08:24:16.093668+00:00",
+  "records_in": 10000,
+  "records_this_run": 10000,
+  "records_valid": 10000,
+  "records_quarantine": 0,
+  "records_skipped": 0,
+  "processing_time_s": 0.968,
+  "throughput_rps": 10327.1,
+  "e2e_latency_avg_ms": 3594.5,
+  "e2e_latency_p50_ms": 3582.66796875,
+  "e2e_latency_p95_ms": 5832.66796875,
+  "e2e_latency_max_ms": 6083.66796875,
+  "kafka_offsets": {
+    "2": [
+      89443,
+      89492
+    ],
+    "1": [
+      160778,
+      168687
+    ],
+    "0": [
+      202179,
+      204218
+    ]
+  },
+  "trigger_interval_s": 5.0,
+  "max_offsets_per_trigger": 20000
+}
