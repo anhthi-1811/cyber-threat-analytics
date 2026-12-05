@@ -59,12 +59,23 @@ def test_real_baseline():
     assert d["selected_rule_text"].startswith("total_bytes ≥")
 
 
-def test_real_gold_and_runs_not_connected_here():
-    # Trên máy local hiện chưa có Gold và thư mục run Streaming.
-    if (CFG.gold_dir).exists() or S.list_local_runs(CFG):
-        pytest.skip("Nguồn đã có trên máy này")
+def test_real_gold_not_connected_here():
+    # Gold chưa có trên máy local.
+    if CFG.gold_dir.exists():
+        pytest.skip("Gold đã có trên máy này")
     assert all(r.status == Status.NOT_CONNECTED for r in G.load_all_gold(CFG).values())
-    assert S.load_batch_metrics(CFG, "run-20261130-082237").status == Status.NOT_CONNECTED
+
+
+def test_real_sample_run():
+    # Run mẫu Streaming chia sẻ trên main (03/12): 21 micro-batch, 200.000 flow hợp lệ.
+    run_id = "run-20261130-082237"
+    if run_id not in S.list_local_runs(CFG):
+        pytest.skip("Chưa có run mẫu trên máy này")
+    batches = S.load_batch_metrics(CFG, run_id)
+    assert batches.status == Status.OK and len(batches.data) == 21
+    assert batches.data.records_valid.sum() == 200_000
+    agg = S.load_stream_event_aggregates(CFG, run_id)
+    assert agg.status == Status.OK and agg.data["table"].flows.sum() == 200_000
 
 
 def test_loaders_do_not_modify_sources():
