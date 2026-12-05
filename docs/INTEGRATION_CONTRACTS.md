@@ -1,8 +1,8 @@
 # Input / Output của Detection, Airflow, Dashboard
 
-> **Một phần đã chốt.** Đã xác nhận: UTC (01/12), C1 schema, C2, khoá nhóm Gold C3 (02/12). Các mục còn lại vẫn là bản nháp.
+> **Một phần đã chốt.** Đã xác nhận: UTC (01/12), C1 schema, C2, khoá nhóm Gold C3 (02/12); phía Streaming: Q4, nối `_event_id` → nguồn, schema aggregates v1 (03/12). Các mục còn lại vẫn là bản nháp.
 
-Người phụ trách: Thành viên 3 · Trạng thái: **một phần đã chốt** · Cập nhật: 2026-12-02
+Người phụ trách: Thành viên 3 · Trạng thái: **một phần đã chốt** · Cập nhật: 2026-12-05
 
 Tài liệu này liệt kê dữ liệu Thành viên 3 **nhận vào** từ TV1 (Batch) và TV2 (Streaming), cùng dữ liệu TV3 **giao ra**. Hợp đồng gốc của từng thành viên vẫn là nguồn chuẩn; ở đây chỉ trỏ tới, không sao chép.
 
@@ -16,12 +16,12 @@ Nguồn chuẩn: `docs/streaming_contract_v1.md` (v1.1, trạng thái "đề xu�
 | Bản ghi hợp lệ | `data/streaming/runs/<run_id>/valid/_batch_id=<n>/`, chỉ đọc batch có `_SUCCESS` | Detection trên stream (sau tuần 4) |
 | Schema | `contracts/netflow_stream_output_schema.json`: 55 cột nguồn + `_event_id`, `_replay_version`, `_producer_ts_ms`, `event_time`, `event_end_time`, `_producer_ts`, `_kafka_*`, `_ingest_ts`, `_run_id`, `_batch_id` | |
 | Khoá chống trùng | `_event_id` trong một run; `(_run_id, _event_id)` khi gộp run | Join alert ↔ flow |
-| Truy vết về nguồn | `_event_id` → `data/replay/<version>/flows/` (có `_source_file`, `_source_row`); payload Kafka **không** mang hai cột này | Đối chiếu với Silver |
-| Bảng Dashboard | `aggregates/stream_flow_counts_by_event_time` (1 giờ UTC × Label × Attack: flows, bytes, packets) · `aggregates/stream_flow_counts_by_ingest_time` (1 phút × Label, quarantine) · `aggregates/_manifest.json` | Trang Streaming |
+| Truy vết về nguồn | ✅ (03/12) `_event_id` → `data/replay/<version>/flows/` (có `_source_file` = tên file, `_source_row` từ 0); payload Kafka **không** mang hai cột này. Nối với Silver thì so theo tên file (hợp đồng Streaming §4) | Đối chiếu với Silver |
+| Bảng Dashboard | ✅ schema v1 chốt 03/12 (hợp đồng Streaming §5.4; đổi phải báo trước): `aggregates/stream_flow_counts_by_event_time` (1 giờ UTC × Label × Attack: flows, bytes, packets) · `aggregates/stream_flow_counts_by_ingest_time` (1 phút: flows, attack/benign, quarantine) · `aggregates/_manifest.json` | Trang Streaming, Attack Analytics |
 | Metrics | `reports/streaming_metrics.csv` (mỗi dòng một run) | Trang Streaming |
 | Đọc bằng code | `src/streaming/runs.py::run_paths`, `current_run`; `src/streaming/aggregates.py::aggregates_dir` | |
 
-Ghi chú: trên máy của TV3 hiện **chưa có** `data/replay/` và `data/streaming/runs/`; cần TV2 chia sẻ một run mẫu (gợi ý `run-20261130-082237`) để dựng Dashboard.
+Run mẫu `data/streaming/runs/run-20261130-082237/` (metrics, aggregates, `run.json`, không có `valid/`) đã lên `main` (03/12). Đã thử Dashboard trên run này: trang Streaming Health và phần Streaming của Attack Analytics đọc được, 200.000 flow hợp lệ.
 
 ## 2. Nhận từ Thành viên 1 (Batch)
 | # | Hợp đồng cần có | Đề xuất / câu hỏi của TV3 | Trạng thái |
@@ -61,7 +61,7 @@ Ghi chú: trên máy của TV3 hiện **chưa có** `data/replay/` và `data/str
 
 Trang ground truth và trang alert được **tách riêng và ghi nhãn rõ ràng** để không nhầm "flow được gán nhãn tấn công" với "flow bị detector cảnh báo".
 
-### 3.3 Trả lời câu hỏi §6 Q4 trong hợp đồng Streaming [P]
+### 3.3 Trả lời câu hỏi §6 Q4 trong hợp đồng Streaming: ✅ TV2 ghi nhận (03/12)
 - Detection/Dashboard cần: 55 cột nguồn (Label/Attack chỉ để đánh giá và hiển thị ground truth), `_event_id`, `_run_id`, `event_time`, `event_end_time`, `_ingest_ts`.
 - Mặc định đọc **một `_run_id`** (run được chọn hoặc `CURRENT_RUN`) để mỗi flow xuất hiện một lần. Chỉ gộp nhiều run khi so sánh hiệu năng, và khi đó khoá là `(_run_id, _event_id)`.
 - Mọi bảng theo giờ dùng **UTC** (§6 Q5): ✅ (01/12/2026) **cả nhóm thống nhất** dùng UTC cho mọi timestamp.
