@@ -26,5 +26,13 @@ assert rules["record_pipeline_run"] == TriggerRule.ALL_DONE
 assert all(rules[t] == TriggerRule.NONE_FAILED for t in ["silver_build", "check_silver_ready", "detection", "gold_build"])
 assert dag.schedule_interval is None and dag.max_active_runs == 1 and not dag.catchup
 assert dag.get_task("detection").retries == 1 and "--if-exists verify" in dag.get_task("detection").bash_command
-assert all(p.schema.get("pattern") for k, p in dag.params.items() if p.schema.get("type") == "string")
+sb = dag.get_task("silver_build")
+assert type(sb).__name__ == "BashOperator" and sb.retries == 0 and sb.skip_on_exit_code == [99]
+assert "src.batch.week1" in sb.bash_command and "_SUCCESS" in sb.bash_command
+for t in ("check_silver_ready", "detection"):
+    assert "xcom_pull(task_ids='silver_build')" in dag.get_task(t).bash_command
+assert type(dag.get_task("bronze")).__name__ == type(dag.get_task("gold_build")).__name__ == "PythonOperator"
+assert all(p.schema.get("pattern") or p.schema.get("enum")
+           for k, p in dag.params.items() if p.schema.get("type") == "string")
+assert dag.params["silver_build_mode"] == "docker"
 print("DAG structure OK:", sorted(expected_up))

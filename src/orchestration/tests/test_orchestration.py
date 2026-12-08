@@ -67,10 +67,15 @@ def test_cli_exit_codes(tmp_path, capsys):
         assert json.loads(capsys.readouterr().out.strip().splitlines()[-1])["status"] == "ok"
 
 
-def test_pending_stages_have_owner_and_blocker():
+def test_stages_have_owner_and_blocker_or_command():
     for key, stage in STAGES.items():
-        assert stage.status == "pending" and stage.owner == "batch" and stage.blocker
-        assert stage.owner in skip_reason(stage)
+        assert stage.owner == "batch" and stage.owner in skip_reason(stage)
+        if stage.status == "pending":
+            assert stage.blocker and not stage.command
+        else:
+            assert stage.status == "command" and stage.command and "silver_build_mode=skip" in skip_reason(stage)
+    assert STAGES["silver_build"].status == "command" and "src.batch.week1" in STAGES["silver_build"].command
+    assert STAGES["bronze"].status == STAGES["gold_build"].status == "pending"
 
 
 def test_run_record_status_and_no_overwrite(tmp_path):

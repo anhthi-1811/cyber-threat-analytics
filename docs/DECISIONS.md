@@ -1,6 +1,6 @@
 # Quyết định kỹ thuật: Detection / Airflow / Dashboard
 
-Người phụ trách: Thành viên 3 · Cập nhật: 2026-11-30
+Người phụ trách: Thành viên 3 · Cập nhật: 2026-12-08
 
 Trạng thái: **đã chốt** (nhóm hoặc kế hoạch đã thống nhất) · **đề xuất** (TV3 đề xuất, chờ nhóm) · **thay thế** (bị quyết định sau thay thế).
 
@@ -18,7 +18,8 @@ Trạng thái: **đã chốt** (nhóm hoặc kế hoạch đã thống nhất) �
 | D10 | Tham số sampling/split v1 đóng băng trong `split_v1.json`; không kiểm tra hash file `.ipynb` | đã áp dụng (TV3) |
 | D11 | Baseline v1 là kết quả âm, không triển khai; không tối ưu tiếp trên Validation v1 | đã áp dụng (TV3) |
 | D12 | Scanning per-flow không phải hướng ưu tiên | đề xuất |
-| D13 | Evaluation v2 chỉ chạy khi nhóm đã chốt trước tiêu chí Recall và FPR | đề xuất, chờ nhóm |
+| D13 | Tiêu chí chọn baseline v2: chính FPR ≤ 1% (≤ 5% mỗi file ≥ 100 Benign), Recall ≥ 10%; thêm 2 mức phụ chỉ để báo cáo; chốt trước khi chạy v2 | chốt tạm (TV3, 08/12/2026); nhóm góp ý đến 10/12 |
+| D14 | Airflow chạy trên máy, gọi job Spark bằng `docker exec` vào container `cta-jupyter` (Spark 3.5.3); không thêm service vào `docker-compose.yml` | đã áp dụng (TV3, 08/12/2026); chờ nhóm biết |
 
 ---
 
@@ -84,5 +85,36 @@ Trạng thái: **đã chốt** (nhóm hoặc kế hoạch đã thống nhất) �
   - Số TP tối thiểu.
   - Thứ tự ưu tiên khi nhiều ứng viên đạt.
   - Hành động khi không ứng viên nào đạt: báo kết quả âm, không fallback rồi gọi là detector.
-- **Giá trị cụ thể:** nhóm chốt. Có thể dùng v1 làm điểm khởi đầu cho FPR (≤1% toàn tập, ≤5% mỗi file đủ Benign); Recall tối thiểu chưa có giá trị đề xuất được kiểm chứng.
-- **Cấm:** đổi tiêu chí sau khi xem metric; dùng lại Validation v1 làm holdout.
+- **Giá trị chốt tạm (08/12/2026, TV3; đã gửi nhóm, góp ý đến hết 10/12):**
+  - FPR ≤ 1% trên toàn validation; FPR ≤ 5% ở mỗi file có ít nhất 100 Benign.
+  - Recall nhị phân ≥ 10%. Rule phải có TP > 0 (đã bao hàm trong mốc Recall).
+  - Nhiều rule đạt: Recall cao nhất → Precision cao nhất → ít điều kiện hơn → id.
+  - Không rule nào đạt: báo kết quả âm; v1 giữ làm mốc tham chiếu.
+  - Chọn trên train/validation của Silver (không dùng Validation v1), đóng băng rồi mới chạy test một lần.
+- **Mức phụ (khai báo trước, chỉ để báo cáo, không dùng để chọn baseline):**
+
+  | | FPR toàn validation | FPR mỗi file (≥ 100 Benign) | Recall | Vai trò |
+  |---|---|---|---|---|
+  | **Chính** | ≤ 1% | ≤ 5% | ≥ 10% | Chọn baseline chính thức |
+  | Phụ 1 | ≤ 2% | ≤ 5% | ≥ 10% | Cho thấy nới báo nhầm thì bắt thêm được bao nhiêu |
+  | Phụ 2 | ≤ 1% | ≤ 5% | ≥ 5% | Cho thấy hạ mốc Recall thì có rule nào không |
+
+  Báo cáo v2 ghi kết quả cả 3 dòng (rule tốt nhất mỗi mức, hoặc "không có"). Mức phụ không được dùng để "cứu" baseline: muốn baseline chính thức theo mức khác thì phải đổi dòng **Chính** trước khi chạy v2.
+- **Lý do chọn số:**
+  - FPR 1% giữ như v1. Trên Test (6.085.926 Benign) đã tương ứng khoảng 60.900 alert nhầm; nới lên 2% là khoảng 122.000.
+  - Recall 10%: mức tối thiểu để rule "bắt được thật" (1/10 tấn công). Không có mốc này thì rule v1 (0,05%) vẫn được chọn (D11).
+  - Đã cân nhắc làm tiêu chí **chính**: Recall ≥ 5% (không giúp gì vì trên v1 nút thắt là FPR); FPR ≤ 2% (có rule v1 đạt, nhưng chọn vì đã nhìn kết quả v1 là chỉnh ngưỡng theo dữ liệu, không bảo vệ được). Cả hai được giữ lại làm mức phụ để báo cáo.
+- **Được phép:** thử nhiều rule/ứng viên trong v2; sửa tiêu chí **trước** khi chạy v2 trên validation (ghi lại lý do và ngày).
+- **Cấm:** đổi tiêu chí sau khi xem metric v2; dùng lại Validation v1 làm holdout. Nếu buộc phải đổi sau khi xem, báo cáo công khai cả kết quả theo tiêu chí ban đầu và tiêu chí mới, kèm lý do.
+
+### D14. Airflow trên máy, Spark trong container nhóm
+- **Bối cảnh:** C7 còn mở (Airflow chạy ở đâu, gọi Spark thế nào). Handoff Batch ghi job chạy trong image Jupyter Spark 3.5.3 (`local[2]`, driver 1g, UTC). Máy TV3 không có Java/PySpark trên host.
+- **Quyết định:** Airflow 2.10.5 chạy trong venv riêng trên máy; bước Spark chạy bằng `docker exec cta-jupyter` vào service `jupyter` có sẵn của `docker-compose.yml`, chỉ bật service này (`--no-deps`, không bật Kafka). Repo được mount ở `/home/jovyan/work` nên đường dẫn tương đối dùng chung.
+- **Lý do:** đúng môi trường nhóm đã thống nhất cho job Batch; không sửa hạ tầng chung; không phải cài Java trên máy.
+- **Kết quả kiểm chứng (08/12/2026):** `airflow dags test` chạy `src.batch.week1` trong container: 20.000 dòng Silver, 0 quarantine, `_SUCCESS` + `manifest.json`, Spark 3.5.3; 55 cột trùng khớp hoàn toàn với mẫu `dev-v1` Nhiên tạo bằng Spark 3.5.7 trên WSL. Detection chạy tiếp trên Silver vừa build: 14 alert (giống chạy trên `dev-v1`). Cả DAG 28 giây; RAM container cao nhất khoảng 0,9 GiB.
+- **Lưu ý:**
+  - Image cần nạp Spark trước khi chạy ngoài Jupyter (`source /usr/local/bin/before-notebook.d/10spark-config.sh`). DAG đã làm việc này.
+  - Image chiếm khoảng 4,4 GB đĩa.
+  - Job tuần 1 từ chối ghi đè, nên chạy lại cùng logical date sẽ lỗi; `silver_build` không retry.
+  - Silver build từ `data/BigFlow-NIDS-V2-Merged-Parquet/` có `_source_file` = tên file, khác `dev-v1` (đường dẫn lồng nhau); Detection đã chuẩn hoá về tên file (C8 vẫn mở).
+- **Mở lại khi:** nhóm muốn chạy Airflow trong container (cần sửa compose, cả nhóm duyệt) hoặc chạy full trên Codespaces.
