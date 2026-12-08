@@ -1,6 +1,6 @@
 # Detection: mục tiêu, phương pháp và giới hạn
 
-Người phụ trách: Thành viên 3 · Trạng thái: **POC trên Raw đã đóng; baseline v1 cho kết quả âm (lưu lịch sử); evaluation v2 là đề xuất, chờ Silver và nhóm chốt tiêu chí** · Cập nhật: 2026-11-30
+Người phụ trách: Thành viên 3 · Trạng thái: **POC trên Raw đã đóng; baseline v1 cho kết quả âm (lưu lịch sử); evaluation v2 chờ Silver; tiêu chí v2 chốt tạm (D13)** · Cập nhật: 2026-12-08
 
 Ký hiệu: **[F]** đã kiểm chứng từ repo/dữ liệu · **[A]** giả định cần kiểm chứng · **[P]** đề xuất chờ nhóm chốt.
 
@@ -9,7 +9,7 @@ Ký hiệu: **[F]** đã kiểm chứng từ repo/dữ liệu · **[A]** giả �
 - **After-flow scoring:** chấm điểm sau khi flow đã được quan sát đầy đủ (cần tổng byte/packet/duration). Đây **không** phải detector real-time ở đầu flow.
 - Đầu vào chính thức: **Silver** (`data/silver/network_flows_clean/`, chờ TV1). Raw chỉ dùng cho POC EDA.
 - Đầu ra: bảng alert (xem `INTEGRATION_CONTRACTS.md` mục 3.1) và bảng metric đánh giá.
-- Ngoài phạm vi 4 tuần: Spark MLlib, multi-class, deduplication thí nghiệm (theo kế hoạch, làm sau tuần 4).
+- Ngoài phạm vi 4 tuần: Spark MLlib, multi-class. Không đổi dữ liệu bằng dedup; chỉ chạy dedup như **phép kiểm tra độ nhạy** của metric (mục 6).
 
 ## 2. Ranh giới dữ liệu và chống leakage
 1. **Ground truth tách khỏi alert.** `Label`, `Attack` chỉ dùng để đánh giá. Không xuất hiện trong logic dự đoán, không nằm trong bảng alert.
@@ -18,6 +18,8 @@ Ký hiệu: **[F]** đã kiểm chứng từ repo/dữ liệu · **[A]** giả �
 4. **Chọn ngưỡng trên validation**, rồi cố định trước khi chạy test. Không dùng test để chỉnh luật hay chọn điểm cắt thuận lợi.
 5. **Purge theo END:** flow bắt đầu trước ranh giới nhưng kết thúc tại hoặc sau ranh giới bị loại khỏi phía trước, vì tại thời điểm cắt flow chưa được quan sát đầy đủ.
 6. Exact observation trùng giữa tập có thể gây leakage nếu là cùng sự kiện bị sao chép. Vector hành vi lặp hoặc khác nhãn không tự chứng minh leakage/nhãn sai; không tự dedup/group split theo common vector. Audit chỉ kiểm tra Train/Validation; chưa mở Test.
+   - [F] EDA Batch trên toàn bộ dữ liệu (`reports/week1/batch_eda.md` mục 16): so đủ 55 cột có **2.459.426 dòng dư (3,67%)**, trong đó **1.955.721 dòng dư nằm giữa các file**; loại trùng giảm 50% số dòng ở 5 loại tấn công và 5,06% Benign. Silver giữ bản ghi trùng; việc thử loại trùng được giao cho Detection.
+   - [P] v2 đếm số vector trùng hoàn toàn giữa phần phát triển và Test (chỉ đếm, không xem nhãn Test trước khi đóng băng), và báo thêm metric trên bản đã bỏ trùng.
 7. Holdout không hoàn toàn "sạch": EDA toàn bộ trong kế hoạch đã thống kê nhãn ở vùng test. Báo cáo cuối phải nêu điều này.
 
 ## 3. Thiết kế chia tập
@@ -32,6 +34,9 @@ Không chia ngẫu nhiên và không chia theo file: [F] khoảng thời gian c�
 
 **Rủi ro chính, cần kiểm chứng [A]:** tên các loại tấn công gợi ý BigFlow gộp nhiều dataset NIDS gốc thuộc các giai đoạn khác nhau (2015 / 2018-02→03 / 2019-04). Nếu đúng, chia theo thời gian ≈ chia theo dataset nguồn:
 - [F] Theo kế hoạch, tại điểm cắt: 25/31 loại chỉ có ở train, 4/31 chỉ có ở test, 2/31 có ở cả hai. Test chứa 6 loại: Backdoor, DDoS, mitm, password, ransomware, xss; 4 loại cuối chưa xuất hiện ở train.
+- [F] EDA Batch dùng **cùng điểm cắt** `1556226571343` (mục 12): Train 30.510.634 Benign / 23.016.435 Attack (43,0%), Test 6.085.926 Benign / 7.322.026 Attack (54,6%).
+- [F] Tính từ phụ lục EDA Batch: 4 loại chỉ có ở test (xss 2.834.435, password 1.594.777, mitm 6.013, ransomware 3.971) cộng lại 4.439.196 / 7.322.026, tức **khoảng 60,6% flow Attack của Test là loại chưa có ở train**. Recall nhị phân trên Test vì vậy chủ yếu đo khả năng bắt loại mới; phải báo cùng Recall theo loại.
+- [F] Ở quy mô Test, FPR 1% tương ứng khoảng 60.900 alert nhầm (1% × 6.085.926 Benign).
 - [F] Trên mẫu POC, validation nằm hoàn toàn trong 2019-04-24..25, tức một giai đoạn duy nhất.
 - Diễn giải cần thu hẹp: có nguy cơ confounding theo giai đoạn/nguồn; file và tháng chưa chứng minh benchmark provenance. Không khẳng định Test đo generalization giữa dataset hoặc Validation khớp đúng một nguồn khi chưa truy vết được. Xem notebook EDA mục 9–14; D8 vẫn là đề xuất chưa áp dụng.
 
@@ -54,7 +59,7 @@ Không chia ngẫu nhiên và không chia theo file: [F] khoảng thời gian c�
 
 ### 4.3 Cảnh báo về shortcut
 - Port/protocol/TTL/TCP window có thể mã hoá **môi trường thu thập** thay vì hành vi tấn công. Ví dụ [F]: trên train POC, `L4_DST_PORT=80` có 7.028 Attack so với 2.023 Benign.
-- [F] Toàn bộ 1.174.598 flow duration=0 nằm ở train (kế hoạch), nên **không dựa vào cờ duration=0**.
+- [F] Toàn bộ 1.174.598 flow duration=0 nằm ở train (kế hoạch), nên **không dựa vào cờ duration=0**. Theo EDA Batch mục 13, tỷ lệ duration=0 rất khác theo loại: 75,78% Generic, 41,12% Reconnaissance, 0,33% Benign. Điều kiện kiểu "duration rất ngắn" cũng phải kiểm tra theo file/loại trước khi dùng.
 - NULL/Infinity có thể phản ánh công cụ thu thập, không mặc định là dấu hiệu tấn công.
 - Mọi luật phải được phân tích tách theo file/nguồn để phát hiện source bias.
 
@@ -82,6 +87,7 @@ Không chia ngẫu nhiên và không chia theo file: [F] khoảng thời gian c�
 - **Recall theo từng loại tấn công thực sự có mặt trong test**, kèm số mẫu. Đánh dấu các loại chưa thấy ở train. Không gán recall=0 cho loại không có mẫu.
 - Bảng metric ghi rõ: dùng Silver full hay tập dự phòng, điểm cắt, độ phủ nhãn mỗi phía, số mẫu theo nhãn, số flow bị purge.
 - Precision phụ thuộc tỷ lệ Attack của tập; mẫu chọn theo file không có tỷ lệ đại diện, nên không suy rộng precision trên mẫu.
+- [P] Kiểm tra độ nhạy với trùng lặp: báo metric trên dữ liệu gốc (giữ trùng) và trên bản bỏ trùng 55 cột; nếu chênh lớn thì nêu trong giới hạn.
 
 ## 7. Hiện trạng EDA (POC trên Raw)
 Nguồn: `notebooks/detection/00_raw_detection_eda.ipynb` (output đã thực thi), `01_detection_baseline.ipynb` và `baseline_config.json` (v1 lịch sử). EDA chỉ chẩn đoán Train; metric Detection cũ là tuning-validation trên mẫu, không phải Test/generalization. Xem mục 12–14 của EDA để đối chiếu history, protocol v2 đề xuất và quyết định kỹ thuật.
@@ -94,7 +100,7 @@ Silver (C1), ID flow ổn định (C2), entry point Spark cho Airflow (C4): xem 
 ## 9. Protocol và quyết định sau correction [P]
 - V1 giữ nguyên config/seed/row positions/split; Test đóng; không dùng lại Validation v1 làm holdout hoặc tối ưu tiếp.
 - V2 chỉ là đề xuất tại EDA mục 13: timestamp cố định trước tuning, purge END, development trước test cutoff, provenance/manifest, ngân sách ≤100k dòng và batch 16.384. Có thể pilot 12–16 file theo strata metadata nếu IO cho phép; chưa chạy hoặc đổi split. Đọc timestamp-only để lấy positions development, ghi inclusion probabilities/exposure history. Không khẳng định đại diện toàn bộ dataset.
-- **Tiêu chí v2 phải được nhóm chốt trước khi thử nghiệm** (D13): FPR tối đa toàn tập, FPR tối đa mỗi context đủ Benign, **Recall tối thiểu** cho hành vi mục tiêu và cho nhị phân toàn phạm vi, số TP tối thiểu, và hành động khi không ứng viên nào đạt (báo kết quả âm, không fallback âm thầm). Không chỉnh tiêu chí sau khi xem kết quả.
+- **Tiêu chí v2 chốt tạm ngày 08/12/2026** (D13): FPR ≤ 1% toàn validation, FPR ≤ 5% mỗi file có ≥ 100 Benign, Recall nhị phân ≥ 10%; ưu tiên Recall → Precision → ít điều kiện; không đạt thì báo kết quả âm. Báo thêm 2 mức phụ khai báo trước (FPR ≤ 2%; Recall ≥ 5%) chỉ để báo cáo, không dùng chọn baseline. Được thử nhiều rule; chỉ được đổi tiêu chí **trước** khi chạy v2 trên validation. Không chỉnh tiêu chí sau khi xem kết quả.
 - Nếu làm behavior-specific per-flow POC: tối đa một hành vi có matched Benign/context **và** separability Train đủ ở vùng FPR thấp. Báo cả nhị phân toàn phạm vi và recall hành vi, không chỉ chọn category đẹp.
 - **Scanning per-flow không phải hướng ưu tiên** (D12): [F] trong matched context 2019-04/TCP (part_0, 39, 62), TPR tại FPR ≤1% chỉ 0–2,6% với `total_bytes`, `duration_ms`, `in_bytes_per_packet`, `LONGEST_FLOW_PKT`; median `total_bytes` của Benign và Attack đều 44. Đây là bằng chứng yếu trên một tập feature hữu hạn, **không** khẳng định mọi rule đều bất khả thi. Scanning phù hợp hơn với hướng aggregate khi có Silver.
 - Aggregate-based chỉ xem xét khi có Silver đủ flow của các cửa sổ thời gian liên tục; không dựng rate/fan-out từ mẫu điểm 1,25%. IP chỉ là grouping key nếu hợp đồng cho phép; đánh giá window và flow là hai đơn vị khác nhau.
