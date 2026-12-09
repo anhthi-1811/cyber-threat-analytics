@@ -1,0 +1,776 @@
+{
+  "dataset": "BigFlow-NIDS V2",
+  "run_id": "dev-share-v2",
+  "created_at_utc": "2026-12-09T07:59:11.981551+00:00",
+  "spark_version": "3.5.3",
+  "timezone": "UTC",
+  "source_root": "data/raw/bigflow",
+  "sample_rows_per_file": 10000,
+  "row_index_method": "PyArrow sequential iter_batches before filtering; zero-based per source file",
+  "sources": [
+    {
+      "path": "merged_part_0.parquet",
+      "source_rows": 1000000,
+      "rows_indexed": 10000,
+      "source_bytes": 30955249,
+      "schema_group": {
+        "SRC_TO_DST_SECOND_BYTES": "bigint",
+        "DST_TO_SRC_SECOND_BYTES": "bigint"
+      },
+      "bronze_path": "bronze/schema_group=rate_bigint/source_file=merged_part_0",
+      "bronze_rows": 10000
+    },
+    {
+      "path": "merged_part_10.parquet",
+      "source_rows": 1000000,
+      "rows_indexed": 10000,
+      "source_bytes": 63244684,
+      "schema_group": {
+        "SRC_TO_DST_SECOND_BYTES": "double",
+        "DST_TO_SRC_SECOND_BYTES": "double"
+      },
+      "bronze_path": "bronze/schema_group=rate_double/source_file=merged_part_10",
+      "bronze_rows": 10000
+    }
+  ],
+  "counts_by_source": [
+    {
+      "_source_file": "BigFlow-NIDS-V2-Merged-Parquet/BigFlow-NIDS-V2-Merged-Parquet/merged_part_0.parquet",
+      "bronze_rows": 10000,
+      "silver_rows": 10000,
+      "quarantine_rows": 0
+    },
+    {
+      "_source_file": "BigFlow-NIDS-V2-Merged-Parquet/BigFlow-NIDS-V2-Merged-Parquet/merged_part_10.parquet",
+      "bronze_rows": 10000,
+      "silver_rows": 10000,
+      "quarantine_rows": 0
+    }
+  ],
+  "bronze_rows": 20000,
+  "silver_rows": 20000,
+  "quarantine_rows": 0,
+  "quarantine_reason_counts": [],
+  "rate_null_counts_after_normalization": {
+    "SRC_TO_DST_SECOND_BYTES": 0,
+    "DST_TO_SRC_SECOND_BYTES": 0
+  },
+  "timings_seconds": {
+    "bronze_index_and_write": 14.267780556001526,
+    "silver_transform_and_write": 9.097928801998933,
+    "total_before_manifest": 23.367673474000185
+  },
+  "output_bytes": {
+    "bronze": 897440,
+    "silver": 895756,
+    "quarantine": 6102
+  },
+  "silver_schema": {
+    "type": "struct",
+    "fields": [
+      {
+        "name": "FLOW_START_MILLISECONDS",
+        "type": "long",
+        "nullable": true,
+        "metadata": {}
+      },
+      {
+        "name": "FLOW_END_MILLISECONDS",
+        "type": "long",
+        "nullable": true,
+        "metadata": {}
+      },
+      {
+        "name": "IPV4_SRC_ADDR",
+        "type": "string",
+        "nullable": true,
+        "metadata": {}
+      },
+      {
+        "name": "L4_SRC_PORT",
+        "type": "long",
+        "nullable": true,
+        "metadata": {}
+      },
+      {
+        "name": "IPV4_DST_ADDR",
+        "type": "string",
+        "nullable": true,
+        "metadata": {}
+      },
+      {
+        "name": "L4_DST_PORT",
+        "type": "long",
+        "nullable": true,
+        "metadata": {}
+      },
+      {
+        "name": "PROTOCOL",
+        "type": "long",
+        "nullable": true,
+        "metadata": {}
+      },
+      {
+        "name": "L7_PROTO",
+        "type": "double",
+        "nullable": true,
+        "metadata": {}
+      },
+      {
+        "name": "IN_BYTES",
+        "type": "long",
+        "nullable": true,
+        "metadata": {}
+      },
+      {
+        "name": "IN_PKTS",
+        "type": "long",
+        "nullable": true,
+        "metadata": {}
+      },
+      {
+        "name": "OUT_BYTES",
+        "type": "long",
+        "nullable": true,
+        "metadata": {}
+      },
+      {
+        "name": "OUT_PKTS",
+        "type": "long",
+        "nullable": true,
+        "metadata": {}
+      },
+      {
+        "name": "TCP_FLAGS",
+        "type": "long",
+        "nullable": true,
+        "metadata": {}
+      },
+      {
+        "name": "CLIENT_TCP_FLAGS",
+        "type": "long",
+        "nullable": true,
+        "metadata": {}
+      },
+      {
+        "name": "SERVER_TCP_FLAGS",
+        "type": "long",
+        "nullable": true,
+        "metadata": {}
+      },
+      {
+        "name": "FLOW_DURATION_MILLISECONDS",
+        "type": "long",
+        "nullable": true,
+        "metadata": {}
+      },
+      {
+        "name": "DURATION_IN",
+        "type": "long",
+        "nullable": true,
+        "metadata": {}
+      },
+      {
+        "name": "DURATION_OUT",
+        "type": "long",
+        "nullable": true,
+        "metadata": {}
+      },
+      {
+        "name": "MIN_TTL",
+        "type": "long",
+        "nullable": true,
+        "metadata": {}
+      },
+      {
+        "name": "MAX_TTL",
+        "type": "long",
+        "nullable": true,
+        "metadata": {}
+      },
+      {
+        "name": "LONGEST_FLOW_PKT",
+        "type": "long",
+        "nullable": true,
+        "metadata": {}
+      },
+      {
+        "name": "SHORTEST_FLOW_PKT",
+        "type": "long",
+        "nullable": true,
+        "metadata": {}
+      },
+      {
+        "name": "MIN_IP_PKT_LEN",
+        "type": "long",
+        "nullable": true,
+        "metadata": {}
+      },
+      {
+        "name": "MAX_IP_PKT_LEN",
+        "type": "long",
+        "nullable": true,
+        "metadata": {}
+      },
+      {
+        "name": "SRC_TO_DST_SECOND_BYTES",
+        "type": "double",
+        "nullable": true,
+        "metadata": {}
+      },
+      {
+        "name": "DST_TO_SRC_SECOND_BYTES",
+        "type": "double",
+        "nullable": true,
+        "metadata": {}
+      },
+      {
+        "name": "RETRANSMITTED_IN_BYTES",
+        "type": "long",
+        "nullable": true,
+        "metadata": {}
+      },
+      {
+        "name": "RETRANSMITTED_IN_PKTS",
+        "type": "long",
+        "nullable": true,
+        "metadata": {}
+      },
+      {
+        "name": "RETRANSMITTED_OUT_BYTES",
+        "type": "long",
+        "nullable": true,
+        "metadata": {}
+      },
+      {
+        "name": "RETRANSMITTED_OUT_PKTS",
+        "type": "long",
+        "nullable": true,
+        "metadata": {}
+      },
+      {
+        "name": "SRC_TO_DST_AVG_THROUGHPUT",
+        "type": "long",
+        "nullable": true,
+        "metadata": {}
+      },
+      {
+        "name": "DST_TO_SRC_AVG_THROUGHPUT",
+        "type": "long",
+        "nullable": true,
+        "metadata": {}
+      },
+      {
+        "name": "NUM_PKTS_UP_TO_128_BYTES",
+        "type": "long",
+        "nullable": true,
+        "metadata": {}
+      },
+      {
+        "name": "NUM_PKTS_128_TO_256_BYTES",
+        "type": "long",
+        "nullable": true,
+        "metadata": {}
+      },
+      {
+        "name": "NUM_PKTS_256_TO_512_BYTES",
+        "type": "long",
+        "nullable": true,
+        "metadata": {}
+      },
+      {
+        "name": "NUM_PKTS_512_TO_1024_BYTES",
+        "type": "long",
+        "nullable": true,
+        "metadata": {}
+      },
+      {
+        "name": "NUM_PKTS_1024_TO_1514_BYTES",
+        "type": "long",
+        "nullable": true,
+        "metadata": {}
+      },
+      {
+        "name": "TCP_WIN_MAX_IN",
+        "type": "long",
+        "nullable": true,
+        "metadata": {}
+      },
+      {
+        "name": "TCP_WIN_MAX_OUT",
+        "type": "long",
+        "nullable": true,
+        "metadata": {}
+      },
+      {
+        "name": "ICMP_TYPE",
+        "type": "long",
+        "nullable": true,
+        "metadata": {}
+      },
+      {
+        "name": "ICMP_IPV4_TYPE",
+        "type": "long",
+        "nullable": true,
+        "metadata": {}
+      },
+      {
+        "name": "DNS_QUERY_ID",
+        "type": "long",
+        "nullable": true,
+        "metadata": {}
+      },
+      {
+        "name": "DNS_QUERY_TYPE",
+        "type": "long",
+        "nullable": true,
+        "metadata": {}
+      },
+      {
+        "name": "DNS_TTL_ANSWER",
+        "type": "long",
+        "nullable": true,
+        "metadata": {}
+      },
+      {
+        "name": "FTP_COMMAND_RET_CODE",
+        "type": "long",
+        "nullable": true,
+        "metadata": {}
+      },
+      {
+        "name": "SRC_TO_DST_IAT_MIN",
+        "type": "long",
+        "nullable": true,
+        "metadata": {}
+      },
+      {
+        "name": "SRC_TO_DST_IAT_MAX",
+        "type": "long",
+        "nullable": true,
+        "metadata": {}
+      },
+      {
+        "name": "SRC_TO_DST_IAT_AVG",
+        "type": "long",
+        "nullable": true,
+        "metadata": {}
+      },
+      {
+        "name": "SRC_TO_DST_IAT_STDDEV",
+        "type": "long",
+        "nullable": true,
+        "metadata": {}
+      },
+      {
+        "name": "DST_TO_SRC_IAT_MIN",
+        "type": "long",
+        "nullable": true,
+        "metadata": {}
+      },
+      {
+        "name": "DST_TO_SRC_IAT_MAX",
+        "type": "long",
+        "nullable": true,
+        "metadata": {}
+      },
+      {
+        "name": "DST_TO_SRC_IAT_AVG",
+        "type": "long",
+        "nullable": true,
+        "metadata": {}
+      },
+      {
+        "name": "DST_TO_SRC_IAT_STDDEV",
+        "type": "long",
+        "nullable": true,
+        "metadata": {}
+      },
+      {
+        "name": "Label",
+        "type": "long",
+        "nullable": true,
+        "metadata": {}
+      },
+      {
+        "name": "Attack",
+        "type": "string",
+        "nullable": true,
+        "metadata": {}
+      },
+      {
+        "name": "_source_file",
+        "type": "string",
+        "nullable": true,
+        "metadata": {}
+      },
+      {
+        "name": "_source_row",
+        "type": "long",
+        "nullable": true,
+        "metadata": {}
+      }
+    ]
+  },
+  "quarantine_schema": {
+    "type": "struct",
+    "fields": [
+      {
+        "name": "FLOW_START_MILLISECONDS",
+        "type": "long",
+        "nullable": true,
+        "metadata": {}
+      },
+      {
+        "name": "FLOW_END_MILLISECONDS",
+        "type": "long",
+        "nullable": true,
+        "metadata": {}
+      },
+      {
+        "name": "IPV4_SRC_ADDR",
+        "type": "string",
+        "nullable": true,
+        "metadata": {}
+      },
+      {
+        "name": "L4_SRC_PORT",
+        "type": "long",
+        "nullable": true,
+        "metadata": {}
+      },
+      {
+        "name": "IPV4_DST_ADDR",
+        "type": "string",
+        "nullable": true,
+        "metadata": {}
+      },
+      {
+        "name": "L4_DST_PORT",
+        "type": "long",
+        "nullable": true,
+        "metadata": {}
+      },
+      {
+        "name": "PROTOCOL",
+        "type": "long",
+        "nullable": true,
+        "metadata": {}
+      },
+      {
+        "name": "L7_PROTO",
+        "type": "double",
+        "nullable": true,
+        "metadata": {}
+      },
+      {
+        "name": "IN_BYTES",
+        "type": "long",
+        "nullable": true,
+        "metadata": {}
+      },
+      {
+        "name": "IN_PKTS",
+        "type": "long",
+        "nullable": true,
+        "metadata": {}
+      },
+      {
+        "name": "OUT_BYTES",
+        "type": "long",
+        "nullable": true,
+        "metadata": {}
+      },
+      {
+        "name": "OUT_PKTS",
+        "type": "long",
+        "nullable": true,
+        "metadata": {}
+      },
+      {
+        "name": "TCP_FLAGS",
+        "type": "long",
+        "nullable": true,
+        "metadata": {}
+      },
+      {
+        "name": "CLIENT_TCP_FLAGS",
+        "type": "long",
+        "nullable": true,
+        "metadata": {}
+      },
+      {
+        "name": "SERVER_TCP_FLAGS",
+        "type": "long",
+        "nullable": true,
+        "metadata": {}
+      },
+      {
+        "name": "FLOW_DURATION_MILLISECONDS",
+        "type": "long",
+        "nullable": true,
+        "metadata": {}
+      },
+      {
+        "name": "DURATION_IN",
+        "type": "long",
+        "nullable": true,
+        "metadata": {}
+      },
+      {
+        "name": "DURATION_OUT",
+        "type": "long",
+        "nullable": true,
+        "metadata": {}
+      },
+      {
+        "name": "MIN_TTL",
+        "type": "long",
+        "nullable": true,
+        "metadata": {}
+      },
+      {
+        "name": "MAX_TTL",
+        "type": "long",
+        "nullable": true,
+        "metadata": {}
+      },
+      {
+        "name": "LONGEST_FLOW_PKT",
+        "type": "long",
+        "nullable": true,
+        "metadata": {}
+      },
+      {
+        "name": "SHORTEST_FLOW_PKT",
+        "type": "long",
+        "nullable": true,
+        "metadata": {}
+      },
+      {
+        "name": "MIN_IP_PKT_LEN",
+        "type": "long",
+        "nullable": true,
+        "metadata": {}
+      },
+      {
+        "name": "MAX_IP_PKT_LEN",
+        "type": "long",
+        "nullable": true,
+        "metadata": {}
+      },
+      {
+        "name": "SRC_TO_DST_SECOND_BYTES",
+        "type": "double",
+        "nullable": true,
+        "metadata": {}
+      },
+      {
+        "name": "DST_TO_SRC_SECOND_BYTES",
+        "type": "double",
+        "nullable": true,
+        "metadata": {}
+      },
+      {
+        "name": "RETRANSMITTED_IN_BYTES",
+        "type": "long",
+        "nullable": true,
+        "metadata": {}
+      },
+      {
+        "name": "RETRANSMITTED_IN_PKTS",
+        "type": "long",
+        "nullable": true,
+        "metadata": {}
+      },
+      {
+        "name": "RETRANSMITTED_OUT_BYTES",
+        "type": "long",
+        "nullable": true,
+        "metadata": {}
+      },
+      {
+        "name": "RETRANSMITTED_OUT_PKTS",
+        "type": "long",
+        "nullable": true,
+        "metadata": {}
+      },
+      {
+        "name": "SRC_TO_DST_AVG_THROUGHPUT",
+        "type": "long",
+        "nullable": true,
+        "metadata": {}
+      },
+      {
+        "name": "DST_TO_SRC_AVG_THROUGHPUT",
+        "type": "long",
+        "nullable": true,
+        "metadata": {}
+      },
+      {
+        "name": "NUM_PKTS_UP_TO_128_BYTES",
+        "type": "long",
+        "nullable": true,
+        "metadata": {}
+      },
+      {
+        "name": "NUM_PKTS_128_TO_256_BYTES",
+        "type": "long",
+        "nullable": true,
+        "metadata": {}
+      },
+      {
+        "name": "NUM_PKTS_256_TO_512_BYTES",
+        "type": "long",
+        "nullable": true,
+        "metadata": {}
+      },
+      {
+        "name": "NUM_PKTS_512_TO_1024_BYTES",
+        "type": "long",
+        "nullable": true,
+        "metadata": {}
+      },
+      {
+        "name": "NUM_PKTS_1024_TO_1514_BYTES",
+        "type": "long",
+        "nullable": true,
+        "metadata": {}
+      },
+      {
+        "name": "TCP_WIN_MAX_IN",
+        "type": "long",
+        "nullable": true,
+        "metadata": {}
+      },
+      {
+        "name": "TCP_WIN_MAX_OUT",
+        "type": "long",
+        "nullable": true,
+        "metadata": {}
+      },
+      {
+        "name": "ICMP_TYPE",
+        "type": "long",
+        "nullable": true,
+        "metadata": {}
+      },
+      {
+        "name": "ICMP_IPV4_TYPE",
+        "type": "long",
+        "nullable": true,
+        "metadata": {}
+      },
+      {
+        "name": "DNS_QUERY_ID",
+        "type": "long",
+        "nullable": true,
+        "metadata": {}
+      },
+      {
+        "name": "DNS_QUERY_TYPE",
+        "type": "long",
+        "nullable": true,
+        "metadata": {}
+      },
+      {
+        "name": "DNS_TTL_ANSWER",
+        "type": "long",
+        "nullable": true,
+        "metadata": {}
+      },
+      {
+        "name": "FTP_COMMAND_RET_CODE",
+        "type": "long",
+        "nullable": true,
+        "metadata": {}
+      },
+      {
+        "name": "SRC_TO_DST_IAT_MIN",
+        "type": "long",
+        "nullable": true,
+        "metadata": {}
+      },
+      {
+        "name": "SRC_TO_DST_IAT_MAX",
+        "type": "long",
+        "nullable": true,
+        "metadata": {}
+      },
+      {
+        "name": "SRC_TO_DST_IAT_AVG",
+        "type": "long",
+        "nullable": true,
+        "metadata": {}
+      },
+      {
+        "name": "SRC_TO_DST_IAT_STDDEV",
+        "type": "long",
+        "nullable": true,
+        "metadata": {}
+      },
+      {
+        "name": "DST_TO_SRC_IAT_MIN",
+        "type": "long",
+        "nullable": true,
+        "metadata": {}
+      },
+      {
+        "name": "DST_TO_SRC_IAT_MAX",
+        "type": "long",
+        "nullable": true,
+        "metadata": {}
+      },
+      {
+        "name": "DST_TO_SRC_IAT_AVG",
+        "type": "long",
+        "nullable": true,
+        "metadata": {}
+      },
+      {
+        "name": "DST_TO_SRC_IAT_STDDEV",
+        "type": "long",
+        "nullable": true,
+        "metadata": {}
+      },
+      {
+        "name": "Label",
+        "type": "long",
+        "nullable": true,
+        "metadata": {}
+      },
+      {
+        "name": "Attack",
+        "type": "string",
+        "nullable": true,
+        "metadata": {}
+      },
+      {
+        "name": "_source_file",
+        "type": "string",
+        "nullable": true,
+        "metadata": {}
+      },
+      {
+        "name": "_source_row",
+        "type": "long",
+        "nullable": true,
+        "metadata": {}
+      },
+      {
+        "name": "_error_reasons",
+        "type": {
+          "type": "array",
+          "elementType": "string",
+          "containsNull": true
+        },
+        "nullable": false,
+        "metadata": {}
+      }
+    ]
+  },
+  "label_policy": {
+    "benign": 0,
+    "attack": 1
+  }
+}

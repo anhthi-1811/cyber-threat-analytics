@@ -1,0 +1,223 @@
+{
+  "scope": "Two representative Parquet files, both processed fully: 2,000,000 source rows. This does not establish full 67-file feasibility.",
+  "runtime": {
+    "spark_version": "3.5.3",
+    "master": "local[2]",
+    "driver_memory": "1g",
+    "timezone": "UTC",
+    "kafka": "stopped",
+    "spark_local_dir": "repo-mounted data/batch/week2/_spark_local_measurement"
+  },
+  "runs": {
+    "two-files-bronze-readback-v1": {
+      "run_id": "two-files-bronze-readback-v1",
+      "timings_seconds": {
+        "bronze_index_and_write": 41.039310369000304,
+        "silver_transform_and_write": 48.77094732099977,
+        "total_before_manifest": 89.81572834899998
+      },
+      "output_bytes": {
+        "bronze": 102189379,
+        "silver": 102164649,
+        "quarantine": 6102
+      },
+      "counts": {
+        "bronze": 2000000,
+        "silver": 2000000,
+        "quarantine": 0
+      },
+      "counts_by_source": [
+        {
+          "_source_file": "BigFlow-NIDS-V2-Merged-Parquet/BigFlow-NIDS-V2-Merged-Parquet/merged_part_0.parquet",
+          "bronze_rows": 1000000,
+          "silver_rows": 1000000,
+          "quarantine_rows": 0
+        },
+        {
+          "_source_file": "BigFlow-NIDS-V2-Merged-Parquet/BigFlow-NIDS-V2-Merged-Parquet/merged_part_10.parquet",
+          "bronze_rows": 1000000,
+          "silver_rows": 1000000,
+          "quarantine_rows": 0
+        }
+      ],
+      "rate_null_counts_after_normalization": {
+        "SRC_TO_DST_SECOND_BYTES": 3129,
+        "DST_TO_SRC_SECOND_BYTES": 3129
+      },
+      "schema_rate_types": {
+        "SRC_TO_DST_SECOND_BYTES": "double",
+        "DST_TO_SRC_SECOND_BYTES": "double"
+      },
+      "success_marker": true
+    },
+    "two-files-bronze-readback-rerun-v1": {
+      "run_id": "two-files-bronze-readback-rerun-v1",
+      "timings_seconds": {
+        "bronze_index_and_write": 30.44956255099987,
+        "silver_transform_and_write": 45.31361586600087,
+        "total_before_manifest": 75.76587061200007
+      },
+      "output_bytes": {
+        "bronze": 102190711,
+        "silver": 102164649,
+        "quarantine": 6102
+      },
+      "counts": {
+        "bronze": 2000000,
+        "silver": 2000000,
+        "quarantine": 0
+      },
+      "counts_by_source": [
+        {
+          "_source_file": "BigFlow-NIDS-V2-Merged-Parquet/BigFlow-NIDS-V2-Merged-Parquet/merged_part_0.parquet",
+          "bronze_rows": 1000000,
+          "silver_rows": 1000000,
+          "quarantine_rows": 0
+        },
+        {
+          "_source_file": "BigFlow-NIDS-V2-Merged-Parquet/BigFlow-NIDS-V2-Merged-Parquet/merged_part_10.parquet",
+          "bronze_rows": 1000000,
+          "silver_rows": 1000000,
+          "quarantine_rows": 0
+        }
+      ],
+      "rate_null_counts_after_normalization": {
+        "SRC_TO_DST_SECOND_BYTES": 3129,
+        "DST_TO_SRC_SECOND_BYTES": 3129
+      },
+      "schema_rate_types": {
+        "SRC_TO_DST_SECOND_BYTES": "double",
+        "DST_TO_SRC_SECOND_BYTES": "double"
+      },
+      "success_marker": true
+    }
+  },
+  "resource_sampling": {
+    "filesystem": "WSL filesystem containing repository",
+    "sample_count": 39,
+    "first_sample_utc": "2026-12-09T07:27:22Z",
+    "last_sample_utc": "2026-12-09T07:29:03Z",
+    "baseline_used_bytes": 16546308096,
+    "peak_sampled_used_bytes": 16874070016,
+    "peak_sampled_used_delta_bytes": 327761920,
+    "minimum_sampled_available_bytes": 1009234751488,
+    "peak_sampled_container_memory": "2.02GiB",
+    "docker_memory_limit_bytes": 6213734400,
+    "maximum_sample_gap_seconds": 6.0,
+    "method": "df and docker stats polling during a corrected full run; Spark local/spill directory was on the measured repository filesystem. These are sampled peaks, not continuous measurements."
+  },
+  "checks": {
+    "bronze_equals_silver_plus_quarantine": "PASS for each source file and both full runs",
+    "two_runs_independent": "PASS: separate run_id output directories and root _SUCCESS markers; no overwrite/append",
+    "rerun_row_counts": "PASS: 1,000,000 rows/file in Bronze and Silver in each run; zero real rows quarantined",
+    "rerun_silver_bytes": "PASS: identical across runs",
+    "bronze_bytes_note": "Bronze byte counts differ slightly across runs because _ingest_ts_utc and run metadata are intentionally different.",
+    "rate_schema": "Both rate columns are double in Silver; source Bronze groups preserve bigint for part_0 and double for part_10.",
+    "null_counts": "3,129 NULL values per rate column after normalization in this two-file input.",
+    "lineage": "PASS for every Silver row in the verification run: each source file has 1,000,000 unique _source_row values, contiguous from 0 through 999,999.",
+    "quarantine_rules": "PASS: eight synthetic invalid cases matched their expected reason codes.",
+    "c4_entrypoint_smoke": "PASS: spark-submit on Spark 3.5.3 accepted --input/--output/--run-id and produced a fixture run with _SUCCESS.",
+    "rate_input_values": "Raw NULL/NaN/+Inf/-Inf counts were recorded per source file and rate column in verification run two-files-handoff-v2; see verification_run below."
+  },
+  "not_done": [
+    "Gold was not measured; the Gold Batch job is not implemented yet.",
+    "No Spark UI task/shuffle/spill counters were captured.",
+    "Short disk or memory peaks may fall between polling samples.",
+    "Results are not an estimate or approval to run all 67 files."
+  ],
+  "superseded_exploratory_runs": [
+    "two-files-full-v1",
+    "two-files-full-rerun-v1",
+    "two-files-resource-v1"
+  ],
+  "superseded_note": "These three runs used an earlier implementation where Silver read the indexed pre-write frame. They are retained locally but excluded from accepted Week 2 measurements; accepted runs read persisted Bronze.",
+  "full_dataset_projection": {
+    "status": "rough_linear_planning_scenario_only",
+    "source_rows": 66935021,
+    "measured_rows": 2000000,
+    "linear_scale_factor": 33.4675105,
+    "projected_output_bytes": {
+      "bronze": 3420024115,
+      "silver": 3419196463,
+      "bronze_plus_silver": 6839220578
+    },
+    "projected_peak_filesystem_delta_bytes": 10969375499,
+    "projected_runtime_seconds_range": [
+      2535.7,
+      3005.9
+    ],
+    "provisional_disk_gate": {
+      "minimum_free_before_run_gib": 20,
+      "stop_if_free_below_gib": 8
+    },
+    "assumptions_and_limits": [
+      "Linear scaling from two full representative files; full dataset has 67 files and a different schema-group mix.",
+      "Compression, file/task overhead and spill may change at full scope.",
+      "Do not linearly extrapolate RAM; memory has not been measured at full scope.",
+      "Gold is excluded; measure its cost when label_summary is implemented."
+    ]
+  },
+  "verification_run": {
+    "run_id": "two-files-handoff-v2",
+    "purpose": "Reproducible raw NULL/NaN/Inf counts and exhaustive _source_row verification; not used for resource peak sampling.",
+    "artifact_path": "data/batch/week2/run_id=two-files-handoff-v2/",
+    "artifact_bytes_committed": 202792584,
+    "counts": {
+      "bronze": 2000000,
+      "silver": 2000000,
+      "quarantine": 0
+    },
+    "source_row": {
+      "merged_part_0.parquet": {
+        "rows": 1000000,
+        "distinct": 1000000,
+        "min": 0,
+        "max": 999999,
+        "contiguous_zero_based": true
+      },
+      "merged_part_10.parquet": {
+        "rows": 1000000,
+        "distinct": 1000000,
+        "min": 0,
+        "max": 999999,
+        "contiguous_zero_based": true
+      }
+    },
+    "raw_rate_value_counts": {
+      "merged_part_0.parquet": {
+        "SRC_TO_DST_SECOND_BYTES": {
+          "raw_null": 0,
+          "nan": 0,
+          "positive_inf": 0,
+          "negative_inf": 0
+        },
+        "DST_TO_SRC_SECOND_BYTES": {
+          "raw_null": 0,
+          "nan": 0,
+          "positive_inf": 0,
+          "negative_inf": 0
+        }
+      },
+      "merged_part_10.parquet": {
+        "SRC_TO_DST_SECOND_BYTES": {
+          "raw_null": 1934,
+          "nan": 0,
+          "positive_inf": 1195,
+          "negative_inf": 0
+        },
+        "DST_TO_SRC_SECOND_BYTES": {
+          "raw_null": 0,
+          "nan": 0,
+          "positive_inf": 3129,
+          "negative_inf": 0
+        }
+      }
+    },
+    "rate_null_counts_after_normalization": {
+      "SRC_TO_DST_SECOND_BYTES": 3129,
+      "DST_TO_SRC_SECOND_BYTES": 3129
+    },
+    "spark_version": "3.5.3",
+    "success_marker": true
+  }
+}
