@@ -5,10 +5,10 @@
 Job tuần 2 được chạy trên toàn bộ `merged_part_0.parquet` và `merged_part_10.parquet` (1.000.000 dòng mỗi file). Đây là dev theo kế hoạch, chưa phải Batch full 67 file.
 
 - Raw: `data/raw/bigflow/BigFlow-NIDS-V2-Merged-Parquet/BigFlow-NIDS-V2-Merged-Parquet/`
-- Full-run Silver (local, không commit): `data/batch/week2/run_id=two-files-bronze-readback-v1/silver/`
-- Full-run Bronze (local, không commit): `data/batch/week2/run_id=two-files-bronze-readback-v1/bronze/`
-- Full-run quarantine (local, không commit): `data/batch/week2/run_id=two-files-bronze-readback-v1/quarantine/`
-- Full-run manifest (local, không commit): `data/batch/week2/run_id=two-files-bronze-readback-v1/manifest.json`
+- Full-run Silver (local, không commit): `data/batch/week2/run_id=two-files-handoff-v2/silver/`
+- Full-run Bronze (local, không commit): `data/batch/week2/run_id=two-files-handoff-v2/bronze/`
+- Full-run quarantine (local, không commit): `data/batch/week2/run_id=two-files-handoff-v2/quarantine/`
+- Full-run manifest (local, không commit): `data/batch/week2/run_id=two-files-handoff-v2/manifest.json`
 - Fixture chia sẻ trên branch: `data/batch/week2/dev-v2/` (10.000 dòng/file, gồm Bronze, Silver, quarantine và manifest).
 - Bằng chứng tài nguyên: `reports/week2/batch_resource_two_files_full.json`
 
@@ -17,10 +17,20 @@ Fixture `dev-v2` được đưa lên Git để các thành viên có thể clone
 ## Quy tắc và đối chiếu
 
 - Bronze giữ hai nhóm schema nguồn riêng: `merged_part_0` có hai rate columns kiểu `bigint`; `merged_part_10` có hai rate columns kiểu `double`. Bronze lưu `_source_file`, `_source_row`, `_run_id` và `_ingest_ts_utc`.
-- `_source_row` được đánh số tuần tự từ 0 bằng PyArrow `iter_batches` trước khi lọc, cùng định nghĩa/đọc thứ tự với replay notebook. Các vị trí lấy mẫu đầu, giữa và cuối mỗi file đã khớp Raw với Silver.
+- `_source_row` được đánh số tuần tự từ 0 bằng PyArrow `iter_batches` trước khi lọc, cùng định nghĩa/đọc thứ tự với replay notebook. Đã kiểm tra toàn bộ Silver của từng file: 1.000.000 dòng có 1.000.000 giá trị `_source_row` duy nhất, liên tục từ 0 đến 999.999.
 - Silver đọc Parquet đã ghi ở Bronze, cast hai rate columns sang `double`, chuẩn hóa NaN/vô cực thành NULL, giữ duration nguồn và duplicates, rồi áp dụng quy tắc quarantine đã thống nhất.
 - Hai run đầy đủ đều có 2.000.000 Bronze rows, 2.000.000 Silver rows, 0 quarantine rows. Mỗi file thỏa `Bronze = Silver + Quarantine`.
 - Sau chuẩn hóa, mỗi rate column có 3.129 NULL trên phạm vi hai file. Tám ca quarantine tổng hợp đã khớp mã lý do dự kiến; dữ liệu thật của hai file không có dòng bị quarantine.
+- Số liệu giá trị gốc trước chuẩn hóa, lấy từ manifest của run `two-files-handoff-v2`:
+
+  | File | Cột | Raw NULL | NaN | +Inf | -Inf |
+  |---|---|---:|---:|---:|---:|
+  | `merged_part_0.parquet` | `SRC_TO_DST_SECOND_BYTES` | 0 | 0 | 0 | 0 |
+  | `merged_part_0.parquet` | `DST_TO_SRC_SECOND_BYTES` | 0 | 0 | 0 | 0 |
+  | `merged_part_10.parquet` | `SRC_TO_DST_SECOND_BYTES` | 1.934 | 0 | 1.195 | 0 |
+  | `merged_part_10.parquet` | `DST_TO_SRC_SECOND_BYTES` | 0 | 0 | 3.129 | 0 |
+
+  Vì cả NaN và -Inf đều bằng 0, 3.129 NULL sau chuẩn hóa ở mỗi cột là tổng NULL gốc và +Inf được chuyển thành NULL.
 - Rerun dùng `run_id` mới và thư mục output độc lập, có `_SUCCESS`; Silver output bytes và counts nhất quán. Bronze bytes thay đổi nhẹ do `_run_id`/`_ingest_ts_utc` là metadata theo run.
 
 ## Cấu hình và chạy lại
@@ -37,8 +47,8 @@ export SPARK_LOCAL_DIRS=/home/jovyan/work/data/batch/week2/_spark_local_measurem
 export PYSPARK_SUBMIT_ARGS='--master local[2] --driver-memory 1g pyspark-shell'
 spark-submit --master 'local[2]' --driver-memory 1g src/batch/week2.py \
   --input data/raw/bigflow \
-  --output data/batch/week2/run_id=two-files-bronze-readback-v1 \
-  --run-id two-files-bronze-readback-v1
+  --output data/batch/week2/run_id=two-files-handoff-v2 \
+  --run-id two-files-handoff-v2
 ```
 
 Job từ chối output đã tồn tại, yêu cầu output theo `run_id=<id>`, ghi manifest và `_SUCCESS` khi hoàn tất. Dùng `run_id` mới cho rerun.

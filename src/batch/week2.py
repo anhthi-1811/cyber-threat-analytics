@@ -16,6 +16,7 @@ import tempfile
 import time
 
 import pyarrow as pa
+import pyarrow.compute as pc
 import pyarrow.parquet as pq
 from pyspark.sql import SparkSession, functions as F
 
@@ -29,6 +30,8 @@ def add_source_row(source: Path, indexed: Path, rows_per_file: int | None, batch
     """Stream source Parquet batches and persist an exact zero-based row index."""
     pf = pq.ParquetFile(source)
     schema = pf.schema_arrow
+    rate_counts = {c: {"raw_null": 0, "nan": 0, "positive_inf": 0, "negative_inf": 0}
+                   for c in RATE_COLUMNS}
     writer = None
     row_number = written = 0
     try:
@@ -37,6 +40,17 @@ def add_source_row(source: Path, indexed: Path, rows_per_file: int | None, batch
                 break
             if rows_per_file is not None and written + batch.num_rows > rows_per_file:
                 batch = batch.slice(0, rows_per_file - written)
+            for c in RATE_COLUMNS:
+                values = batch.column(batch.schema.get_field_index(c))
+                rate_counts[c]["raw_null"] += values.null_count
+                if pa.types.is_floating(values.type):
+                    rate_counts[c]["nan"] += int(pc.sum(pc.cast(pc.is_nan(values), pa.int64())).as_py() or 0)
+                    rate_counts[c]["positive_inf"] += int(
+                        pc.sum(pc.cast(pc.equal(values, float("inf")), pa.int64())).as_py() or 0
+                    )
+                    rate_counts[c]["negative_inf"] += int(
+                        pc.sum(pc.cast(pc.equal(values, float("-inf")), pa.int64())).as_py() or 0
+                    )
             indices = pa.array(range(row_number, row_number + batch.num_rows), type=pa.int64())
             table = pa.Table.from_batches([batch]).append_column("_source_row", indices)
             if writer is None:
@@ -51,6 +65,8 @@ def add_source_row(source: Path, indexed: Path, rows_per_file: int | None, batch
         raise ValueError(f"No rows read from {source}")
     return {"path": source.name, "source_rows": pf.metadata.num_rows,
             "rows_indexed": written, "source_bytes": source.stat().st_size,
+            "source_row_min": 0, "source_row_max": written - 1,
+            "rate_input_value_counts": rate_counts,
             "schema_group": {
                 c: ("bigint" if pa.types.is_integer(schema.field(c).type) else "double")
                 for c in RATE_COLUMNS
@@ -178,6 +194,9 @@ def build(spark, source_dir: Path, output_dir: Path, run_id: str,
             "silver_rows": sum(x["silver_rows"] for x in counts),
             "quarantine_rows": sum(x["quarantine_rows"] for x in counts),
             "quarantine_reason_counts": reason_counts,
+            "rate_input_value_counts_by_source": [
+                {"path": x["path"], "counts": x["rate_input_value_counts"]} for x in file_info
+            ],
             "rate_null_counts_after_normalization": rate_nulls,
             "timings_seconds": {"bronze_index_and_write": bronze_seconds, "silver_transform_and_write": silver_seconds,
                                 "total_before_manifest": time.perf_counter() - started},

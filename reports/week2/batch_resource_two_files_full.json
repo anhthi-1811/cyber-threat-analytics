@@ -114,9 +114,10 @@
     "bronze_bytes_note": "Bronze byte counts differ slightly across runs because _ingest_ts_utc and run metadata are intentionally different.",
     "rate_schema": "Both rate columns are double in Silver; source Bronze groups preserve bigint for part_0 and double for part_10.",
     "null_counts": "3,129 NULL values per rate column after normalization in this two-file input.",
-    "lineage": "PASS for selected row positions 0, 1, 999, 9,999, 100,000, 500,000, 999,999 in each file; compared source values with Silver by _source_row.",
+    "lineage": "PASS for every Silver row in the verification run: each source file has 1,000,000 unique _source_row values, contiguous from 0 through 999,999.",
     "quarantine_rules": "PASS: eight synthetic invalid cases matched their expected reason codes.",
-    "c4_entrypoint_smoke": "PASS: spark-submit on Spark 3.5.3 accepted --input/--output/--run-id and produced a fixture run with _SUCCESS."
+    "c4_entrypoint_smoke": "PASS: spark-submit on Spark 3.5.3 accepted --input/--output/--run-id and produced a fixture run with _SUCCESS.",
+    "rate_input_values": "Raw NULL/NaN/+Inf/-Inf counts were recorded per source file and rate column in verification run two-files-handoff-v2; see verification_run below."
   },
   "not_done": [
     "Gold was not measured; the Gold Batch job is not implemented yet.",
@@ -155,5 +156,66 @@
       "Do not linearly extrapolate RAM; memory has not been measured at full scope.",
       "Gold is excluded; measure its cost when label_summary is implemented."
     ]
+  },
+  "verification_run": {
+    "run_id": "two-files-handoff-v2",
+    "purpose": "Reproducible raw NULL/NaN/Inf counts and exhaustive _source_row verification; not used for resource peak sampling.",
+    "counts": {
+      "bronze": 2000000,
+      "silver": 2000000,
+      "quarantine": 0
+    },
+    "source_row": {
+      "merged_part_0.parquet": {
+        "rows": 1000000,
+        "distinct": 1000000,
+        "min": 0,
+        "max": 999999,
+        "contiguous_zero_based": true
+      },
+      "merged_part_10.parquet": {
+        "rows": 1000000,
+        "distinct": 1000000,
+        "min": 0,
+        "max": 999999,
+        "contiguous_zero_based": true
+      }
+    },
+    "raw_rate_value_counts": {
+      "merged_part_0.parquet": {
+        "SRC_TO_DST_SECOND_BYTES": {
+          "raw_null": 0,
+          "nan": 0,
+          "positive_inf": 0,
+          "negative_inf": 0
+        },
+        "DST_TO_SRC_SECOND_BYTES": {
+          "raw_null": 0,
+          "nan": 0,
+          "positive_inf": 0,
+          "negative_inf": 0
+        }
+      },
+      "merged_part_10.parquet": {
+        "SRC_TO_DST_SECOND_BYTES": {
+          "raw_null": 1934,
+          "nan": 0,
+          "positive_inf": 1195,
+          "negative_inf": 0
+        },
+        "DST_TO_SRC_SECOND_BYTES": {
+          "raw_null": 0,
+          "nan": 0,
+          "positive_inf": 3129,
+          "negative_inf": 0
+        }
+      }
+    },
+    "rate_null_counts_after_normalization": {
+      "SRC_TO_DST_SECOND_BYTES": 3129,
+      "DST_TO_SRC_SECOND_BYTES": 3129
+    },
+    "spark_version": "3.5.3",
+    "success_marker": true
   }
 }
