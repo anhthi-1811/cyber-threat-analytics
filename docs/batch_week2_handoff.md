@@ -47,4 +47,13 @@ Job từ chối output đã tồn tại, yêu cầu output theo `run_id=<id>`, g
 
 Peak RAM/disk trong JSON là giá trị lấy mẫu khi chạy; khoảng lấy mẫu tối đa 6 giây nên không bảo đảm bắt mọi đỉnh ngắn. Spark local/spill dir được đặt trên filesystem repo để disk polling bao gồm vùng đó. Docker được cấp khoảng 5,787 GiB; peak container quan sát được trong run đo là 2,02 GiB. WSL filesystem còn tối thiểu khoảng 1.009.234.751.488 byte trong các mẫu của lượt đo; đây là dung lượng trống quan sát được của môi trường này, không thay cho kiểm tra dung lượng trên máy nhóm khác.
 
-Chưa đo Gold vì job Gold chưa có. Chưa có Spark UI task/shuffle/spill counters. Hai-file result chưa đủ để khẳng định full 67 file chạy được trên máy 8 GB; trước full run cần xem lại dung lượng WSL/Docker thực tế và chạy có giám sát theo từng chặng.
+### Ước lượng sơ bộ cho full dataset
+
+Đây là phép ngoại suy tuyến tính từ 2.000.000 dòng lên 66.935.021 dòng (hệ số 33,47), dùng để lập kế hoạch chạy có giám sát; không phải cam kết dung lượng hay benchmark full. Hai file mẫu cân bằng một file mỗi schema group, trong khi dataset có tỷ lệ group khác; số file đầu ra, compression và spill cũng có thể đổi khi chạy đủ 67 file.
+
+- Bronze dự kiến khoảng **3,42 GB**, Silver khoảng **3,42 GB**, tổng Parquet hai tầng khoảng **6,84 GB**.
+- Peak filesystem delta ngoại suy từ lượt đo khoảng **10,97 GB (10,22 GiB)**, đã gồm output và phần staging/temp quan sát trong lượt đo. Để chừa headroom cho sai số và cấu trúc nhiều file hơn, chỉ bắt đầu full run khi filesystem chứa `SPARK_LOCAL_DIRS` còn ít nhất **20 GiB trống**; đặt ngưỡng dừng nếu dung lượng trống xuống dưới **8 GiB**.
+- Runtime ngoại suy từ hai run đủ hai file là khoảng **42–50 phút**, chưa tính startup container. Thời gian thực tế có thể khác theo cache, tốc độ SSD và tỷ lệ schema group.
+- Không ngoại suy RAM theo số dòng. Mức 2,02 GiB là peak lấy mẫu khi Docker có 5,787 GiB và Spark chạy `local[2]`, driver `1g`. Cấu hình này là ứng viên hợp lý để thử full trên máy 8 GB khi Kafka tắt, nhưng chưa được chứng minh an toàn cho full; dừng nếu container sát giới hạn RAM, hệ thống swap kéo dài hoặc job báo lỗi bộ nhớ.
+
+Ở lần kiểm tra hiện tại filesystem repo còn khoảng 940 GB trống, cao hơn ngưỡng disk dự kiến. Điều này chỉ xác nhận disk capacity ở môi trường này; RAM/runtime full vẫn cần phép chạy thực tế. Chưa đo Gold vì job Gold chưa có, và chưa thu Spark UI task/shuffle/spill counters. Tuần 3 cần đo thêm `label_summary`, rồi mới quyết định full 67 file; tuần 4 rerun cùng cấu hình để benchmark và đối chiếu Spark UI.

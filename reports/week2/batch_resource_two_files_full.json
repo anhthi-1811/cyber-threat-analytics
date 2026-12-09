@@ -129,5 +129,31 @@
     "two-files-full-rerun-v1",
     "two-files-resource-v1"
   ],
-  "superseded_note": "These three runs used an earlier implementation where Silver read the indexed pre-write frame. They are retained locally but excluded from accepted Week 2 measurements; accepted runs read persisted Bronze."
+  "superseded_note": "These three runs used an earlier implementation where Silver read the indexed pre-write frame. They are retained locally but excluded from accepted Week 2 measurements; accepted runs read persisted Bronze.",
+  "full_dataset_projection": {
+    "status": "rough_linear_planning_scenario_only",
+    "source_rows": 66935021,
+    "measured_rows": 2000000,
+    "linear_scale_factor": 33.4675105,
+    "projected_output_bytes": {
+      "bronze": 3420024115,
+      "silver": 3419196463,
+      "bronze_plus_silver": 6839220578
+    },
+    "projected_peak_filesystem_delta_bytes": 10969375499,
+    "projected_runtime_seconds_range": [
+      2535.7,
+      3005.9
+    ],
+    "provisional_disk_gate": {
+      "minimum_free_before_run_gib": 20,
+      "stop_if_free_below_gib": 8
+    },
+    "assumptions_and_limits": [
+      "Linear scaling from two full representative files; full dataset has 67 files and a different schema-group mix.",
+      "Compression, file/task overhead and spill may change at full scope.",
+      "Do not linearly extrapolate RAM; memory has not been measured at full scope.",
+      "Gold is excluded; measure its cost when label_summary is implemented."
+    ]
+  }
 }
