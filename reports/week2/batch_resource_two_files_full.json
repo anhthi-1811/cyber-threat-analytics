@@ -160,6 +160,8 @@
   "verification_run": {
     "run_id": "two-files-handoff-v2",
     "purpose": "Reproducible raw NULL/NaN/Inf counts and exhaustive _source_row verification; not used for resource peak sampling.",
+    "artifact_path": "data/batch/week2/run_id=two-files-handoff-v2/",
+    "artifact_bytes_committed": 202792584,
     "counts": {
       "bronze": 2000000,
       "silver": 2000000,

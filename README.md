@@ -46,7 +46,7 @@ cyber-threat-analytics/
 ## Dữ liệu bàn giao
 
 - **Batch tuần 1.** Silver mẫu có 20.000 flow và 56 cột, kèm manifest. Xem đường dẫn, schema và lệnh tạo lại mẫu trong [handoff Batch tuần 1](docs/batch_week1_handoff.md).
-- **Batch tuần 2.** Fixture dev có 20.000 flow từ hai file schema đại diện, gồm Bronze/Silver/Quarantine và `_source_row`; kết quả đo trên đủ 2.000.000 dòng cùng giới hạn tài nguyên nằm trong [handoff Batch tuần 2](docs/batch_week2_handoff.md). Full-run output không commit.
+- **Batch tuần 2.** Fixture dev có 20.000 flow từ hai file schema đại diện. Full-run Bronze/Silver/Quarantine (2.000.000 dòng) và manifest cũng được commit tại `data/batch/week2/run_id=two-files-handoff-v2/`; riêng các Parquet full-run chiếm khoảng 193,4 MiB. Kết quả đo và giới hạn tài nguyên nằm trong [handoff Batch tuần 2](docs/batch_week2_handoff.md).
 - **Streaming.** Run mẫu `run-20261130-082237` có metrics và aggregates để thử tích hợp Dashboard. [Thư mục run mẫu](data/streaming/runs/run-20261130-082237/)
 - **Dữ liệu Raw và các run mới.** Tải BigFlow-NIDS V2 vào `data/raw/bigflow/` theo hướng dẫn cài đặt bên dưới. Giữ dữ liệu Raw, tập replay và đầu ra các lần chạy mới trên máy. Để tạo lại Silver mẫu bằng script Batch tuần 1, cần đủ 67 tệp Parquet Raw.
 

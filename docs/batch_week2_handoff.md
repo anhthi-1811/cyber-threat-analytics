@@ -5,14 +5,14 @@
 Job tuần 2 được chạy trên toàn bộ `merged_part_0.parquet` và `merged_part_10.parquet` (1.000.000 dòng mỗi file). Đây là dev theo kế hoạch, chưa phải Batch full 67 file.
 
 - Raw: `data/raw/bigflow/BigFlow-NIDS-V2-Merged-Parquet/BigFlow-NIDS-V2-Merged-Parquet/`
-- Full-run Silver (local, không commit): `data/batch/week2/run_id=two-files-handoff-v2/silver/`
-- Full-run Bronze (local, không commit): `data/batch/week2/run_id=two-files-handoff-v2/bronze/`
-- Full-run quarantine (local, không commit): `data/batch/week2/run_id=two-files-handoff-v2/quarantine/`
-- Full-run manifest (local, không commit): `data/batch/week2/run_id=two-files-handoff-v2/manifest.json`
+- Full-run Silver: `data/batch/week2/run_id=two-files-handoff-v2/silver/`
+- Full-run Bronze: `data/batch/week2/run_id=two-files-handoff-v2/bronze/`
+- Full-run quarantine: `data/batch/week2/run_id=two-files-handoff-v2/quarantine/`
+- Full-run manifest: `data/batch/week2/run_id=two-files-handoff-v2/manifest.json`
 - Fixture chia sẻ trên branch: `data/batch/week2/dev-v2/` (10.000 dòng/file, gồm Bronze, Silver, quarantine và manifest).
 - Bằng chứng tài nguyên: `reports/week2/batch_resource_two_files_full.json`
 
-Fixture `dev-v2` được đưa lên Git để các thành viên có thể clone và kiểm tra schema/lineage mà không cần tải full-run output. Raw và full-run output vẫn nằm local theo quy ước repo.
+Fixture `dev-v2` phù hợp để kiểm tra nhanh schema/lineage. Theo yêu cầu bàn giao, full-run Bronze/Silver/Quarantine và manifest cũng được commit để thành viên có thể đọc toàn bộ kết quả hai file đại diện. Các Parquet full-run chiếm khoảng 193,4 MiB trong Git; Raw và các run mới vẫn để local.
 
 ## Quy tắc và đối chiếu
 
@@ -47,11 +47,11 @@ export SPARK_LOCAL_DIRS=/home/jovyan/work/data/batch/week2/_spark_local_measurem
 export PYSPARK_SUBMIT_ARGS='--master local[2] --driver-memory 1g pyspark-shell'
 spark-submit --master 'local[2]' --driver-memory 1g src/batch/week2.py \
   --input data/raw/bigflow \
-  --output data/batch/week2/run_id=two-files-handoff-v2 \
-  --run-id two-files-handoff-v2
+  --output data/batch/week2/run_id=two-files-review-rerun \
+  --run-id two-files-review-rerun
 ```
 
-Job từ chối output đã tồn tại, yêu cầu output theo `run_id=<id>`, ghi manifest và `_SUCCESS` khi hoàn tất. Dùng `run_id` mới cho rerun.
+Job từ chối output đã tồn tại, yêu cầu output theo `run_id=<id>`, ghi manifest và `_SUCCESS` khi hoàn tất. Run `two-files-handoff-v2` đã có trong Git; dùng `run_id` mới cho rerun.
 
 ## Giới hạn và bước tiếp
 
