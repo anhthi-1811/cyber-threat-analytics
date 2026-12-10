@@ -1,0 +1,54 @@
+{
+  "version": "detection-v2-protocol-1",
+  "criteria_status": "tentative",
+  "criteria_note": "D13 chốt tạm 08/12/2026 (TV3); nhóm góp ý đến hết 10/12/2026. Chỉ được đổi tiêu chí TRƯỚC khi chạy select trên validation thật. Đổi criteria_status thành \"locked\" (kèm ngày) rồi mới chạy select trên Silver thật; khi đó sha256 file này được ghi vào report.",
+  "split": {
+    "event_time": "FLOW_START_MILLISECONDS (epoch ms, UTC)",
+    "test_cutoff_ms": 1556226571343,
+    "test_cutoff_utc": "2019-04-25T21:09:31.343Z",
+    "validation_fraction": 0.2,
+    "validation_cutoff_rule": "quantile 0.80 (method=nearest) của FLOW_START_MILLISECONDS các dòng development (START < test cutoff và END < test cutoff); chỉ đọc timestamp; đóng băng vào split_v2.json trước khi tuning",
+    "purge": "END >= next boundary",
+    "test_policy": "Dòng Test bị bỏ ngay khi đọc; chỉ đếm số dòng. Không đọc feature/nhãn Test trước khi đóng băng rule."
+  },
+  "criteria": {
+    "levels": [
+      {"name": "primary", "role": "select", "fpr_max": 0.01, "source_fpr_max": 0.05, "source_min_benign": 100, "recall_min": 0.10},
+      {"name": "secondary_1", "role": "report_only", "fpr_max": 0.02, "source_fpr_max": 0.05, "source_min_benign": 100, "recall_min": 0.10},
+      {"name": "secondary_2", "role": "report_only", "fpr_max": 0.01, "source_fpr_max": 0.05, "source_min_benign": 100, "recall_min": 0.05}
+    ],
+    "priority": ["recall_desc", "precision_desc", "conditions_asc", "id_asc"],
+    "on_no_candidate": "negative_result"
+  },
+  "candidates": {
+    "threshold_source": "quantile trên Train (giá trị hữu hạn), method=linear; không dùng Validation để sinh ngưỡng",
+    "quantiles": {">=": [0.5, 0.75, 0.9, 0.95, 0.99], "<=": [0.01, 0.05, 0.1, 0.25, 0.5]},
+    "train_screen": {"min_support": 100, "min_tp": 20, "min_lift": 1.2},
+    "max_candidates": 5000,
+    "families": {
+      "H1_volume": {
+        "hypothesis": "Volume/packet/duration (DETECTION_CONTEXT §5 H1)",
+        "base": [],
+        "features": ["total_bytes", "total_packets", "IN_PKTS", "duration_ms"],
+        "max_extra_conditions": 2
+      },
+      "H2_tcp_response": {
+        "hypothesis": "TCP SYN kết hợp phản hồi/packet (§5 H2); rủi ro SYN-only Benign ở §5.1",
+        "base": [{"feature": "tcp_syn", "op": ">=", "threshold": 1.0}],
+        "features": ["response_ratio", "IN_PKTS", "in_bytes_per_packet"],
+        "max_extra_conditions": 2
+      },
+      "H3_packet_shape": {
+        "hypothesis": "Kích thước packet và bất đối xứng (§5 H3); LONGEST_FLOW_PKT = MAX_IP_PKT_LEN nên chỉ dùng một",
+        "base": [],
+        "features": ["in_bytes_per_packet", "longest_packet", "small_packet_fraction", "response_ratio"],
+        "max_extra_conditions": 2
+      }
+    }
+  },
+  "duplicates": {
+    "key": "55 cột nguồn (kể cả timestamp, IP, Label, Attack); không gồm _source_file/_source_row",
+    "report": ["within_train", "within_validation", "validation_in_train"],
+    "sensitivity": "Đánh giá lại rule tốt nhất mỗi mức trên validation đã bỏ trùng (giữ dòng đầu); chỉ để báo cáo, không dùng để chọn"
+  }
+}

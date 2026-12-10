@@ -21,13 +21,13 @@ class Stage:
 
 
 STAGES: Dict[str, Stage] = {
-    "bronze": Stage("bronze", "batch", "pending", "Raw -> Bronze theo nhóm schema",
-                    blocker="Chưa có job Bronze trong repo; chờ entrypoint theo C4"),
-    # Tạm dùng entry point tuần 1 đã bàn giao (Raw -> Silver mẫu, ghi _SUCCESS, exit code != 0 khi lỗi).
-    # Chưa có --run-id: run_id nằm trong đường dẫn output. Thay bằng lệnh tích hợp khi Batch gửi (C4).
-    "silver_build": Stage("silver_build", "batch", "command", "Raw -> Silver + quarantine (mẫu tuần 1)",
-                          command="docker exec <container> python -m src.batch.week1 --source-dir <raw_dir> "
-                                  "--output-dir <batch_output_root>/af-<ts_nodash> --rows-per-file <n>"),
+    # Entry point tuần 2 đã bàn giao (docs/batch_week2_handoff.md): một lệnh làm Raw -> Bronze -> Silver +
+    # quarantine cho 2 file đại diện, có --run-id, output run_id=<id>/, manifest + _SUCCESS, từ chối ghi đè.
+    "bronze_silver_build": Stage("bronze_silver_build", "batch", "command",
+                                 "Raw -> Bronze -> Silver + quarantine (dev 2 file, job tuần 2)",
+                                 command="docker exec <container> python -m src.batch.week2 --input <raw_dir> "
+                                         "--output <batch_output_root>/run_id=af-<ts_nodash> --run-id af-<ts_nodash> "
+                                         "[--rows-per-file <n>]"),
     "gold_build": Stage("gold_build", "batch", "pending", "Silver -> Gold (label_summary, flow_counts_by_hour, "
                                                         "protocol_port_summary)",
                         blocker="Chưa có job Gold; schema Gold chờ chốt C3"),

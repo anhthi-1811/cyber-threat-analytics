@@ -1,6 +1,6 @@
 # Quyết định kỹ thuật: Detection / Airflow / Dashboard
 
-Người phụ trách: Thành viên 3 · Cập nhật: 2026-12-08
+Người phụ trách: Thành viên 3 · Cập nhật: 2026-12-09
 
 Trạng thái: **đã chốt** (nhóm hoặc kế hoạch đã thống nhất) · **đề xuất** (TV3 đề xuất, chờ nhóm) · **thay thế** (bị quyết định sau thay thế).
 
@@ -20,6 +20,7 @@ Trạng thái: **đã chốt** (nhóm hoặc kế hoạch đã thống nhất) �
 | D12 | Scanning per-flow không phải hướng ưu tiên | đề xuất |
 | D13 | Tiêu chí chọn baseline v2: chính FPR ≤ 1% (≤ 5% mỗi file ≥ 100 Benign), Recall ≥ 10%; thêm 2 mức phụ chỉ để báo cáo; chốt trước khi chạy v2 | chốt tạm (TV3, 08/12/2026); nhóm góp ý đến 10/12 |
 | D14 | Airflow chạy trên máy, gọi job Spark bằng `docker exec` vào container `cta-jupyter` (Spark 3.5.3); không thêm service vào `docker-compose.yml` | đã áp dụng (TV3, 08/12/2026); chờ nhóm biết |
+| D15 | Khung Detection v2: mốc validation suy ra từ timestamp rồi đóng băng (`split_v2.json`); tiêu chí D13 nằm trong `protocol_v2.json`; `select` từ chối chạy khi tiêu chí chưa `locked` | split đã đóng băng (TV3, 09/12/2026) trên Silver tuần 2; `select` chưa chạy |
 
 ---
 
@@ -117,4 +118,25 @@ Trạng thái: **đã chốt** (nhóm hoặc kế hoạch đã thống nhất) �
   - Image chiếm khoảng 4,4 GB đĩa.
   - Job tuần 1 từ chối ghi đè, nên chạy lại cùng logical date sẽ lỗi; `silver_build` không retry.
   - Silver build từ `data/BigFlow-NIDS-V2-Merged-Parquet/` có `_source_file` = tên file, khác `dev-v1` (đường dẫn lồng nhau); Detection đã chuẩn hoá về tên file (C8 vẫn mở).
+- **Cập nhật 09/12/2026:** DAG chuyển sang job tuần 2 `src/batch/week2.py` (Raw → Bronze → Silver trong một lệnh), gộp 2 task `bronze` + `silver_build` thành `bronze_silver_build`. Vẫn gọi qua `docker exec cta-jupyter` như trên. Lượt chạy thật `manual__2026-12-09T13:00:00+00:00`: thành công trong 17 giây, Silver trùng khớp fixture `dev-v2` của TV1, biên bản ghi số dòng Bronze/Silver/quarantine từ manifest. Job tuần 2 cũng từ chối ghi đè và bắt buộc output tên `run_id=<id>`; DAG dùng `af-<ts_nodash>`.
 - **Mở lại khi:** nhóm muốn chạy Airflow trong container (cần sửa compose, cả nhóm duyệt) hoặc chạy full trên Codespaces.
+
+### D15. Khung Detection v2: đóng băng split và tiêu chí trước khi chọn rule
+- **Bối cảnh:** D13 yêu cầu chốt tiêu chí trước khi chạy v2; §9 DETECTION_CONTEXT yêu cầu mốc thời gian cố định trước tuning. V1 chỉ ghi các quy tắc này trong tài liệu, code không kiểm tra.
+- **Quyết định [P]:**
+  - **Hai bước tách rời.** `freeze-split` chỉ đọc START/END/`_source_file`, suy ra mốc validation bằng quantile 0,80 (nearest) START vùng development, giống cách v1, rồi ghi `split_v2.json` kèm sha256 các file Silver. Không ghi đè split đã có. `select` đọc split đã đóng băng, không suy ra lại.
+  - **Tiêu chí là file, không phải hằng số trong code.** `protocol_v2.json` chứa 3 mức của D13, thứ tự ưu tiên, họ ứng viên H1–H3, ngưỡng screen trên Train. Sha256 của file được ghi vào report. `select` từ chối chạy khi `criteria_status ≠ locked`; cờ `--allow-tentative` chỉ dùng cho dữ liệu dev hoặc giả lập, và report ghi lại việc đó.
+  - **Test không được đọc.** Dòng Test bị bỏ trong từng batch ngay sau khi gán split, trước khi tính feature, hash hay đếm nhãn; chỉ số dòng được ghi lại. Không có metric Test.
+  - **Ngưỡng chỉ từ Train** (quantile). Validation chỉ dùng để chọn. Số ứng viên vượt `max_candidates` thì dừng, không cắt bớt ngầm.
+  - **Trùng lặp:** khoá là hash 55 cột nguồn. Báo số dòng trùng trong Train và trong Validation. Rule tốt nhất mỗi mức được đánh giá lại trên Validation đã bỏ trùng, chỉ để báo cáo.
+- **Đã đóng băng (09/12/2026, TV3):** `notebooks/detection/split_v2.json` từ Silver tuần 2 `run_id=two-files-handoff-v2` (2.000.000 dòng). Mốc validation **2019-04-24 03:33:10.373 UTC** (`1556076790373`). Train 1.599.999 dòng (toàn bộ `merged_part_10`, 2015-02→2018-03, và 599.999 dòng của `merged_part_0`); Validation 400.001 dòng, **chỉ thuộc `merged_part_0`** (2019-04-24→25); Test 0; purge 0. Chỉ đọc timestamp; chưa xem nhãn hay feature của validation.
+- **Lý do:** biến các quy tắc "không nhìn test", "chốt tiêu chí trước" thành kiểm tra trong code. Khi bảo vệ, chỉ cần đưa sha256 protocol và split trong report để chứng minh thứ tự làm.
+- **Giới hạn:**
+  - Mốc validation suy ra từ Silver tuần 2 (`merged_part_0` + `merged_part_10`) phản ánh 2 file, không phải toàn dataset. Khi có Silver full (tuần 3) **giữ nguyên** mốc đã đóng băng, không suy ra lại.
+  - Trùng tuyệt đối giữa Train và Validation luôn bằng 0 vì START nằm trong khoá. Trùng hành vi (cùng feature, khác thời điểm) chưa kiểm tra.
+  - Đếm trùng giữa development và Test cần đọc feature Test, nên để sau khi đóng băng rule.
+  - Họ ứng viên H1–H3 mới dùng 11 feature v1; chưa thêm feature mới vào allowlist.
+  - **Validation chỉ có 1 file** (`merged_part_0`), nên điều kiện "FPR ≤ 5% mỗi file ≥ 100 Benign" của D13 trùng với FPR toàn tập. Vẫn giữ trong protocol để chạy đúng khi có nhiều file; báo cáo phải ghi rõ.
+  - **Chồng với Validation v1:** cửa sổ validation v2 (từ 2019-04-24 03:33) gần trùng cửa sổ Validation v1 (từ 2019-04-24 05:22), nơi đã xem metric rule v1. Mẫu v1 lấy khoảng 1,25% dòng của `merged_part_0`, nên vài nghìn dòng có thể nằm trong cả hai. Rủi ro chính là kiến thức đã thấy (ví dụ hướng SYN + bytes/packet), không phải số dòng. Báo cáo v2 phải nêu điều này.
+  - Validation cùng giai đoạn 04/2019 với Test, nên gần với điều kiện Test hơn chia theo file; nhưng Train lẫn hai giai đoạn (2015–2018 và 04/2019).
+- **Mở lại khi:** nhóm góp ý D13 trước 10/12, hoặc Silver tuần 2 cho thấy validation quá nhỏ (ví dụ < 100 Benign mỗi file).

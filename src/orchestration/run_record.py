@@ -56,5 +56,17 @@ def parse_last_json_line(value: Optional[str]) -> Optional[object]:
         return value
 
 
+def batch_manifest_summary(silver_dir: Path) -> Optional[Dict]:
+    """Số dòng Bronze/Silver/quarantine từ manifest.json của job Batch (thư mục cha của silver/)."""
+    path = Path(silver_dir).parent / "manifest.json"
+    try:
+        m = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return None
+    keys = ("run_id", "spark_version", "bronze_rows", "silver_rows", "quarantine_rows",
+            "quarantine_reason_counts", "counts_by_source")
+    return {"manifest": str(path), **{k: m.get(k) for k in keys}}
+
+
 def failed_tasks(record: Dict) -> List[str]:
     return record["failed_tasks"]

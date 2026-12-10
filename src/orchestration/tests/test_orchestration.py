@@ -74,8 +74,8 @@ def test_stages_have_owner_and_blocker_or_command():
             assert stage.blocker and not stage.command
         else:
             assert stage.status == "command" and stage.command and "silver_build_mode=skip" in skip_reason(stage)
-    assert STAGES["silver_build"].status == "command" and "src.batch.week1" in STAGES["silver_build"].command
-    assert STAGES["bronze"].status == STAGES["gold_build"].status == "pending"
+    assert STAGES["bronze_silver_build"].status == "command" and "src.batch.week2" in STAGES["bronze_silver_build"].command
+    assert STAGES["gold_build"].status == "pending" and "bronze" not in STAGES
 
 
 def test_run_record_status_and_no_overwrite(tmp_path):
@@ -91,3 +91,13 @@ def test_run_record_status_and_no_overwrite(tmp_path):
     failed = RR.summarize("d", "r", "t", {**states, "detection": "upstream_failed"}, {}, {}, {})
     assert failed["status"] == "failed" and failed["failed_tasks"] == ["detection"]
     assert not list(tmp_path.glob(".run-*"))
+
+
+def test_batch_manifest_summary(tmp_path):
+    run = tmp_path / "run_id=af-x"
+    (run / "silver").mkdir(parents=True)
+    (run / "manifest.json").write_text(json.dumps({"run_id": "af-x", "bronze_rows": 20, "silver_rows": 19,
+                                                   "quarantine_rows": 1, "extra": "bỏ"}), encoding="utf-8")
+    got = RR.batch_manifest_summary(run / "silver")
+    assert got["bronze_rows"] == 20 and got["silver_rows"] + got["quarantine_rows"] == 20 and "extra" not in got
+    assert RR.batch_manifest_summary(tmp_path / "none" / "silver") is None

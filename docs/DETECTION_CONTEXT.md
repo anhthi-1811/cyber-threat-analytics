@@ -1,6 +1,6 @@
 # Detection: mục tiêu, phương pháp và giới hạn
 
-Người phụ trách: Thành viên 3 · Trạng thái: **POC trên Raw đã đóng; baseline v1 cho kết quả âm (lưu lịch sử); evaluation v2 chờ Silver; tiêu chí v2 chốt tạm (D13)** · Cập nhật: 2026-12-08
+Người phụ trách: Thành viên 3 · Trạng thái: **POC trên Raw đã đóng; baseline v1 cho kết quả âm (lưu lịch sử); khung evaluation v2 đã có, chờ Silver tuần 2 (D15); tiêu chí v2 chốt tạm (D13)** · Cập nhật: 2026-12-09
 
 Ký hiệu: **[F]** đã kiểm chứng từ repo/dữ liệu · **[A]** giả định cần kiểm chứng · **[P]** đề xuất chờ nhóm chốt.
 
@@ -29,6 +29,7 @@ Ký hiệu: **[F]** đã kiểm chứng từ repo/dữ liệu · **[A]** giả �
 | Vùng phát triển | START < cutoff **và** END < cutoff | [F] notebook 00 |
 | Validation v1 | Mốc 80% START được suy ra từ mẫu lịch sử, nay cố định `1556083366577` (2019-04-24 05:22:46.577 UTC) | [F] `notebooks/detection/split_v1.json`; không suy ra lại để thay split |
 | Train | trước mốc validation, END < mốc validation | [F] notebook 00 |
+| **Validation v2 (đóng băng 09/12/2026)** | START ≥ `1556076790373` (2019-04-24 03:33:10.373 UTC), END < test cutoff; Train v2 = START và END trước mốc này | [F] `notebooks/detection/split_v2.json` (D15), từ Silver tuần 2 (`merged_part_0` + `merged_part_10`): Train 1.599.999, Validation 400.001 (chỉ `merged_part_0`), Test 0, purge 0 |
 
 Không chia ngẫu nhiên và không chia theo file: [F] khoảng thời gian của 66/67 file chồng lấn, và tỷ lệ Attack theo file dao động từ 4,38% đến 99,98% (kế hoạch).
 
@@ -101,6 +102,7 @@ Silver (C1), ID flow ổn định (C2), entry point Spark cho Airflow (C4): xem 
 - V1 giữ nguyên config/seed/row positions/split; Test đóng; không dùng lại Validation v1 làm holdout hoặc tối ưu tiếp.
 - V2 chỉ là đề xuất tại EDA mục 13: timestamp cố định trước tuning, purge END, development trước test cutoff, provenance/manifest, ngân sách ≤100k dòng và batch 16.384. Có thể pilot 12–16 file theo strata metadata nếu IO cho phép; chưa chạy hoặc đổi split. Đọc timestamp-only để lấy positions development, ghi inclusion probabilities/exposure history. Không khẳng định đại diện toàn bộ dataset.
 - **Tiêu chí v2 chốt tạm ngày 08/12/2026** (D13): FPR ≤ 1% toàn validation, FPR ≤ 5% mỗi file có ≥ 100 Benign, Recall nhị phân ≥ 10%; ưu tiên Recall → Precision → ít điều kiện; không đạt thì báo kết quả âm. Báo thêm 2 mức phụ khai báo trước (FPR ≤ 2%; Recall ≥ 5%) chỉ để báo cáo, không dùng chọn baseline. Được thử nhiều rule; chỉ được đổi tiêu chí **trước** khi chạy v2 trên validation. Không chỉnh tiêu chí sau khi xem kết quả.
+- [F] **Khung v2 đã có (09/12/2026, D15):** `src/detection/v2/` + `notebooks/detection/protocol_v2.json`. Gồm đóng băng split chỉ từ timestamp, sinh ứng viên H1–H3 từ quantile Train, chọn theo 3 mức D13, kiểm tra trùng, và Recall theo loại/theo file. Đã kiểm thử trên Silver giả lập (15 test). **Split v2 đã đóng băng trên Silver tuần 2 (§3). Chưa chạy `select`: chờ D13 `locked`.
 - Nếu làm behavior-specific per-flow POC: tối đa một hành vi có matched Benign/context **và** separability Train đủ ở vùng FPR thấp. Báo cả nhị phân toàn phạm vi và recall hành vi, không chỉ chọn category đẹp.
 - **Scanning per-flow không phải hướng ưu tiên** (D12): [F] trong matched context 2019-04/TCP (part_0, 39, 62), TPR tại FPR ≤1% chỉ 0–2,6% với `total_bytes`, `duration_ms`, `in_bytes_per_packet`, `LONGEST_FLOW_PKT`; median `total_bytes` của Benign và Attack đều 44. Đây là bằng chứng yếu trên một tập feature hữu hạn, **không** khẳng định mọi rule đều bất khả thi. Scanning phù hợp hơn với hướng aggregate khi có Silver.
 - Aggregate-based chỉ xem xét khi có Silver đủ flow của các cửa sổ thời gian liên tục; không dựng rate/fan-out từ mẫu điểm 1,25%. IP chỉ là grouping key nếu hợp đồng cho phép; đánh giá window và flow là hai đơn vị khác nhau.

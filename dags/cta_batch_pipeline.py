@@ -1,13 +1,14 @@
 """DAG khung: pipeline Batch của Cyber Threat Analytics.
 
-check_raw_inventory -> bronze -> silver_build -> check_silver_ready -> detection --+
-                                                                  \-> gold_build ---+-> record_pipeline_run
+check_raw_inventory -> bronze_silver_build -> check_silver_ready -> detection --+
+                                                         \-> gold_build ---+-> record_pipeline_run
 
-- Bước THẬT: check_raw_inventory (footer Raw), silver_build (job Batch tuần 1 `src.batch.week1` chạy
-  trong container Spark 3.5.3 bằng `docker exec`), check_silver_ready (schema + _SUCCESS),
-  detection (python -m detection, idempotent khi retry), record_pipeline_run (manifest lượt chạy).
-- Bước CHỜ job Batch (bronze, gold_build): SKIP kèm lý do, không giả vờ thành công.
-- silver_build_mode=skip: bỏ qua bước Spark và dùng Silver có sẵn ở `silver_dir` (fixture dev-v1).
+- Bước THẬT: check_raw_inventory (footer Raw), bronze_silver_build (job Batch tuần 2 `src/batch/week2.py`:
+  Raw -> Bronze -> Silver + quarantine trong MỘT lệnh, chạy trong container Spark 3.5.3 bằng `docker exec`),
+  check_silver_ready (schema + _SUCCESS), detection (python -m detection, idempotent khi retry),
+  record_pipeline_run (manifest lượt chạy, kèm số dòng Bronze/Silver/quarantine từ manifest của job).
+- Bước CHỜ job Batch (gold_build): SKIP kèm lý do, không giả vờ thành công.
+- silver_build_mode=skip: bỏ qua bước Spark và dùng Silver có sẵn ở `silver_dir` (fixture dev-v2).
 - Không chạy Kafka/Streaming: Streaming là query riêng, không do DAG này điều phối.
 - Mọi lệnh chạy bằng Python của dự án (CTA_TASK_PYTHON), Airflow chỉ điều phối.
 
@@ -45,30 +46,38 @@ DAG_ID = "cta_batch_pipeline"
 NAME_PATTERN = r"^[A-Za-z0-9_.-]+$"     # tên container
 SKIP_EXIT = 99                           # BashOperator: exit 99 -> task skipped
 
-# Silver mà bước sau dùng: output của silver_build nếu bước này chạy, ngược lại params.silver_dir.
-SILVER_DIR = "{{ ti.xcom_pull(task_ids='silver_build') or params.silver_dir }}"
-SILVER_BUILT = "ti.xcom_pull(task_ids='silver_build')"
+# Silver mà bước sau dùng: output của bronze_silver_build nếu bước này chạy, ngược lại params.silver_dir.
+BUILD_TASK = "bronze_silver_build"
+SILVER_DIR = "{{ ti.xcom_pull(task_ids='" + BUILD_TASK + "') or params.silver_dir }}"
+SILVER_BUILT = "ti.xcom_pull(task_ids='" + BUILD_TASK + "')"
 
-# Job Batch tuần 1 (src/batch/week1.py của Batch) trong container Spark. Đường dẫn phải tương đối
-# (repo được mount cùng vị trí); output mới cho mỗi lượt vì job từ chối ghi đè.
+# Job Batch tuần 2 (src/batch/week2.py của Batch, docs/batch_week2_handoff.md) trong container Spark.
+# Đường dẫn phải tương đối (repo được mount cùng vị trí). Job bắt buộc output tên run_id=<id> và từ chối
+# ghi đè, nên mỗi lượt có run_id riêng: af-<ts_nodash> (chỉ chữ, số, '-', hợp lệ với job).
+# Chạy bằng `python -m` với PYSPARK_SUBMIT_ARGS (local[2], driver 1g): cùng cấu hình spark-submit trong handoff.
 SILVER_BUILD_CMD = """
 {% if params.silver_build_mode == 'docker' %}
 set -euo pipefail
 cd """ + shlex.quote(str(REPO)) + """
 RAW={{ params.raw_dir }}
-OUT={{ params.batch_output_root }}/af-{{ ts_nodash }}
+RID=af-{{ ts_nodash }}
+OUT={{ params.batch_output_root }}/run_id=$RID
 case "$RAW $OUT" in /*|*" /"*) echo "Đường dẫn phải tương đối với repo (dùng chung với container)" >&2; exit 2;; esac
 docker exec {{ params.batch_container }} true || { echo "Container {{ params.batch_container }} chưa chạy: docker compose up -d --no-deps jupyter" >&2; exit 3; }
 docker exec -w /home/jovyan/work \
   -e SPARK_LOCAL_IP=127.0.0.1 \
   -e PYSPARK_SUBMIT_ARGS='--master local[2] --driver-memory 1g pyspark-shell' \
   {{ params.batch_container }} \
-  bash -c 'source /usr/local/bin/before-notebook.d/10spark-config.sh && exec python -m src.batch.week1 "$@"' week1 \
-  --source-dir "$RAW" --output-dir "$OUT" --rows-per-file {{ params.silver_rows_per_file }}
-test -f "$OUT/silver/_SUCCESS" && test -f "$OUT/manifest.json" || { echo "Job không để lại silver/_SUCCESS hoặc manifest.json" >&2; exit 4; }
+  bash -c 'source /usr/local/bin/before-notebook.d/10spark-config.sh && exec python -m src.batch.week2 "$@"' week2 \
+  --input "$RAW" --output "$OUT" --run-id "$RID" \
+  {{ ('--rows-per-file ' ~ params.silver_rows_per_file) if params.silver_rows_per_file else '' }}
+for f in _SUCCESS manifest.json silver/_SUCCESS quarantine/_SUCCESS; do
+  test -e "$OUT/$f" || { echo "Job không để lại $f" >&2; exit 4; }
+done
+test -d "$OUT/bronze" || { echo "Job không ghi Bronze" >&2; exit 4; }
 echo "$OUT/silver"
 {% else %}
-echo "silver_build bỏ qua (silver_build_mode=skip); dùng silver_dir={{ params.silver_dir }}"
+echo "bronze_silver_build bỏ qua (silver_build_mode=skip); dùng silver_dir={{ params.silver_dir }}"
 exit """ + str(SKIP_EXIT) + """
 {% endif %}
 """
@@ -92,7 +101,10 @@ def _record(**context):
     ti_self = context["ti"]
     states = {ti.task_id: ti.state for ti in dag_run.get_task_instances() if ti.task_id != ti_self.task_id}
     outputs = {t: RR.parse_last_json_line(ti_self.xcom_pull(task_ids=t))
-               for t in ("check_raw_inventory", "silver_build", "check_silver_ready", "detection")}
+               for t in ("check_raw_inventory", BUILD_TASK, "check_silver_ready", "detection")}
+    built = outputs.get(BUILD_TASK)
+    if isinstance(built, str):
+        outputs["batch_manifest"] = RR.batch_manifest_summary(REPO / built)
     record = RR.summarize(DAG_ID, dag_run.run_id, context["ts"], states, outputs,
                           {k: skip_reason(s) for k, s in STAGES.items()}, dict(context["params"]))
     path = RR.write_record(record, REPO / context["params"]["pipeline_runs_dir"])
@@ -105,7 +117,7 @@ def _record(**context):
 
 with DAG(
     dag_id=DAG_ID,
-    description="Raw -> Silver (job Batch tuần 1, container Spark) -> Detection; Bronze/Gold chờ job Batch",
+    description="Raw -> Bronze -> Silver (job Batch tuần 2, container Spark) -> Detection; Gold chờ job Batch",
     schedule=None,                       # chạy thủ công; lịch chạy chốt sau (C7)
     start_date=pendulum.datetime(2026, 11, 1, tz="UTC"),
     catchup=False,
@@ -115,22 +127,24 @@ with DAG(
     doc_md=__doc__,
     params={
         "raw_dir": _path_param("data/BigFlow-NIDS-V2-Merged-Parquet",
-                               "Thư mục Raw 67 file (C8 chưa chốt: README dùng data/raw/bigflow)"),
+                               "Thư mục chứa Raw; job tìm merged_part_0/10 bằng rglob (C8: đường dẫn là tham số)"),
         "silver_build_mode": Param("docker", type="string", enum=["docker", "skip"],
                                    description="docker: chạy job Batch trong container Spark; "
                                                "skip: dùng Silver có sẵn ở silver_dir"),
         "batch_container": Param("cta-jupyter", type="string", pattern=NAME_PATTERN,
                                  description="Container Spark 3.5.3 (service jupyter trong docker-compose.yml)"),
-        "batch_output_root": _path_param("data/batch/dev-runs", "Gốc output Silver của mỗi lượt (tương đối repo)"),
-        "silver_rows_per_file": Param(10_000, type="integer", minimum=1, maximum=1_000_000,
-                                      description="Số dòng lấy từ mỗi file đại diện (part_0, part_10)"),
-        "silver_dir": _path_param("data/batch/week1/dev-v1/silver",
+        "batch_output_root": _path_param("data/batch/dev-runs",
+                                         "Gốc output Batch; mỗi lượt ghi vào <gốc>/run_id=af-<ts_nodash>/"),
+        "silver_rows_per_file": Param(10_000, type="integer", minimum=0, maximum=1_000_000,
+                                      description="Số dòng lấy từ mỗi file đại diện (part_0, part_10); "
+                                                  "0 = toàn bộ 1.000.000 dòng mỗi file"),
+        "silver_dir": _path_param("data/batch/week2/dev-v2/silver",
                                   "Silver cho Detection khi silver_build_mode=skip"),
-        "silver_require_success": Param(False, type="boolean",
-                                        description="Bắt buộc _SUCCESS cho silver_dir có sẵn (fixture dev-v1 không có). "
-                                                    "Silver do silver_build ghi luôn bị kiểm _SUCCESS"),
+        "silver_require_success": Param(True, type="boolean",
+                                        description="Bắt buộc _SUCCESS cho silver_dir có sẵn (dev-v2 có; dev-v1 không). "
+                                                    "Silver do bronze_silver_build ghi luôn bị kiểm _SUCCESS"),
         "detection_output_root": _path_param("data/detection/runs", "Gốc thư mục output Detection"),
-        "detection_fixture_ids_from_raw": Param(True, type="boolean",
+        "detection_fixture_ids_from_raw": Param(False, type="boolean",
                                                 description="Silver chưa có _source_row: xác minh vị trí dòng "
                                                             "bằng Raw để tạo ID tạm (fixture)"),
         "pipeline_runs_dir": _path_param("data/pipeline/runs", "Nơi ghi manifest của mỗi lượt chạy"),
@@ -141,9 +155,8 @@ with DAG(
         task_id="check_raw_inventory",
         bash_command=f"{PREFIX} -m orchestration.checks raw-inventory --raw-dir {{{{ params.raw_dir }}}}",
     )
-    bronze = PythonOperator(task_id="bronze", python_callable=_skip_pending("bronze"))
-    silver_build = BashOperator(
-        task_id="silver_build",
+    bronze_silver_build = BashOperator(
+        task_id=BUILD_TASK,
         bash_command=SILVER_BUILD_CMD,
         skip_on_exit_code=SKIP_EXIT,
         trigger_rule=TriggerRule.NONE_FAILED,
@@ -175,6 +188,6 @@ with DAG(
     record_pipeline_run = PythonOperator(task_id="record_pipeline_run", python_callable=_record,
                                          trigger_rule=TriggerRule.ALL_DONE)
 
-    check_raw_inventory >> bronze >> silver_build >> check_silver_ready
+    check_raw_inventory >> bronze_silver_build >> check_silver_ready
     check_silver_ready >> [detection, gold_build]
     [detection, gold_build] >> record_pipeline_run

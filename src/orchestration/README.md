@@ -3,18 +3,20 @@
 DAG: [`dags/cta_batch_pipeline.py`](../../dags/cta_batch_pipeline.py). Logic nằm trong `src/orchestration/`; Airflow chỉ điều phối các lệnh CLI.
 
 ```
-check_raw_inventory -> bronze -> silver_build -> check_silver_ready -> detection ---+
-                                                                  \-> gold_build ---+-> record_pipeline_run
+check_raw_inventory -> bronze_silver_build -> check_silver_ready -> detection ---+
+                                                         \-> gold_build ---+-> record_pipeline_run
 ```
 
 | Task | Trạng thái | Làm gì |
 |---|---|---|
 | `check_raw_inventory` | thật | Chỉ đọc footer: 67 file, 66.935.021 dòng, nhóm kiểu rate |
-| `bronze`, `gold_build` | **chờ job Batch** | SKIP kèm lý do (`stages.py`). Chưa có job theo C4 |
-| `silver_build` | thật (mẫu) | Chạy job Batch tuần 1 `python -m src.batch.week1` trong container Spark 3.5.3 (`docker exec cta-jupyter`, `local[2]`, driver 1g). Output mới mỗi lượt: `data/batch/dev-runs/af-<ts_nodash>/` (`silver/`, `quarantine/`, `manifest.json`); kiểm `_SUCCESS`. Không retry. `silver_build_mode=skip` thì bỏ qua và dùng `silver_dir` |
-| `check_silver_ready` | thật | Silver (output của `silver_build`, hoặc `silver_dir` khi skip) có Parquet, đúng schema hợp đồng, `_SUCCESS` (luôn bắt buộc với Silver vừa build) |
+| `bronze_silver_build` | thật (dev 2 file) | Job Batch tuần 2 `src/batch/week2.py` (`docs/batch_week2_handoff.md`): Raw → Bronze (theo nhóm schema) → Silver + quarantine trong **một** lệnh. Chạy trong container Spark 3.5.3 (`docker exec cta-jupyter`, `python -m src.batch.week2`, `local[2]`, driver 1g, cùng cấu hình `spark-submit` trong handoff). Mỗi lượt: `--run-id af-<ts_nodash>`, output `data/batch/dev-runs/run_id=af-<ts_nodash>/` (`bronze/`, `silver/`, `quarantine/`, `manifest.json`); kiểm `_SUCCESS` của run, Silver, quarantine và thư mục Bronze. Không retry. `silver_build_mode=skip` thì bỏ qua và dùng `silver_dir` |
+| `gold_build` | **chờ job Batch** | SKIP kèm lý do (`stages.py`). Chưa có job Gold |
+| `check_silver_ready` | thật | Silver (output của `bronze_silver_build`, hoặc `silver_dir` khi skip) có Parquet, đúng schema hợp đồng, `_SUCCESS` (luôn bắt buộc với Silver vừa build) |
 | `detection` | thật | `python -m detection --if-exists verify`, `run_id = af-<ts_nodash>`, `processed_at = ts` (UTC); retry 1 lần, không ghi đè |
-| `record_pipeline_run` | thật | Ghi `data/pipeline/runs/<run_id>.json`. Có task lỗi thì đánh dấu lượt chạy **failed** |
+| `record_pipeline_run` | thật | Ghi `data/pipeline/runs/<run_id>.json`, kèm số dòng Bronze/Silver/quarantine theo file lấy từ `manifest.json` của job. Có task lỗi thì đánh dấu lượt chạy **failed** |
+
+**Cần có `src/batch/week2.py` trong working tree.** File này hiện nằm trên nhánh `batch/week2-dev-handoff` của Batch, chưa có trên `main`. Khi nhánh đó lên `main`, merge `main` vào nhánh đang chạy DAG.
 
 Ngoài phạm vi: Streaming/Kafka (query riêng), lịch chạy (`schedule=None`, chạy thủ công).
 
@@ -38,9 +40,9 @@ A=~/.venvs/cta-airflow/bin/airflow
 $A db migrate
 $A dags list-import-errors
 docker compose up -d --no-deps jupyter        # chỉ container Spark, không bật Kafka
-$A dags test cta_batch_pipeline 2026-12-08T02:00:00+00:00                                       # Raw -> Silver -> Detection
-$A dags test cta_batch_pipeline 2026-12-08T01:00:00+00:00 -c '{"silver_build_mode": "skip"}'    # không cần Docker, dùng dev-v1
-$A dags test cta_batch_pipeline 2026-12-02T00:00:00+00:00 -c '{"silver_build_mode": "skip", "silver_require_success": true}'   # thử lỗi
+$A dags test cta_batch_pipeline 2026-12-09T13:00:00+00:00                                       # Raw -> Bronze -> Silver -> Detection
+$A dags test cta_batch_pipeline 2026-12-09T14:00:00+00:00 -c '{"silver_rows_per_file": 0}'      # đủ 2 file (2.000.000 dòng)
+$A dags test cta_batch_pipeline 2026-12-09T15:00:00+00:00 -c '{"silver_build_mode": "skip"}'    # không cần Docker, dùng dev-v2
 ~/.venvs/cta-airflow/bin/python src/orchestration/tests/airflow_dag_check.py                          # cấu trúc DAG
 ```
 
@@ -50,18 +52,19 @@ $A dags test cta_batch_pipeline 2026-12-02T00:00:00+00:00 -c '{"silver_build_mod
 
 | Tham số | Mặc định | Ghi chú |
 |---|---|---|
-| `raw_dir` | `data/BigFlow-NIDS-V2-Merged-Parquet` | C8 chưa chốt (README dùng `data/raw/bigflow`) |
+| `raw_dir` | `data/BigFlow-NIDS-V2-Merged-Parquet` | Job tìm `merged_part_0/10` bằng `rglob` bên dưới, nên mỗi máy để Raw ở đâu cũng được (C8) |
 | `silver_build_mode` | `docker` | `docker`: chạy job Batch trong container; `skip`: dùng `silver_dir` |
 | `batch_container` | `cta-jupyter` | Container Spark 3.5.3 |
-| `batch_output_root` | `data/batch/dev-runs` | Mỗi lượt ghi vào `af-<ts_nodash>/` (job từ chối ghi đè) |
-| `silver_rows_per_file` | `10000` | Số dòng lấy từ `merged_part_0` và `merged_part_10` |
-| `silver_dir` | `data/batch/week1/dev-v1/silver` | Chỉ dùng khi `silver_build_mode=skip` |
-| `silver_require_success` | `False` | Cho `silver_dir` có sẵn; fixture dev-v1 không có `_SUCCESS` |
-| `detection_fixture_ids_from_raw` | `True` | Bỏ khi Silver có `_source_row` |
+| `batch_output_root` | `data/batch/dev-runs` | Mỗi lượt ghi vào `run_id=af-<ts_nodash>/` (job từ chối ghi đè) |
+| `silver_rows_per_file` | `10000` | Số dòng lấy từ `merged_part_0` và `merged_part_10`; `0` = toàn bộ (1.000.000 dòng/file) |
+| `silver_dir` | `data/batch/week2/dev-v2/silver` | Chỉ dùng khi `silver_build_mode=skip` |
+| `silver_require_success` | `True` | Cho `silver_dir` có sẵn; `dev-v2` có `_SUCCESS` (`dev-v1` tuần 1 thì không) |
+| `detection_fixture_ids_from_raw` | `False` | Chỉ bật cho Silver chưa có `_source_row` (`dev-v1`) |
 | `detection_output_root`, `pipeline_runs_dir` | `data/detection/runs`, `data/pipeline/runs` | nằm trong `data/**` (gitignored) |
 
 Tham số đường dẫn bị giới hạn bởi regex `^[A-Za-z0-9_./-]+$` để tránh chèn lệnh shell.
 
-## Khi có job Batch chính thức (C4)
+## Khi Batch giao job mới
 
-`silver_build` đang dùng entry point tuần 1 (chưa có `--run-id`, run_id nằm trong đường dẫn output). Khi Batch gửi lệnh tích hợp (`--input`, `--output`, `--run-id`, `_SUCCESS`, exit 0): thay lệnh trong `SILVER_BUILD_CMD` (DAG) và `command` trong `stages.py`. Bronze/Gold làm tương tự: đổi `status` sang `"command"`, thay task skip bằng `BashOperator` gọi `docker exec`.
+- **Full 67 file (tuần 3):** job tuần 2 cố định 2 file (`DEV_FILES`). Khi Batch có lệnh full, thay lệnh trong `SILVER_BUILD_CMD` (DAG) và `command` trong `stages.py`. Theo handoff, full cần khoảng 20 GiB đĩa trống, nên chạy trên Codespaces, không chạy trên máy 8 GB.
+- **Gold:** đổi `status` của `gold_build` sang `"command"`, thay task skip bằng `BashOperator` gọi `docker exec`.

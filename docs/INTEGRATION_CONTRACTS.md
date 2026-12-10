@@ -1,8 +1,8 @@
 # Input / Output của Detection, Airflow, Dashboard
 
-> **Một phần đã chốt.** Đã xác nhận: UTC (01/12), C1 schema, C2, khoá nhóm Gold C3 (02/12); phía Streaming: Q4, nối `_event_id` → nguồn, schema aggregates v1 (03/12). Các mục còn lại vẫn là bản nháp.
+> **Một phần đã chốt.** Đã xác nhận: UTC (01/12), C1 schema, C2, khoá nhóm Gold C3 (02/12); phía Streaming: Q4, nối `_event_id` → nguồn, schema aggregates v1 (03/12); C4 (09/12); bảng alert Detection §3.1 (10/12). Các mục còn lại vẫn là bản nháp.
 
-Người phụ trách: Thành viên 3 · Trạng thái: **một phần đã chốt** · Cập nhật: 2026-12-08
+Người phụ trách: Thành viên 3 · Trạng thái: **một phần đã chốt** · Cập nhật: 2026-12-10
 
 Tài liệu này liệt kê dữ liệu Thành viên 3 **nhận vào** từ TV1 (Batch) và TV2 (Streaming), cùng dữ liệu TV3 **giao ra**. Hợp đồng gốc của từng thành viên vẫn là nguồn chuẩn; ở đây chỉ trỏ tới, không sao chép.
 
@@ -27,28 +27,37 @@ Run mẫu `data/streaming/runs/run-20261130-082237/` (metrics, aggregates, `run.
 | # | Hợp đồng cần có | Đề xuất / câu hỏi của TV3 | Trạng thái |
 |---|---|---|---|
 | C1 | Silver: đường dẫn, schema, kiểu `Label`, có giữ nguyên tên 55 cột | Giữ nguyên tên cột như hợp đồng Streaming đang giả định; `Label` bigint; 2 cột rate double; ±Inf → NULL | ✅ schema (02/12, TV1): 55 cột gốc + `_source_file` = 56 cột; `Label` bigint; luật quarantine thống nhất với Streaming. **Chờ:** Silver đầy đủ hơn ở tuần 2, full ở tuần 3 |
-| C2 | **ID flow ổn định trong Silver** | [P] Mang theo `_source_file` + `_source_row` (vị trí dòng vật lý trong file Raw). Replay set của TV2 và notebook Detection đã dùng cặp này, nên batch và streaming join được với nhau. `flow_id = "<_source_file>:<_source_row>"` | ✅ đồng ý (02/12, TV1): `_source_row` = vị trí dòng gốc, đếm từ 0, trong từng file Raw; TV1 kiểm chứng trên 2 file đại diện khi làm Bronze → Silver dev (tuần 2). `_source_file` của Silver là đường dẫn tương đối; Detection tự chuẩn hoá về tên file khi tạo `flow_id`. **Chờ:** Silver có `_source_row` |
+| C2 | **ID flow ổn định trong Silver** | [P] Mang theo `_source_file` + `_source_row` (vị trí dòng vật lý trong file Raw). Replay set của TV2 và notebook Detection đã dùng cặp này, nên batch và streaming join được với nhau. `flow_id = "<_source_file>:<_source_row>"` | ✅ đồng ý (02/12, TV1): `_source_row` = vị trí dòng gốc, đếm từ 0, trong từng file Raw; TV1 kiểm chứng trên 2 file đại diện khi làm Bronze → Silver dev (tuần 2). `_source_file` của Silver là đường dẫn tương đối; Detection tự chuẩn hoá về tên file khi tạo `flow_id`. ✅ (09/12, TV3 kiểm chứng trên Silver tuần 2 `run_id=two-files-handoff-v2`): `_source_row` int64, mỗi file 1.000.000 giá trị liên tục 0..999.999; adapter tạo `flow_id` kiểu `source_row`; trên 20.000 dòng fixture `dev-v2`, `flow_id`, `event_time` và prediction trùng khớp hoàn toàn với run tuần 1 (ID tạm đã đối chiếu Raw) |
 | C3 | Gold: `label_summary`, `flow_counts_by_hour`, `protocol_port_summary`: schema, khoá nhóm, công thức `flow_count`, UTC, Parquet mẫu | Cần trước khi dựng khung Dashboard | ✅ khoá nhóm (02/12, TV1): `label_summary` (`Label`, `Attack`); `flow_counts_by_hour` (giờ UTC của `FLOW_START_MILLISECONDS`, `Label`); `protocol_port_summary` (`PROTOCOL`, `L4_DST_PORT`, `Label`, thêm `Label` theo đề xuất TV3); `flow_count = count(*)`. **Chờ:** tên cột giờ (Dashboard đang giả định `hour_utc`) và Parquet Gold mẫu |
-| C4 | Entry point job Spark để Airflow gọi | [P] Mỗi job: một lệnh `spark-submit`, tham số `--input`, `--output`, `--run-id`. Ghi vào `.../run_id=<id>/`, thành công thì có `_SUCCESS` + exit code 0, lỗi thì exit code ≠ 0 | chờ lệnh tích hợp của TV1. ✅ (08/12) DAG đã chạy thật bước Raw → Silver bằng lệnh mẫu tuần 1 `python -m src.batch.week1` trong container Spark 3.5.3: 20.000 dòng, 0 quarantine, có `_SUCCESS` + `manifest.json`, 28 giây; output mỗi lượt ở `data/batch/dev-runs/af-<ts>/` (lệnh mẫu không có `--run-id`) |
+| C4 | Entry point job Spark để Airflow gọi | [P] Mỗi job: một lệnh `spark-submit`, tham số `--input`, `--output`, `--run-id`. Ghi vào `.../run_id=<id>/`, thành công thì có `_SUCCESS` + exit code 0, lỗi thì exit code ≠ 0 | ✅ (09/12) TV1 giao lệnh tuần 2 trong `docs/batch_week2_handoff.md`: `spark-submit src/batch/week2.py --input <raw> --output data/batch/week2/run_id=<id> --run-id <id>`; `run_id` chỉ gồm chữ, số, `_`, `-`; output phải tên `run_id=<id>`; từ chối ghi đè; có `manifest.json` + `_SUCCESS`. ✅ (09/12) DAG đã gọi job tuần 2 (task `bronze_silver_build`): 10.000 dòng/file → Bronze 20.000 = Silver 20.000 + quarantine 0; Silver trùng khớp fixture `dev-v2` của TV1 (mọi cột trừ đường dẫn `_source_file`); Detection 14 alert, `flow_id` từ `_source_row`; cả DAG 17 giây. Trước đó (08/12) DAG đã chạy thật bước Raw → Silver bằng lệnh mẫu tuần 1 `python -m src.batch.week1` trong container Spark 3.5.3: 20.000 dòng, 0 quarantine, có `_SUCCESS` + `manifest.json`, 28 giây; output mỗi lượt ở `data/batch/dev-runs/af-<ts>/` (lệnh mẫu không có `--run-id`) |
 | — | Silver mẫu dev (`merged_part_0` + `merged_part_10`) kèm manifest | Kế hoạch hẹn cuối tuần 1 / đầu tuần 2 | ✅ đã giao `data/batch/week1/dev-v1/silver/` + `manifest.json` (nhánh `batch/week1-silver-handoff`): 20.000 dòng, 2 file |
 
 ## 3. TV3 giao ra
-### 3.1 Bảng alert Detection [P]
-Đường dẫn đề xuất: `data/detection/alerts/detection_run_id=<id>/` (Parquet).
+### 3.1 Bảng alert Detection: ✅ chốt v1 (10/12, theo đầu ra thật của `src/detection/pipeline.py`)
+Mỗi lượt chạy là một thư mục `data/detection/runs/<detection_run_id>/` (Parquet, publish nguyên tử, chỉ đọc khi có `_SUCCESS`):
+
+| Thư mục | Nội dung |
+|---|---|
+| `predictions/` | Một dòng cho mỗi flow đầu vào, cột `prediction` (0/1) |
+| `alerts/` | Chỉ các flow có `prediction = 1` |
+| `ground_truth/` | `detection_run_id`, `flow_id`, `Label`, `Attack`; **chỉ dùng cho evaluation** |
+| `_manifest.json` | Số dòng, rule, `config_sha256`, `processed_at_utc` |
+
+Cột của `alerts/` (đã kiểm tra trên run `af-20261209T130000`):
 
 | Cột | Kiểu | Ý nghĩa |
 |---|---|---|
-| `flow_id` | string | Theo C2 |
-| `_source_file`, `_source_row` | string, long | Truy vết về Raw/Silver |
-| `_event_id`, `_run_id` | string | Chỉ có khi chấm trên Streaming |
+| `detection_run_id` | string | Lượt chạy |
+| `flow_id`, `flow_id_kind` | string | Theo C2; `flow_id_kind = source_row` khi Silver có `_source_row` |
+| `source_file_name`, `source_row`, `_source_file` | string, int64, string | Truy vết về Raw/Silver (nối theo tên file, C8) |
 | `event_time`, `event_end_time` | timestamp (UTC) | Từ START/END |
-| `alert_time` | timestamp (UTC) | = `event_end_time` (after-flow scoring) |
-| `rule_id`, `rule_version` | string | Luật nào kích hoạt |
-| `score` | double, nullable | Chỉ khi luật có điểm |
-| `alert` | int (0/1) | **Dự đoán của detector, không phải nhãn thật** |
-| `detection_run_id`, `config_hash` | string | Lượt chạy và cấu hình (ngưỡng) đã đóng băng |
+| `alert_time` | timestamp (UTC) | = `event_end_time` (after-flow scoring, D3) |
+| `processed_at_utc` | timestamp (UTC) | Thời điểm xử lý, **không** phải event time |
+| `rule_id`, `rule_version`, `config_sha256` | string | Luật nào kích hoạt, cấu hình đã đóng băng |
+| `score` | double, nullable | NULL với luật ngưỡng hiện tại |
+| `feature_<tên>` | double | Giá trị feature mà luật dùng (để giải thích alert) |
 
-**Không chứa `Label`/`Attack`.** Đánh giá join nhãn thật theo `flow_id` vào bảng riêng `data/detection/evaluation/detection_run_id=<id>/`, gồm confusion matrix, metric tổng và recall theo loại.
+**Không chứa `Label`/`Attack`** (có assert trong code). Evaluation join `ground_truth/` theo `flow_id`. Thêm cột mới thì giữ tương thích ngược; đổi tên hoặc bỏ cột phải báo trước cho nhóm.
 
 ### 3.2 Danh sách đầu vào Dashboard: khoá Gold đã chốt (02/12), các trang khác còn phác thảo
 | Trang | Nguồn | Cột bắt buộc |
@@ -56,7 +65,7 @@ Run mẫu `data/streaming/runs/run-20261130-082237/` (metrics, aggregates, `run.
 | Tổng quan nhãn (ground truth) | Gold `label_summary` | `Label`, `Attack`, `flow_count` |
 | Theo thời gian | Gold `flow_counts_by_hour` | `hour_utc`, `Label`, `flow_count` |
 | Protocol / cổng đích | Gold `protocol_port_summary` | `PROTOCOL`, `L4_DST_PORT`, `Label`, `flow_count` |
-| Detection alerts | 3.1 + evaluation | `alert_time`, `rule_id`, `alert`; metric từ evaluation |
+| Detection alerts | 3.1 + evaluation | `alert_time`, `rule_id`, `flow_id`; metric từ evaluation |
 | Streaming | aggregates + `streaming_metrics.csv` | xem mục 1 |
 
 Trang ground truth và trang alert được **tách riêng và ghi nhãn rõ ràng** để không nhầm "flow được gán nhãn tấn công" với "flow bị detector cảnh báo".
@@ -70,6 +79,6 @@ Trang ground truth và trang alert được **tách riêng và ghi nhãn rõ rà
 | # | Câu hỏi | Ai | Trạng thái |
 |---|---|---|---|
 | C7 | Phiên bản Airflow, chạy ở đâu (container mới trong `docker-compose.yml` hay máy riêng), gọi Spark thế nào. Thêm service vào compose là sửa hạ tầng chung | Cả nhóm | TV3 đã áp dụng (08/12), chờ nhóm biết: Airflow 2.10.5 chạy trên máy (venv riêng), gọi Spark bằng `docker exec cta-jupyter` vào service `jupyter` có sẵn (`docker compose up -d --no-deps jupyter`); **không sửa** `docker-compose.yml`. Xem `DECISIONS.md` D14 |
-| C8 | Quy ước đường dẫn Raw: `data/raw/bigflow/` (README) hay `data/BigFlow-NIDS-V2-Merged-Parquet/` (giải nén đầy đủ) | Cả nhóm | mở |
+| C8 | Quy ước đường dẫn Raw: `data/raw/bigflow/` (README) hay `data/BigFlow-NIDS-V2-Merged-Parquet/` (giải nén đầy đủ) | Cả nhóm | [P] TV3 đề xuất đóng (09/12): job tuần 2 tìm file bằng `rglob` dưới `--input`, nên đường dẫn Raw chỉ là tham số mỗi máy. `_source_file` là đường dẫn tương đối nên khác nhau giữa các máy (máy TV1: `BigFlow-NIDS-V2-Merged-Parquet/BigFlow-NIDS-V2-Merged-Parquet/merged_part_0.parquet`); Detection và Streaming đều nối bằng **tên file**. Chờ nhóm đồng ý |
 | Q9 | Validation theo từng giai đoạn/nguồn hay giữ thiết kế hiện tại (xem `DECISIONS.md` D8) | TV3 đề xuất, cả nhóm chốt | mở |
 | Q10 | Chạy full 67 file ở đâu (máy TV3 chỉ còn ~9,5 GiB đĩa trống, 8 GB RAM) | Cả nhóm | mở |

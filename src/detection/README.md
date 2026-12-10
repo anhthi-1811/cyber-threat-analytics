@@ -54,3 +54,35 @@ PYTHONPATH=src python3 -m detection \
   - UTC; chạy lại cho kết quả ổn định; ghi atomic và không ghi đè;
   - exit code của CLI;
   - **parity với `make_features`/`predict` của notebook 01** và parity với biểu thức SQL.
+
+## Detection v2: chọn rule theo D13 (`src/detection/v2/`)
+
+Khung để chọn baseline v2 trên Train/Validation của Silver. Adapter ở trên chỉ **chấm điểm** bằng rule đã đóng băng; v2 là phần **chọn rule**. Tiêu chí nằm trong `notebooks/detection/protocol_v2.json` (D13: chính FPR ≤ 1%, ≤ 5% mỗi file ≥ 100 Benign, Recall ≥ 10%; 2 mức phụ chỉ để báo cáo).
+
+```bash
+# 1. Đóng băng mốc validation: chỉ đọc START/END/_source_file, không đọc feature hay nhãn
+PYTHONPATH=src python3 -m detection.v2 freeze-split \
+  --silver-dir <silver> --out notebooks/detection/split_v2.json
+
+# 2. Sinh ứng viên H1–H3 từ Train, chọn trên Validation, báo 3 mức
+PYTHONPATH=src python3 -m detection.v2 select \
+  --silver-dir <silver> --split notebooks/detection/split_v2.json \
+  --output-root data/detection/v2 --run-id <id>
+```
+
+| Bước | Làm gì | Chống leakage |
+|---|---|---|
+| `freeze-split` | Mốc validation = quantile 0,80 (nearest) START vùng development; ghi `split_v2.json` (sha256 file Silver, số dòng mỗi split) | Chỉ đọc timestamp. Không ghi đè split đã có |
+| `select` | Ngưỡng = quantile **Train**; điều kiện đơn phải qua screen trên Train (support ≥ 100, TP ≥ 20, lift ≥ 1,2); ghép AND tối đa 2 điều kiện cùng họ; đánh giá mọi ứng viên trên Validation; chọn theo Recall → Precision → ít điều kiện → id | Dòng Test bị bỏ ngay trong từng batch đọc, chỉ đếm. Từ chối chạy khi `criteria_status` chưa `locked` (trừ `--allow-tentative` cho dữ liệu dev/giả lập) |
+
+**Đầu ra** `data/detection/v2/<run_id>/` (atomic, không ghi đè):
+- `report.json`: kết quả `selected` hoặc `negative_result`, sha256 protocol và split, nhãn mỗi tập, trùng lặp, và rule tốt nhất mỗi mức kèm Recall theo loại tấn công, metric theo file và metric trên validation đã bỏ trùng.
+- `train_screen.csv`, `validation_results.csv`: toàn bộ ứng viên.
+- `selected_rule.json`: chỉ có khi mức chính có rule đạt. `status = selected_on_validation_not_tested`; chạy Test là bước riêng, làm một lần sau khi đóng băng.
+
+**Chưa có trong khung:**
+- Đếm trùng giữa development và Test: bước này đọc feature Test, nên chỉ làm sau khi đóng băng.
+- Adapter chấm điểm bằng `selected_rule.json`.
+- Chạy trên Silver thật: chờ Silver tuần 2 có `_source_row` và D13 `locked`.
+
+Test: `src/detection/tests/test_v2.py` (Silver giả lập có cài tín hiệu; không chạy `select` trên dữ liệu thật).

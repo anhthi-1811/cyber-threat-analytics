@@ -16,23 +16,24 @@ assert not bag.import_errors, bag.import_errors
 dag = bag.get_dag("cta_batch_pipeline")
 assert dag is not None
 expected_up = {
-    "check_raw_inventory": set(), "bronze": {"check_raw_inventory"}, "silver_build": {"bronze"},
-    "check_silver_ready": {"silver_build"}, "detection": {"check_silver_ready"},
+    "check_raw_inventory": set(), "bronze_silver_build": {"check_raw_inventory"},
+    "check_silver_ready": {"bronze_silver_build"}, "detection": {"check_silver_ready"},
     "gold_build": {"check_silver_ready"}, "record_pipeline_run": {"detection", "gold_build"},
 }
 assert {t.task_id: set(t.upstream_task_ids) for t in dag.tasks} == expected_up
 rules = {t.task_id: t.trigger_rule for t in dag.tasks}
 assert rules["record_pipeline_run"] == TriggerRule.ALL_DONE
-assert all(rules[t] == TriggerRule.NONE_FAILED for t in ["silver_build", "check_silver_ready", "detection", "gold_build"])
+assert all(rules[t] == TriggerRule.NONE_FAILED for t in ["bronze_silver_build", "check_silver_ready", "detection", "gold_build"])
 assert dag.schedule_interval is None and dag.max_active_runs == 1 and not dag.catchup
 assert dag.get_task("detection").retries == 1 and "--if-exists verify" in dag.get_task("detection").bash_command
-sb = dag.get_task("silver_build")
+sb = dag.get_task("bronze_silver_build")
 assert type(sb).__name__ == "BashOperator" and sb.retries == 0 and sb.skip_on_exit_code == [99]
-assert "src.batch.week1" in sb.bash_command and "_SUCCESS" in sb.bash_command
+assert "src.batch.week2" in sb.bash_command and "--run-id" in sb.bash_command and "run_id=$RID" in sb.bash_command
+assert "_SUCCESS" in sb.bash_command and "bronze" in sb.bash_command
 for t in ("check_silver_ready", "detection"):
-    assert "xcom_pull(task_ids='silver_build')" in dag.get_task(t).bash_command
-assert type(dag.get_task("bronze")).__name__ == type(dag.get_task("gold_build")).__name__ == "PythonOperator"
+    assert "xcom_pull(task_ids='bronze_silver_build')" in dag.get_task(t).bash_command
+assert type(dag.get_task("gold_build")).__name__ == "PythonOperator"
 assert all(p.schema.get("pattern") or p.schema.get("enum")
            for k, p in dag.params.items() if p.schema.get("type") == "string")
-assert dag.params["silver_build_mode"] == "docker"
+assert dag.params["silver_build_mode"] == "docker" and dag.params["silver_dir"] == "data/batch/week2/dev-v2/silver"
 print("DAG structure OK:", sorted(expected_up))

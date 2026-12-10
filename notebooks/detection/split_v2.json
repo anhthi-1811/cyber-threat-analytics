@@ -1,0 +1,63 @@
+{
+  "version": "split-v2",
+  "status": "frozen",
+  "event_time": "FLOW_START_MILLISECONDS (epoch ms, UTC)",
+  "test_cutoff_ms": 1556226571343,
+  "test_cutoff_utc": "2019-04-25T21:09:31.343000+00:00",
+  "validation_cutoff_ms": 1556076790373,
+  "validation_cutoff_utc": "2019-04-24T03:33:10.373000+00:00",
+  "validation_fraction": 0.2,
+  "validation_cutoff_origin": "quantile 0.80 (method=nearest) của FLOW_START_MILLISECONDS các dòng development (START < test cutoff và END < test cutoff); chỉ đọc timestamp; đóng băng vào split_v2.json trước khi tuning",
+  "purge": "END >= next boundary",
+  "derived_from": {
+    "silver_dir": "data/batch/week2/run_id=two-files-handoff-v2/silver",
+    "files": [
+      {
+        "path": "part-00000-f1097a57-2f68-4d58-ab56-28269909c78f-c000.snappy.parquet",
+        "rows": 640000,
+        "bytes": 19496943,
+        "sha256": "595a17503f4bd3ff80dc019e8d3cb3f01eb908fee5ac659c1dca7c6c6e6571f5"
+      },
+      {
+        "path": "part-00001-f1097a57-2f68-4d58-ab56-28269909c78f-c000.snappy.parquet",
+        "rows": 360000,
+        "bytes": 15172440,
+        "sha256": "6208724833cc93baf24aa06546ddabe76558d149d9d3a5edbedad60b62849073"
+      },
+      {
+        "path": "part-00002-f1097a57-2f68-4d58-ab56-28269909c78f-c000.snappy.parquet",
+        "rows": 540000,
+        "bytes": 34762151,
+        "sha256": "7b39a2193808b0d21234e87e26f20eb9eec924bdc8f7983addac623a1d19f03e"
+      },
+      {
+        "path": "part-00003-f1097a57-2f68-4d58-ab56-28269909c78f-c000.snappy.parquet",
+        "rows": 460000,
+        "bytes": 31941099,
+        "sha256": "68a3021b7c482b4adee4de7f1da3dc6bb8129f2f2e388667efdc9d0ef315e20b"
+      }
+    ],
+    "columns_read": [
+      "FLOW_START_MILLISECONDS",
+      "FLOW_END_MILLISECONDS",
+      "_source_file"
+    ]
+  },
+  "protocol_sha256": "1c0f2c7cf47360f99df86a61d65eff79822fffeda81e2b60b5b28c07a839f756",
+  "counts": {
+    "train": 1599999,
+    "validation": 400001
+  },
+  "counts_by_source_file": {
+    "merged_part_0.parquet": {
+      "train": 599999,
+      "validation": 400001
+    },
+    "merged_part_10.parquet": {
+      "train": 1000000
+    }
+  },
+  "test_evaluated": false,
+  "created_utc": "2026-12-09T13:57:22.263022+00:00",
+  "tool_version": "detection-v2-0.1.0"
+}
