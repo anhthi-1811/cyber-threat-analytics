@@ -1,6 +1,6 @@
 # Quyết định kỹ thuật: Detection / Airflow / Dashboard
 
-Người phụ trách: Thành viên 3 · Cập nhật: 2026-12-09
+Người phụ trách: Thành viên 3 · Cập nhật: 2026-12-10
 
 Trạng thái: **đã chốt** (nhóm hoặc kế hoạch đã thống nhất) · **đề xuất** (TV3 đề xuất, chờ nhóm) · **thay thế** (bị quyết định sau thay thế).
 
@@ -18,9 +18,9 @@ Trạng thái: **đã chốt** (nhóm hoặc kế hoạch đã thống nhất) �
 | D10 | Tham số sampling/split v1 đóng băng trong `split_v1.json`; không kiểm tra hash file `.ipynb` | đã áp dụng (TV3) |
 | D11 | Baseline v1 là kết quả âm, không triển khai; không tối ưu tiếp trên Validation v1 | đã áp dụng (TV3) |
 | D12 | Scanning per-flow không phải hướng ưu tiên | đề xuất |
-| D13 | Tiêu chí chọn baseline v2: chính FPR ≤ 1% (≤ 5% mỗi file ≥ 100 Benign), Recall ≥ 10%; thêm 2 mức phụ chỉ để báo cáo; chốt trước khi chạy v2 | chốt tạm (TV3, 08/12/2026); nhóm góp ý đến 10/12 |
+| D13 | Tiêu chí chọn baseline v2: chính FPR ≤ 1% (≤ 5% mỗi file ≥ 100 Benign), Recall ≥ 10% (theo flow); thêm 2 mức phụ chỉ để báo cáo; là tiêu chí chấp nhận nội bộ, không chứng nhận triển khai; chốt trước khi chạy v2 | chốt tạm (TV3, 08/12/2026); nhóm góp ý đến 10/12; làm rõ diễn đạt 10/12 |
 | D14 | Airflow chạy trên máy, gọi job Spark bằng `docker exec` vào container `cta-jupyter` (Spark 3.5.3); không thêm service vào `docker-compose.yml` | đã áp dụng (TV3, 08/12/2026); chờ nhóm biết |
-| D15 | Khung Detection v2: mốc validation suy ra từ timestamp rồi đóng băng (`split_v2.json`); tiêu chí D13 nằm trong `protocol_v2.json`; `select` từ chối chạy khi tiêu chí chưa `locked` | split đã đóng băng (TV3, 09/12/2026) trên Silver tuần 2; `select` chưa chạy |
+| D15 | Khung Detection v2: mốc validation suy ra từ timestamp rồi đóng băng (`split_v2.json`); tiêu chí D13 nằm trong `protocol_v2.json`; `select` từ chối chạy khi tiêu chí chưa `locked` | split đã đóng băng (TV3, 09/12/2026) trên Silver tuần 2; thành phần nhãn Train/Validation đã ghi (10/12); `select` chưa chạy |
 
 ---
 
@@ -86,6 +86,7 @@ Trạng thái: **đã chốt** (nhóm hoặc kế hoạch đã thống nhất) �
   - Số TP tối thiểu.
   - Thứ tự ưu tiên khi nhiều ứng viên đạt.
   - Hành động khi không ứng viên nào đạt: báo kết quả âm, không fallback rồi gọi là detector.
+- **Ý nghĩa (làm rõ 10/12/2026 theo góp ý):** đây là *minimum acceptance criteria for the project's rule baseline*, tức tiêu chí chấp nhận nội bộ do nhóm tự đặt. Không phải tiêu chuẩn ngành, không chứng nhận detector đủ để triển khai thực tế. Recall và FPR tính **theo flow** (Recall = số flow Attack bắt được / tổng flow Attack), không theo số cuộc tấn công.
 - **Giá trị chốt tạm (08/12/2026, TV3; đã gửi nhóm, góp ý đến hết 10/12):**
   - FPR ≤ 1% trên toàn validation; FPR ≤ 5% ở mỗi file có ít nhất 100 Benign.
   - Recall nhị phân ≥ 10%. Rule phải có TP > 0 (đã bao hàm trong mốc Recall).
@@ -103,9 +104,12 @@ Trạng thái: **đã chốt** (nhóm hoặc kế hoạch đã thống nhất) �
   Báo cáo v2 ghi kết quả cả 3 dòng (rule tốt nhất mỗi mức, hoặc "không có"). Mức phụ không được dùng để "cứu" baseline: muốn baseline chính thức theo mức khác thì phải đổi dòng **Chính** trước khi chạy v2.
 - **Lý do chọn số:**
   - FPR 1% giữ như v1. Trên Test (6.085.926 Benign) đã tương ứng khoảng 60.900 alert nhầm; nới lên 2% là khoảng 122.000.
-  - Recall 10%: mức tối thiểu để rule "bắt được thật" (1/10 tấn công). Không có mốc này thì rule v1 (0,05%) vẫn được chọn (D11).
-  - Đã cân nhắc làm tiêu chí **chính**: Recall ≥ 5% (không giúp gì vì trên v1 nút thắt là FPR); FPR ≤ 2% (có rule v1 đạt, nhưng chọn vì đã nhìn kết quả v1 là chỉnh ngưỡng theo dữ liệu, không bảo vệ được). Cả hai được giữ lại làm mức phụ để báo cáo.
+  - Recall 10%: mức sàn nội bộ (10% flow Attack), không phải mục tiêu. Rule đạt mốc vẫn được xếp theo Recall cao nhất. Không có mốc này thì rule v1 (0,05%) vẫn được chọn (D11).
+  - Số cảnh báo nhầm quy đổi trên Test chỉ là phép tính minh hoạ (giả định FPR Test đúng bằng FPR validation), không phải dự đoán.
+  - Đã cân nhắc làm tiêu chí **chính**: Recall ≥ 5% (không giúp gì vì trên v1 nút thắt là FPR); FPR ≤ 2% (có rule v1 đạt). Rút kinh nghiệm từ v1 để thiết kế v2 là bình thường (chính mốc Recall được thêm vì v1); lý do không chọn hẹp hơn: kết quả v1 đo trên Validation v1, cửa sổ này nằm trong Validation v2 (D15), nên chọn mức chính theo rule v1 là dùng dữ liệu trùng với tập sẽ chọn rule. Cả hai được giữ lại làm mức phụ để báo cáo.
 - **Được phép:** thử nhiều rule/ứng viên trong v2; sửa tiêu chí **trước** khi chạy v2 trên validation (ghi lại lý do và ngày).
+- **Báo cáo thêm (khai báo 10/12, chỉ báo cáo, không dùng để chọn):** đường đánh đổi FPR–Recall của mọi ứng viên trên validation; Recall tách theo exact label đã/chưa có trong Train; số alert (TP + FP). Không thêm mức tiêu chí nào khác.
+- **Sau khi chạy:** chạy `select` một lần. Kết quả âm thì ghi nhận và chuyển trọng tâm sang tích hợp (Spark, Airflow, Dashboard), không tạo v3/v4 chỉ để có rule đạt.
 - **Cấm:** đổi tiêu chí sau khi xem metric v2; dùng lại Validation v1 làm holdout. Nếu buộc phải đổi sau khi xem, báo cáo công khai cả kết quả theo tiêu chí ban đầu và tiêu chí mới, kèm lý do.
 
 ### D14. Airflow trên máy, Spark trong container nhóm
@@ -129,8 +133,21 @@ Trạng thái: **đã chốt** (nhóm hoặc kế hoạch đã thống nhất) �
   - **Test không được đọc.** Dòng Test bị bỏ trong từng batch ngay sau khi gán split, trước khi tính feature, hash hay đếm nhãn; chỉ số dòng được ghi lại. Không có metric Test.
   - **Ngưỡng chỉ từ Train** (quantile). Validation chỉ dùng để chọn. Số ứng viên vượt `max_candidates` thì dừng, không cắt bớt ngầm.
   - **Trùng lặp:** khoá là hash 55 cột nguồn. Báo số dòng trùng trong Train và trong Validation. Rule tốt nhất mỗi mức được đánh giá lại trên Validation đã bỏ trùng, chỉ để báo cáo.
-- **Đã đóng băng (09/12/2026, TV3):** `notebooks/detection/split_v2.json` từ Silver tuần 2 `run_id=two-files-handoff-v2` (2.000.000 dòng). Mốc validation **2019-04-24 03:33:10.373 UTC** (`1556076790373`). Train 1.599.999 dòng (toàn bộ `merged_part_10`, 2015-02→2018-03, và 599.999 dòng của `merged_part_0`); Validation 400.001 dòng, **chỉ thuộc `merged_part_0`** (2019-04-24→25); Test 0; purge 0. Chỉ đọc timestamp; chưa xem nhãn hay feature của validation.
-- **Lý do:** biến các quy tắc "không nhìn test", "chốt tiêu chí trước" thành kiểm tra trong code. Khi bảo vệ, chỉ cần đưa sha256 protocol và split trong report để chứng minh thứ tự làm.
+- **Đã đóng băng (09/12/2026, TV3):** `notebooks/detection/split_v2.json` từ Silver tuần 2 `run_id=two-files-handoff-v2` (2.000.000 dòng). Mốc validation **2019-04-24 03:33:10.373 UTC** (`1556076790373`). Train 1.599.999 dòng (toàn bộ `merged_part_10`, 2015-02→2018-03, và 599.999 dòng của `merged_part_0`); Validation 400.001 dòng, **chỉ thuộc `merged_part_0`** (2019-04-24→25); Test 0; purge 0. Lúc đóng băng chỉ đọc timestamp.
+- **Kiểm tra thành phần nhãn (10/12/2026, trước khi khoá tiêu chí, theo góp ý):** đọc 4 cột (START, END, `Label`, `Attack`) của Train/Validation; 2 file này không có dòng Test. Không đọc feature, không tính metric rule nào.
+
+  | | Train | Validation |
+  |---|---|---|
+  | Flow | 1.599.999 | 400.001 |
+  | Attack | 167.763 (10,5%) | 154.178 (38,5%) |
+  | Loại Attack (exact label) | 16 | 4: `scanning` 58.555, `DDoS` 46.832, `injection` 31.802, `DoS` 16.989 |
+
+  - `DDoS` và `injection` (78.634 flow, 51% Attack validation) là **unseen exact labels**: tên nhãn không có trong Train. Train có `DDOS_attack-HOIC` (75.771) và `DoS` (188); chưa chuẩn hoá taxonomy nên không gọi là "họ tấn công mới".
+  - Recall 10% = 15.418 flow. Rule có thể đạt mốc chỉ nhờ `scanning` nếu bắt ≥ 26,3% flow `scanning`, dù bỏ sót hoàn toàn `DDoS` và `injection`. Phải đọc Recall theo loại trước khi diễn giải.
+  - **Class prevalence shift:** tỉ lệ Attack validation 38,5% so với Train 10,5%. Precision phụ thuộc tỉ lệ này; chưa biết tỉ lệ Test nên không suy ra Precision trên Test.
+- **Phạm vi kết quả:** Silver dev có 2/67 file, nên kết quả `select` là "Detection v2 trên Silver dev", không phải metric toàn dataset.
+- **Lý do:** biến các quy tắc "không dùng Test", "chốt tiêu chí trước" thành kiểm tra trong code. Sha256 protocol và split trong report truy vết đúng phiên bản đã dùng; tự chúng không chứng minh mọi quyết định độc lập với các thí nghiệm trước (v1, EDA).
+- **Tính độc lập của Test:** điều kiểm chứng được là rule v2 không dùng dòng Test để chọn feature, ngưỡng hay rule (dòng Test bị bỏ khi đọc). Không tuyên bố Test chưa từng được xem: EDA trong kế hoạch và Raw EDA đã xem một phần thống kê nhãn vùng Test (DETECTION_CONTEXT §3).
 - **Giới hạn:**
   - Mốc validation suy ra từ Silver tuần 2 (`merged_part_0` + `merged_part_10`) phản ánh 2 file, không phải toàn dataset. Khi có Silver full (tuần 3) **giữ nguyên** mốc đã đóng băng, không suy ra lại.
   - Trùng tuyệt đối giữa Train và Validation luôn bằng 0 vì START nằm trong khoá. Trùng hành vi (cùng feature, khác thời điểm) chưa kiểm tra.
@@ -138,5 +155,7 @@ Trạng thái: **đã chốt** (nhóm hoặc kế hoạch đã thống nhất) �
   - Họ ứng viên H1–H3 mới dùng 11 feature v1; chưa thêm feature mới vào allowlist.
   - **Validation chỉ có 1 file** (`merged_part_0`), nên điều kiện "FPR ≤ 5% mỗi file ≥ 100 Benign" của D13 trùng với FPR toàn tập. Vẫn giữ trong protocol để chạy đúng khi có nhiều file; báo cáo phải ghi rõ.
   - **Chồng với Validation v1:** cửa sổ validation v2 (từ 2019-04-24 03:33) gần trùng cửa sổ Validation v1 (từ 2019-04-24 05:22), nơi đã xem metric rule v1. Mẫu v1 lấy khoảng 1,25% dòng của `merged_part_0`, nên vài nghìn dòng có thể nằm trong cả hai. Rủi ro chính là kiến thức đã thấy (ví dụ hướng SYN + bytes/packet), không phải số dòng. Báo cáo v2 phải nêu điều này.
-  - Validation cùng giai đoạn 04/2019 với Test, nên gần với điều kiện Test hơn chia theo file; nhưng Train lẫn hai giai đoạn (2015–2018 và 04/2019).
+  - Validation cùng giai đoạn 04/2019 với Test, nên gần Test về **thời gian**; nhưng gần về thời gian không bảo đảm giống về loại tấn công. Theo thống kê đã có từ EDA kế hoạch, Test gồm Backdoor, DDoS, mitm, password, ransomware, xss; Validation gồm scanning, DDoS, injection, DoS; chỉ trùng `DDoS`. Train lẫn hai giai đoạn (2015–2018 và 04/2019).
+  - Validation không cần đại diện cho cả 67 file (split theo thời gian), nhưng cũng không đại diện cho Test về loại tấn công. Báo cáo phải nêu.
+  - `protocol_v2.json` đổi sang `detection-v2-protocol-2` ngày 10/12 (chỉ diễn đạt + mục reporting); `split_v2.json` ghi sha256 của protocol-1 lúc đóng băng. Khối split không đổi.
 - **Mở lại khi:** nhóm góp ý D13 trước 10/12, hoặc Silver tuần 2 cho thấy validation quá nhỏ (ví dụ < 100 Benign mỗi file).

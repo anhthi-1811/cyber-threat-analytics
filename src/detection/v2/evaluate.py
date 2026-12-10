@@ -49,6 +49,17 @@ class LabelledSet:
                         "TP": tp, "FP": fp, "recall": _div(tp, int(y.sum())), "fpr": _div(fp, int((~y).sum()))})
         return out
 
+    def recall_by_seen(self, mask: np.ndarray, seen_in_train: Sequence[str]) -> Dict:
+        """Recall tách theo exact label đã/chưa xuất hiện trong Train (so khớp tên chính xác, chưa chuẩn hoá
+        taxonomy: `DDoS` và `DDOS_attack-HOIC` là hai nhãn khác nhau). Chỉ để báo cáo, không dùng để chọn."""
+        seen_attack = self.y & np.isin(self.attack, list(seen_in_train))
+        unseen_attack = self.y & ~seen_attack
+        out = {}
+        for key, sel in (("seen_exact_labels", seen_attack), ("unseen_exact_labels", unseen_attack)):
+            n, hit = int(sel.sum()), int((mask & sel).sum())
+            out[key] = {"attack_flows": n, "detected": hit, "recall": _div(hit, n)}
+        return out
+
     def per_attack(self, mask: np.ndarray, seen_in_train: Sequence[str]) -> List[Dict]:
         """Recall theo loại tấn công CÓ MẶT trong tập (kèm n); không gán recall cho loại vắng mặt."""
         seen = set(seen_in_train)

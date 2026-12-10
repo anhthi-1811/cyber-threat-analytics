@@ -161,6 +161,21 @@ def test_per_attack_reports_only_present_types():
                    {"Attack": "xss", "n": 1, "detected": 0, "recall": 0.0, "seen_in_train": False}]
 
 
+def test_recall_by_seen_uses_exact_labels():
+    ls = LabelledSet([1, 1, 1, 1, 0], ["DDoS", "DDOS_attack-HOIC", "scanning", "scanning", "Benign"], ["f"] * 5)
+    out = ls.recall_by_seen(np.array([True, False, True, False, True]), seen_in_train=["DDOS_attack-HOIC", "scanning"])
+    # "DDoS" không khớp chính xác "DDOS_attack-HOIC" -> unseen; FP trên Benign không tính vào Recall
+    assert out["seen_exact_labels"] == {"attack_flows": 3, "detected": 1, "recall": 1 / 3}
+    assert out["unseen_exact_labels"] == {"attack_flows": 1, "detected": 1, "recall": 1.0}
+
+
+def test_repo_protocol_reporting_is_report_only():
+    p = load_protocol(PROTOCOL)
+    assert p.data["criteria"]["metric_units"]["recall"].startswith("theo flow")
+    assert "không chứng nhận" in p.data["criteria_meaning"] and p.data["reporting"]["role"].startswith("Chỉ báo cáo")
+    assert p.data["reporting"]["test_history"]
+
+
 def test_null_feature_never_alerts():
     f = pd.DataFrame({"total_bytes": [np.nan, np.inf, 10.0]})
     c = Candidate("x", "f", "and", (Condition("total_bytes", "<=", 1e9),))
@@ -195,6 +210,13 @@ def test_end_to_end_selects_planted_rule_and_never_reads_test(silver, tmp_path):
     assert best["validation"]["recall"] >= 0.10 and best["validation"]["fpr"] <= 0.01
     assert any(c["feature"] in {"total_bytes", "in_bytes_per_packet"} for c in best["spec"]["conditions"])
     assert {a["Attack"] for a in best["per_attack"]} == {"DDoS", "scanning"}
+    seen_split = best["recall_by_seen_exact_labels"]
+    assert seen_split["seen_exact_labels"]["attack_flows"] + seen_split["unseen_exact_labels"]["attack_flows"] \
+        == r["labels"]["validation"]["attack"]
+    comp = r["validation_attack_composition"]
+    assert comp["seen_exact_labels"] + comp["unseen_exact_labels"] == r["labels"]["validation"]["attack"]
+    assert 0 < r["labels"]["validation"]["attack_share"] < 1 and "test_usage" in r
+    assert {"recall_seen_exact_labels", "recall_unseen_exact_labels"} <= set(res.validation_results.columns)
     assert "Label" not in json.dumps(res.selected_rule) and res.selected_rule["status"].endswith("not_tested")
 
     out = write_selection(res, tmp_path / "out")

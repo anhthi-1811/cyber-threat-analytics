@@ -1,6 +1,6 @@
 # Detection: mục tiêu, phương pháp và giới hạn
 
-Người phụ trách: Thành viên 3 · Trạng thái: **POC trên Raw đã đóng; baseline v1 cho kết quả âm (lưu lịch sử); khung evaluation v2 đã có, chờ Silver tuần 2 (D15); tiêu chí v2 chốt tạm (D13)** · Cập nhật: 2026-12-09
+Người phụ trách: Thành viên 3 · Trạng thái: **POC trên Raw đã đóng; baseline v1 cho kết quả âm (lưu lịch sử); khung evaluation v2 đã có, chờ Silver tuần 2 (D15); tiêu chí v2 chốt tạm (D13)** · Cập nhật: 2026-12-10
 
 Ký hiệu: **[F]** đã kiểm chứng từ repo/dữ liệu · **[A]** giả định cần kiểm chứng · **[P]** đề xuất chờ nhóm chốt.
 
@@ -29,7 +29,7 @@ Ký hiệu: **[F]** đã kiểm chứng từ repo/dữ liệu · **[A]** giả �
 | Vùng phát triển | START < cutoff **và** END < cutoff | [F] notebook 00 |
 | Validation v1 | Mốc 80% START được suy ra từ mẫu lịch sử, nay cố định `1556083366577` (2019-04-24 05:22:46.577 UTC) | [F] `notebooks/detection/split_v1.json`; không suy ra lại để thay split |
 | Train | trước mốc validation, END < mốc validation | [F] notebook 00 |
-| **Validation v2 (đóng băng 09/12/2026)** | START ≥ `1556076790373` (2019-04-24 03:33:10.373 UTC), END < test cutoff; Train v2 = START và END trước mốc này | [F] `notebooks/detection/split_v2.json` (D15), từ Silver tuần 2 (`merged_part_0` + `merged_part_10`): Train 1.599.999, Validation 400.001 (chỉ `merged_part_0`), Test 0, purge 0 |
+| **Validation v2 (đóng băng 09/12/2026)** | START ≥ `1556076790373` (2019-04-24 03:33:10.373 UTC), END < test cutoff; Train v2 = START và END trước mốc này | [F] `notebooks/detection/split_v2.json` (D15), từ Silver tuần 2 (`merged_part_0` + `merged_part_10`): Train 1.599.999, Validation 400.001 (chỉ `merged_part_0`), Test 0, purge 0. Validation 38,5% Attack, 4 exact label (`scanning`, `DDoS`, `injection`, `DoS`); 51% Attack validation là exact label không có trong Train (D15, 10/12) |
 
 Không chia ngẫu nhiên và không chia theo file: [F] khoảng thời gian của 66/67 file chồng lấn, và tỷ lệ Attack theo file dao động từ 4,38% đến 99,98% (kế hoạch).
 

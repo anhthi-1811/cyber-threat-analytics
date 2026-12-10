@@ -100,6 +100,7 @@ def _label_summary(frame: pd.DataFrame) -> Dict:
     for name in (TRAIN, VALIDATION):
         part = frame[frame.split.eq(name)]
         out[name] = {"rows": len(part), "benign": int(part.Label.eq(0).sum()), "attack": int(part.Label.eq(1).sum()),
+                     "attack_share": float(part.Label.eq(1).mean()) if len(part) else None,
                      "attack_types": part.loc[part.Label.eq(1), "Attack"].value_counts().sort_index().astype(int).to_dict()}
     return out
 
@@ -136,6 +137,9 @@ def run_selection(silver_dir: Path, protocol_path: Path, split_path: Path, run_i
         m = vset.metrics(mask, min_benign)
         row = {"id": cand.id, "family": cand.family, "n_conditions": len(cand.conditions),
                "spec": json.dumps(cand.spec(), sort_keys=True), **m}
+        by_seen = vset.recall_by_seen(mask, seen)
+        row["recall_seen_exact_labels"] = by_seen["seen_exact_labels"]["recall"]
+        row["recall_unseen_exact_labels"] = by_seen["unseen_exact_labels"]["recall"]
         for lv in protocol.levels:
             row[f"pass_{lv.name}"] = passes(m, lv)
         rows.append(row)
@@ -153,6 +157,7 @@ def run_selection(silver_dir: Path, protocol_path: Path, split_path: Path, run_i
                 "validation": {k: best[k] for k in ("n", "TP", "FP", "TN", "FN", "precision", "recall", "fpr", "f1",
                                                     "alert_rate", "eligible_sources", "worst_source_fpr")},
                 "validation_dedup": vset_dedup.metrics(mask[first], min_benign),
+                "recall_by_seen_exact_labels": vset.recall_by_seen(mask, seen),
                 "per_attack": vset.per_attack(mask, seen),
                 "per_source": vset.per_source(mask),
             }
@@ -184,6 +189,15 @@ def run_selection(silver_dir: Path, protocol_path: Path, split_path: Path, run_i
         "test_evaluated": False,
         "test_rows_dropped_unread": dev.counts[TEST],
         "labels": _label_summary(frame),
+        "validation_attack_composition": {
+            "match": "exact label (chưa chuẩn hoá taxonomy)",
+            **{k: v["attack_flows"] for k, v in vset.recall_by_seen(np.zeros(len(val), dtype=bool), seen).items()}},
+        "test_usage": {
+            "verifiable": "Không dòng Test nào được dùng để sinh ngưỡng, sàng lọc, chọn feature hay chọn rule; "
+                          "dòng Test bị bỏ khi đọc, chỉ đếm số dòng (test_rows_dropped_unread).",
+            "history": protocol.data.get("reporting", {}).get("test_history"),
+        },
+        "reporting_notes": protocol.data.get("reporting", {}).get("notes"),
         "duplicates": _duplicates(frame),
         "candidates": {"generated": len(candidates), "train_screen_rows": len(screen),
                        "by_family": pd.Series([c.family for c in candidates]).value_counts().sort_index().astype(int).to_dict()},

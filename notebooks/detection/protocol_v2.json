@@ -1,7 +1,12 @@
 {
-  "version": "detection-v2-protocol-1",
+  "version": "detection-v2-protocol-2",
   "criteria_status": "tentative",
   "criteria_note": "D13 chốt tạm 08/12/2026 (TV3); nhóm góp ý đến hết 10/12/2026. Chỉ được đổi tiêu chí TRƯỚC khi chạy select trên validation thật. Đổi criteria_status thành \"locked\" (kèm ngày) rồi mới chạy select trên Silver thật; khi đó sha256 file này được ghi vào report.",
+  "criteria_meaning": "Minimum acceptance criteria for the project's rule baseline: tiêu chí chấp nhận nội bộ do nhóm tự đặt, không phải tiêu chuẩn ngành và không chứng nhận detector đủ để triển khai thực tế.",
+  "changelog": [
+    "protocol-1 (09/12): bản dùng khi đóng băng split_v2.json (protocol_sha256 ghi trong split).",
+    "protocol-2 (10/12, trước khi khoá, chưa xem metric rule nào): chỉ đổi diễn đạt và thêm mục reporting (chỉ báo cáo). Không đổi split, tiêu chí, ứng viên hay cách chọn."
+  ],
   "split": {
     "event_time": "FLOW_START_MILLISECONDS (epoch ms, UTC)",
     "test_cutoff_ms": 1556226571343,
@@ -13,42 +18,136 @@
   },
   "criteria": {
     "levels": [
-      {"name": "primary", "role": "select", "fpr_max": 0.01, "source_fpr_max": 0.05, "source_min_benign": 100, "recall_min": 0.10},
-      {"name": "secondary_1", "role": "report_only", "fpr_max": 0.02, "source_fpr_max": 0.05, "source_min_benign": 100, "recall_min": 0.10},
-      {"name": "secondary_2", "role": "report_only", "fpr_max": 0.01, "source_fpr_max": 0.05, "source_min_benign": 100, "recall_min": 0.05}
+      {
+        "name": "primary",
+        "role": "select",
+        "fpr_max": 0.01,
+        "source_fpr_max": 0.05,
+        "source_min_benign": 100,
+        "recall_min": 0.1
+      },
+      {
+        "name": "secondary_1",
+        "role": "report_only",
+        "fpr_max": 0.02,
+        "source_fpr_max": 0.05,
+        "source_min_benign": 100,
+        "recall_min": 0.1
+      },
+      {
+        "name": "secondary_2",
+        "role": "report_only",
+        "fpr_max": 0.01,
+        "source_fpr_max": 0.05,
+        "source_min_benign": 100,
+        "recall_min": 0.05
+      }
     ],
-    "priority": ["recall_desc", "precision_desc", "conditions_asc", "id_asc"],
-    "on_no_candidate": "negative_result"
+    "priority": [
+      "recall_desc",
+      "precision_desc",
+      "conditions_asc",
+      "id_asc"
+    ],
+    "on_no_candidate": "negative_result",
+    "metric_units": {
+      "recall": "theo flow: TP / số flow Attack (không phải số cuộc tấn công)",
+      "fpr": "theo flow: FP / số flow Benign"
+    }
   },
   "candidates": {
     "threshold_source": "quantile trên Train (giá trị hữu hạn), method=linear; không dùng Validation để sinh ngưỡng",
-    "quantiles": {">=": [0.5, 0.75, 0.9, 0.95, 0.99], "<=": [0.01, 0.05, 0.1, 0.25, 0.5]},
-    "train_screen": {"min_support": 100, "min_tp": 20, "min_lift": 1.2},
+    "quantiles": {
+      ">=": [
+        0.5,
+        0.75,
+        0.9,
+        0.95,
+        0.99
+      ],
+      "<=": [
+        0.01,
+        0.05,
+        0.1,
+        0.25,
+        0.5
+      ]
+    },
+    "train_screen": {
+      "min_support": 100,
+      "min_tp": 20,
+      "min_lift": 1.2
+    },
     "max_candidates": 5000,
     "families": {
       "H1_volume": {
         "hypothesis": "Volume/packet/duration (DETECTION_CONTEXT §5 H1)",
         "base": [],
-        "features": ["total_bytes", "total_packets", "IN_PKTS", "duration_ms"],
+        "features": [
+          "total_bytes",
+          "total_packets",
+          "IN_PKTS",
+          "duration_ms"
+        ],
         "max_extra_conditions": 2
       },
       "H2_tcp_response": {
         "hypothesis": "TCP SYN kết hợp phản hồi/packet (§5 H2); rủi ro SYN-only Benign ở §5.1",
-        "base": [{"feature": "tcp_syn", "op": ">=", "threshold": 1.0}],
-        "features": ["response_ratio", "IN_PKTS", "in_bytes_per_packet"],
+        "base": [
+          {
+            "feature": "tcp_syn",
+            "op": ">=",
+            "threshold": 1.0
+          }
+        ],
+        "features": [
+          "response_ratio",
+          "IN_PKTS",
+          "in_bytes_per_packet"
+        ],
         "max_extra_conditions": 2
       },
       "H3_packet_shape": {
         "hypothesis": "Kích thước packet và bất đối xứng (§5 H3); LONGEST_FLOW_PKT = MAX_IP_PKT_LEN nên chỉ dùng một",
         "base": [],
-        "features": ["in_bytes_per_packet", "longest_packet", "small_packet_fraction", "response_ratio"],
+        "features": [
+          "in_bytes_per_packet",
+          "longest_packet",
+          "small_packet_fraction",
+          "response_ratio"
+        ],
         "max_extra_conditions": 2
       }
     }
   },
   "duplicates": {
     "key": "55 cột nguồn (kể cả timestamp, IP, Label, Attack); không gồm _source_file/_source_row",
-    "report": ["within_train", "within_validation", "validation_in_train"],
+    "report": [
+      "within_train",
+      "within_validation",
+      "validation_in_train"
+    ],
     "sensitivity": "Đánh giá lại rule tốt nhất mỗi mức trên validation đã bỏ trùng (giữ dòng đầu); chỉ để báo cáo, không dùng để chọn"
+  },
+  "reporting": {
+    "role": "Chỉ báo cáo, không dùng để chọn rule hay đổi tiêu chí",
+    "per_candidate": [
+      "fpr, recall, precision, TP/FP (số alert) cho mọi ứng viên trong validation_results.csv: dùng vẽ đường đánh đổi FPR–Recall",
+      "recall_seen_exact_labels, recall_unseen_exact_labels"
+    ],
+    "per_level_best": [
+      "per_attack (Recall theo exact label có mặt, kèm seen_in_train)",
+      "recall_by_seen_exact_labels",
+      "validation_dedup",
+      "per_source"
+    ],
+    "notes": [
+      "Recall và FPR tính theo flow. Một cuộc tấn công có thể sinh nhiều flow.",
+      "Seen/unseen so khớp tên nhãn chính xác (exact label), chưa chuẩn hoá taxonomy: ví dụ DDoS và DDOS_attack-HOIC được tính là hai nhãn khác nhau; không gọi là 'họ tấn công mới'.",
+      "Class prevalence shift: tỉ lệ Attack khác nhau giữa Train và Validation (xem labels.*.attack_share). Precision phụ thuộc tỉ lệ này; không suy ra Precision trên Test.",
+      "Mốc Recall 10% có thể đạt chủ yếu nhờ một loại tấn công chiếm tỉ lệ lớn trong Validation; đọc per_attack trước khi diễn giải.",
+      "Validation chỉ có merged_part_0 và Silver dev có 2/67 file: kết quả là 'v2 trên Silver dev', không phải metric toàn dataset."
+    ],
+    "test_history": "Raw EDA và EDA trong kế hoạch (trước v2) đã xem một phần thống kê nhãn vùng Test (loại và số lượng Attack theo thời gian; DETECTION_CONTEXT §3). Không tuyên bố Test chưa từng được xem; chỉ khẳng định rule v2 không dùng dòng Test."
   }
 }
