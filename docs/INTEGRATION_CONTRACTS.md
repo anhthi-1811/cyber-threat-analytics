@@ -1,6 +1,6 @@
 # Input / Output của Detection, Airflow, Dashboard
 
-> **Một phần đã chốt.** Đã xác nhận: UTC (01/12), C1 schema, C2, khoá nhóm Gold C3 (02/12); phía Streaming: Q4, nối `_event_id` → nguồn, schema aggregates v1 (03/12); C4 (09/12); bảng alert Detection §3.1 (10/12). Các mục còn lại vẫn là bản nháp.
+> **Một phần đã chốt.** Đã xác nhận: UTC (01/12), C1 schema, C2, khoá nhóm Gold C3 (02/12); phía Streaming: Q4, nối `_event_id` → nguồn, schema aggregates v1 (03/12); C4 (09/12); bảng alert Detection §3.1, đường dẫn Raw C8 (10/12). Các mục còn lại vẫn là bản nháp.
 
 Người phụ trách: Thành viên 3 · Trạng thái: **một phần đã chốt** · Cập nhật: 2026-12-10
 
@@ -79,6 +79,6 @@ Trang ground truth và trang alert được **tách riêng và ghi nhãn rõ rà
 | # | Câu hỏi | Ai | Trạng thái |
 |---|---|---|---|
 | C7 | Phiên bản Airflow, chạy ở đâu (container mới trong `docker-compose.yml` hay máy riêng), gọi Spark thế nào. Thêm service vào compose là sửa hạ tầng chung | Cả nhóm | TV3 đã áp dụng (08/12), chờ nhóm biết: Airflow 2.10.5 chạy trên máy (venv riêng), gọi Spark bằng `docker exec cta-jupyter` vào service `jupyter` có sẵn (`docker compose up -d --no-deps jupyter`); **không sửa** `docker-compose.yml`. Xem `DECISIONS.md` D14 |
-| C8 | Quy ước đường dẫn Raw: `data/raw/bigflow/` (README) hay `data/BigFlow-NIDS-V2-Merged-Parquet/` (giải nén đầy đủ) | Cả nhóm | [P] TV3 đề xuất đóng (09/12): job tuần 2 tìm file bằng `rglob` dưới `--input`, nên đường dẫn Raw chỉ là tham số mỗi máy. `_source_file` là đường dẫn tương đối nên khác nhau giữa các máy (máy TV1: `BigFlow-NIDS-V2-Merged-Parquet/BigFlow-NIDS-V2-Merged-Parquet/merged_part_0.parquet`); Detection và Streaming đều nối bằng **tên file**. Chờ nhóm đồng ý |
+| C8 | Quy ước đường dẫn Raw: `data/raw/bigflow/` (README) hay `data/BigFlow-NIDS-V2-Merged-Parquet/` (giải nén đầy đủ) | Cả nhóm | [P] TV3 đề xuất đóng (09/12): job tuần 2 tìm file bằng `rglob` dưới `--input`, nên đường dẫn Raw chỉ là tham số mỗi máy. `_source_file` là đường dẫn tương đối nên khác nhau giữa các máy (máy TV1: `BigFlow-NIDS-V2-Merged-Parquet/BigFlow-NIDS-V2-Merged-Parquet/merged_part_0.parquet`); Detection và Streaming đều nối bằng **tên file**. ✅ Đóng (10/12, TV3): **không cần thống nhất** đường dẫn. Job tuần 2 đã chạy được với `data/raw/bigflow/...` (máy TV1) và `data/BigFlow-NIDS-V2-Merged-Parquet/` (máy TV3, qua Airflow 09/12). Ràng buộc duy nhất: Raw phải nằm trong thư mục repo, vì container chỉ thấy repo (mount vào `/home/jovyan/work`); DAG nhận đường dẫn tương đối qua tham số `raw_dir` |
 | Q9 | Validation theo từng giai đoạn/nguồn hay giữ thiết kế hiện tại (xem `DECISIONS.md` D8) | TV3 đề xuất, cả nhóm chốt | mở |
 | Q10 | Chạy full 67 file ở đâu (máy TV3 chỉ còn ~9,5 GiB đĩa trống, 8 GB RAM) | Cả nhóm | mở |
