@@ -1,6 +1,6 @@
 # Quyết định kỹ thuật: Detection / Airflow / Dashboard
 
-Người phụ trách: Thành viên 3 · Cập nhật: 2026-12-10
+Người phụ trách: Thành viên 3 · Cập nhật: 2026-12-11
 
 Trạng thái: **đã chốt** (nhóm hoặc kế hoạch đã thống nhất) · **đề xuất** (TV3 đề xuất, chờ nhóm) · **thay thế** (bị quyết định sau thay thế).
 
@@ -18,7 +18,7 @@ Trạng thái: **đã chốt** (nhóm hoặc kế hoạch đã thống nhất) �
 | D10 | Tham số sampling/split v1 đóng băng trong `split_v1.json`; không kiểm tra hash file `.ipynb` | đã áp dụng (TV3) |
 | D11 | Baseline v1 là kết quả âm, không triển khai; không tối ưu tiếp trên Validation v1 | đã áp dụng (TV3) |
 | D12 | Scanning per-flow không phải hướng ưu tiên | đề xuất |
-| D13 | Tiêu chí chọn baseline v2: chính FPR ≤ 1% (≤ 5% mỗi file ≥ 100 Benign), Recall ≥ 10% (theo flow); thêm 2 mức phụ chỉ để báo cáo; là tiêu chí chấp nhận nội bộ, không chứng nhận triển khai; chốt trước khi chạy v2 | chốt tạm (TV3, 08/12/2026); nhóm góp ý đến 10/12; làm rõ diễn đạt 10/12 |
+| D13 | Tiêu chí chọn baseline v2: chính FPR ≤ 1% (≤ 5% mỗi file ≥ 100 Benign), Recall ≥ 10% (theo flow); thêm 2 mức phụ chỉ để báo cáo; là tiêu chí chấp nhận nội bộ, không chứng nhận triển khai; chốt trước khi chạy v2 | ✅ **đã khoá 11/12/2026** (TV3; chốt tạm 08/12, nhóm không phản đối đến hết 10/12; làm rõ diễn đạt 10/12) |
 | D14 | Airflow chạy trên máy, gọi job Spark bằng `docker exec` vào container `cta-jupyter` (Spark 3.5.3); không thêm service vào `docker-compose.yml` | đã áp dụng (TV3, 08/12/2026); chờ nhóm biết |
 | D15 | Khung Detection v2: mốc validation suy ra từ timestamp rồi đóng băng (`split_v2.json`); tiêu chí D13 nằm trong `protocol_v2.json`; `select` từ chối chạy khi tiêu chí chưa `locked` | split đã đóng băng (TV3, 09/12/2026) trên Silver tuần 2; thành phần nhãn Train/Validation đã ghi (10/12); `select` chưa chạy |
 
@@ -87,6 +87,7 @@ Trạng thái: **đã chốt** (nhóm hoặc kế hoạch đã thống nhất) �
   - Thứ tự ưu tiên khi nhiều ứng viên đạt.
   - Hành động khi không ứng viên nào đạt: báo kết quả âm, không fallback rồi gọi là detector.
 - **Ý nghĩa (làm rõ 10/12/2026 theo góp ý):** đây là *minimum acceptance criteria for the project's rule baseline*, tức tiêu chí chấp nhận nội bộ do nhóm tự đặt. Không phải tiêu chuẩn ngành, không chứng nhận detector đủ để triển khai thực tế. Recall và FPR tính **theo flow** (Recall = số flow Attack bắt được / tổng flow Attack), không theo số cuộc tấn công.
+- **Trạng thái:** ✅ khoá ngày 11/12/2026 (`protocol_v2.json`: `criteria_status = locked`), commit trước khi chạy `select`. Từ đây không đổi tiêu chí.
 - **Giá trị chốt tạm (08/12/2026, TV3; đã gửi nhóm, góp ý đến hết 10/12):**
   - FPR ≤ 1% trên toàn validation; FPR ≤ 5% ở mỗi file có ít nhất 100 Benign.
   - Recall nhị phân ≥ 10%. Rule phải có TP > 0 (đã bao hàm trong mốc Recall).

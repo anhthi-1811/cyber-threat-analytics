@@ -1,11 +1,13 @@
 {
   "version": "detection-v2-protocol-2",
-  "criteria_status": "tentative",
-  "criteria_note": "D13 chốt tạm 08/12/2026 (TV3); nhóm góp ý đến hết 10/12/2026. Chỉ được đổi tiêu chí TRƯỚC khi chạy select trên validation thật. Đổi criteria_status thành \"locked\" (kèm ngày) rồi mới chạy select trên Silver thật; khi đó sha256 file này được ghi vào report.",
+  "criteria_status": "locked",
+  "criteria_locked_date": "2026-12-11",
+  "criteria_note": "D13 chốt tạm 08/12/2026 (TV3); nhóm góp ý đến hết 10/12/2026, không có phản đối. Khoá 11/12/2026 trước khi chạy select trên validation thật. Không đổi tiêu chí sau khi xem metric v2.",
   "criteria_meaning": "Minimum acceptance criteria for the project's rule baseline: tiêu chí chấp nhận nội bộ do nhóm tự đặt, không phải tiêu chuẩn ngành và không chứng nhận detector đủ để triển khai thực tế.",
   "changelog": [
     "protocol-1 (09/12): bản dùng khi đóng băng split_v2.json (protocol_sha256 ghi trong split).",
-    "protocol-2 (10/12, trước khi khoá, chưa xem metric rule nào): chỉ đổi diễn đạt và thêm mục reporting (chỉ báo cáo). Không đổi split, tiêu chí, ứng viên hay cách chọn."
+    "protocol-2 (10/12, trước khi khoá, chưa xem metric rule nào): chỉ đổi diễn đạt và thêm mục reporting (chỉ báo cáo). Không đổi split, tiêu chí, ứng viên hay cách chọn.",
+    "11/12: khoá tiêu chí (criteria_status=locked). Không đổi nội dung nào khác."
   ],
   "split": {
     "event_time": "FLOW_START_MILLISECONDS (epoch ms, UTC)",
