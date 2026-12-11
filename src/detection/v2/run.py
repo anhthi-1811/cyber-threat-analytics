@@ -130,7 +130,6 @@ def run_selection(silver_dir: Path, protocol_path: Path, split_path: Path, run_i
     seen = sorted(train.loc[train.Label.eq(1), "Attack"].unique().tolist())
 
     rows: List[Dict] = []
-    masks: Dict[str, np.ndarray] = {}
     by_id: Dict[str, Candidate] = {}
     for cand in candidates:
         mask = candidate_mask(f_va, cand)
@@ -143,7 +142,7 @@ def run_selection(silver_dir: Path, protocol_path: Path, split_path: Path, run_i
         for lv in protocol.levels:
             row[f"pass_{lv.name}"] = passes(m, lv)
         rows.append(row)
-        masks[cand.id], by_id[cand.id] = mask, cand
+        by_id[cand.id] = cand   # không giữ mask mọi ứng viên (400 KB/ứng viên); tính lại cho rule tốt nhất
 
     levels = []
     for lv in protocol.levels:
@@ -151,7 +150,7 @@ def run_selection(silver_dir: Path, protocol_path: Path, split_path: Path, run_i
         entry = {"level": lv.name, "role": lv.role, "criteria": lv.__dict__,
                  "n_passing": int(sum(r[f"pass_{lv.name}"] for r in rows)), "best": None}
         if best is not None:
-            mask = masks[best["id"]]
+            mask = candidate_mask(f_va, by_id[best["id"]])
             entry["best"] = {
                 "id": best["id"], "family": best["family"], "spec": by_id[best["id"]].spec(),
                 "validation": {k: best[k] for k in ("n", "TP", "FP", "TN", "FN", "precision", "recall", "fpr", "f1",
