@@ -1,0 +1,128 @@
+{
+  "run": {
+    "run_id": "run-20261215-104955",
+    "replay_version": "rv-20261215-silver-200k",
+    "created_at_utc": "2026-12-15T10:49:55.132310+00:00",
+    "status": "stopped",
+    "contract_version": "streaming-v1.1",
+    "topic": "netflow-raw",
+    "starting_offsets": {
+      "0": 675538,
+      "1": 567121,
+      "2": 257341
+    },
+    "starting_offsets_json": "{\"netflow-raw\": {\"0\": 675538, \"1\": 567121, \"2\": 257341}}",
+    "trigger_interval": "5 seconds",
+    "trigger_interval_s": 5.0,
+    "max_offsets_per_trigger": 10000,
+    "note": "restart test",
+    "query_starts": [
+      {
+        "started_at_utc": "2026-12-15T10:50:02.069870+00:00",
+        "query_id": "784037dd-20ca-4ca4-9bce-ae0b66776963",
+        "spark_run_id": "0aea05a5-3a08-4f19-b585-e21f691cb3e7",
+        "resumed_from_checkpoint": false,
+        "fault_after_write_batch": 2
+      },
+      {
+        "started_at_utc": "2026-12-15T10:50:15.076947+00:00",
+        "query_id": "784037dd-20ca-4ca4-9bce-ae0b66776963",
+        "spark_run_id": "2cd2d00c-9419-4e5b-897f-4d49e64948a8",
+        "resumed_from_checkpoint": true,
+        "fault_after_write_batch": null
+      },
+      {
+        "started_at_utc": "2026-12-15T10:50:44.364931+00:00",
+        "query_id": "784037dd-20ca-4ca4-9bce-ae0b66776963",
+        "spark_run_id": "5a060238-1913-4b5b-bad3-d76edcabc663",
+        "resumed_from_checkpoint": true,
+        "fault_after_write_batch": null
+      }
+    ],
+    "consumer_started_at_utc": "2026-12-15T10:50:02.072354+00:00",
+    "consumer_stopped_at_utc": "2026-12-15T10:51:14.202275+00:00",
+    "producer_attempts": 1,
+    "producer_last_summary": {
+      "run_id": "run-20261215-104955",
+      "replay_version": "rv-20261215-silver-200k",
+      "topic": "netflow-raw",
+      "attempt": 1,
+      "started_at_utc": "2026-12-15T10:50:03.087508+00:00",
+      "finished_at_utc": "2026-12-15T10:50:53.152272+00:00",
+      "target_rate": 2000,
+      "sent": 100000,
+      "delivered": 100000,
+      "failed": 0,
+      "elapsed_s": 50.01,
+      "achieved_rate": 1999.6,
+      "first_event_id": "rv-20261215-silver-200k:000000000",
+      "last_event_id": "rv-20261215-silver-200k:000099999",
+      "stopped_early": true
+    },
+    "reconciliation": "PASS"
+  },
+  "producer_summaries": [
+    {
+      "run_id": "run-20261215-104955",
+      "replay_version": "rv-20261215-silver-200k",
+      "topic": "netflow-raw",
+      "attempt": 1,
+      "started_at_utc": "2026-12-15T10:50:03.087508+00:00",
+      "finished_at_utc": "2026-12-15T10:50:53.152272+00:00",
+      "target_rate": 2000,
+      "sent": 100000,
+      "delivered": 100000,
+      "failed": 0,
+      "elapsed_s": 50.01,
+      "achieved_rate": 1999.6,
+      "first_event_id": "rv-20261215-silver-200k:000000000",
+      "last_event_id": "rv-20261215-silver-200k:000099999",
+      "stopped_early": true
+    }
+  ],
+  "flow_counts": {
+    "1. Producer gửi (produce)": 100000,
+    "2. Kafka xác nhận đã ghi (delivered)": 100000,
+    "3. Producer gửi lỗi": 0,
+    "4. Message trong Kafka thuộc khoảng offset của run": 100000,
+    "5. Spark đọc vào (tổng các batch, lần thực thi cuối)": 100000,
+    "6. Spark nhận là của run này (header run_id)": 100000,
+    "7. Spark bỏ qua (không thuộc run)": 0,
+    "8. Ghi hợp lệ (valid)": 100000,
+    "9. Ghi quarantine": 0,
+    "10. Số lần thực thi batch (gồm chạy lại)": 13,
+    "11. Số batch có dữ liệu": 11
+  },
+  "quarantine_reasons": {},
+  "metrics_summary": {
+    "run_id": "run-20261215-104955",
+    "replay_version": "rv-20261215-silver-200k",
+    "status": "stopped",
+    "reconciliation": "PASS",
+    "producer_target_rate_rps": 2000,
+    "producer_achieved_rate_rps": 1999.6,
+    "producer_sent": 100000,
+    "producer_failed": 0,
+    "batches": 11,
+    "batch_executions": 13,
+    "query_restarts": 2,
+    "records_this_run": 100000,
+    "records_valid": 100000,
+    "records_quarantine": 0,
+    "records_skipped": 0,
+    "measure_start_utc": "2026-12-15T10:50:06.186039+00:00",
+    "measure_end_utc": "2026-12-15T10:51:06.237821+00:00",
+    "wall_time_s": 60.05,
+    "throughput_overall_rps": 1665.2,
+    "throughput_processing_rps": 5858.9,
+    "processing_time_p50_s": 1.286,
+    "processing_time_p95_s": 3.329,
+    "e2e_latency_avg_ms": 11278.1,
+    "e2e_latency_p50_ms": 12617.7,
+    "e2e_latency_p95_ms": 17933.8,
+    "e2e_latency_max_ms": 20053.0,
+    "trigger_interval_s": 5.0,
+    "max_offsets_per_trigger": 10000
+  },
+  "verdict": "PASS"
+}

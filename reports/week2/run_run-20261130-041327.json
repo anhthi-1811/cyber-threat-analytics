@@ -34,7 +34,7 @@
       "attempt": 1
     },
     "consumer_stopped_at_utc": "2026-11-30T04:16:43.796400+00:00",
-    "reconciliation": "FAIL"
+    "reconciliation": "PASS"
   },
   "producer_summaries": [
     {
@@ -66,5 +66,6 @@
     "9. Ghi quarantine": 0
   },
   "quarantine_reasons": {},
-  "verdict": "PASS"
+  "verdict": "PASS",
+  "status_note": "Sửa 15/12: lần đối chiếu đầu tiên của run này báo FAIL vì phép kiểm tra thứ tự ID viết sai (so thứ tự trên toàn topic, trong khi Kafka chỉ bảo đảm thứ tự trong từng partition). Phép kiểm tra đã được sửa (commit 2de7be6) và chạy lại: 12/12 ĐẠT. File này trước đó còn giữ trạng thái FAIL cũ trong mục 'run' do notebook cũ chụp thông tin run trước khi cập nhật; từ tuần 3 đối chiếu dùng src/streaming/reconcile.py, cập nhật trạng thái trước rồi mới lưu."
 }

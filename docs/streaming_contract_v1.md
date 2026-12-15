@@ -1,6 +1,6 @@
 # Hợp đồng dữ liệu nhánh Streaming, v1.1
 
-Người phụ trách: Thành viên 2 (Streaming) · Trạng thái: **đề xuất, chờ nhóm chốt** · Phiên bản code: `src/streaming/contract.py` (`CONTRACT_VERSION = "streaming-v1.1"`)
+Người phụ trách: Thành viên 2 (Streaming) · Trạng thái: **đã thống nhất với Thành viên 1 và 3** (xem mục 6) · Phiên bản code: `src/streaming/contract.py` (`CONTRACT_VERSION = "streaming-v1.1"`)
 
 Tài liệu này mô tả dữ liệu nhánh Streaming **nhận vào** (message trong Kafka) và **giao ra** (Parquet cho Detection/Dashboard). Mọi định nghĩa nằm trong một file code duy nhất, `src/streaming/contract.py`. Producer, Consumer và notebook kiểm thử đều dùng chung file đó.
 
@@ -65,7 +65,8 @@ data/replay/<replay_version>/
 
 - `_event_id` được cấp **một lần khi tạo tập**, theo thứ tự (file nguồn, dòng), **kể cả với các dòng giống hệt nhau**. Theo EDA, dataset có khoảng 2,46 triệu dòng trùng, và kế hoạch giữ chúng.
 - Producer **đọc lại** ID đã lưu chứ không tự sinh, nên hai lần replay cùng phiên bản có cùng ID.
-- Nguồn của tập replay là Silver mẫu do Thành viên 1 giao. Trong lúc chờ, tập được dựng từ file gốc theo đúng quy tắc Silver ở mục 2, và có ghi rõ nguồn trong `manifest.json`.
+- Nguồn của tập replay là Silver do Thành viên 1 giao. **Phiên bản chính từ 15/12: `rv-20261215-silver-200k`**, tạo từ Silver `data/batch/week2/run_id=two-files-handoff-v2/silver/` (nhánh `batch/week2-dev-handoff`), lấy `_source_row` 0–99.999 của `merged_part_0` và `merged_part_10`. Phiên bản cũ `rv-20261130-raw-200k` dựng từ Raw theo quy tắc Silver, chỉ giữ để so sánh; cùng dòng nguồn với bản Silver.
+- Kiểm tra nối `_event_id` về đúng dòng Silver: notebook `08_silver_lineage_check` → `reports/week4/silver_lineage_<run_id>.*`.
 - Với Silver (`SOURCE_KIND = "silver"`): notebook 01 đọc mọi file Parquet trong thư mục Silver, chọn dòng theo **cột `_source_file` của Silver** (so theo tên file, ví dụ `merged_part_0.parquet`), và giữ `_source_row` của Silver (vị trí dòng trong Raw) nếu Silver có cột này.
 
 **Nối `_event_id` về dòng gốc** (Detection, đối chiếu với Silver/Batch):
@@ -166,7 +167,7 @@ data/streaming/runs/<run_id>/
 | 2 | Kiểu của `Label` trong Silver? | Thành viên 1 | ✅ (01/12) `bigint`. Khớp hợp đồng (`long`) |
 | 3 | Quy tắc quarantine ở mục 5.2 có khớp quy tắc Silver không? | Thành viên 1 | ✅ (01/12) Có, với các quy tắc kiểm tra flow và bộ nhãn `0/1` hiện tại: timestamp thiếu hoặc kết thúc trước bắt đầu, `Label` thiếu/sai miền, `Attack` thiếu/rỗng, port/protocol thiếu/ngoài miền, byte/packet âm. Streaming kiểm tra thêm JSON và metadata Kafka. **Nếu sau này đổi mã nhãn, hai bên phải đối chiếu lại** |
 | 4 | Detection/Dashboard cần những cột nào từ đầu ra Streaming? Đọc theo `run_id` mới nhất hay gộp các run? | Thành viên 3 | ✅ (03/12) Detection cần 55 cột nguồn + `_event_id`, `_run_id`, `event_time`, `event_end_time`, `_ingest_ts` (+ `_batch_id`): **đã có đủ** trong `valid/`. Dashboard dùng metrics hiện có, **đọc từng run riêng**; Protocol lấy từ Gold. Schema bảng tổng hợp chốt ở mục 5.4 |
-| 5 | Mọi bảng tổng hợp theo giờ đều dùng **UTC**? | Cả nhóm | Chờ xác nhận. Streaming đang dùng UTC |
+| 5 | Mọi bảng tổng hợp theo giờ đều dùng **UTC**? | Cả nhóm | ✅ Batch chạy với timezone UTC (manifest `two-files-handoff-v2`), Detection ghi kết quả theo UTC (TV3, 03/12), Streaming dùng UTC |
 | 6 | Đường dẫn và bố cục thư mục Silver mẫu (part_0 + part_10), thời điểm giao | Thành viên 1 | ✅ (03/12) Nhánh `main`, `data/batch/week1/dev-v1/silver/` (10.000 dòng mỗi file, 56 cột). Đã đối chiếu: 55 cột **đúng tên, thứ tự, kiểu** như hợp đồng. `_source_row` sẽ có ở Silver dev tuần 2 |
 | 7 | `_event_id` có nối được về `_source_file` + `_source_row` không? | Thành viên 3 | ✅ Có, qua tập replay (mục 4). Khoá nguồn ổn định = **(tên file Raw không kèm thư mục, `_source_row` = vị trí dòng trong file Raw, từ 0)**. Silver lưu `_source_file` dạng đường dẫn tương đối nên khi nối với Silver thì so theo **tên file** (`basename`) |
 

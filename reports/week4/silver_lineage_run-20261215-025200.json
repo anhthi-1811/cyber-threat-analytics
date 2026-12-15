@@ -1,0 +1,119 @@
+{
+  "run_id": "run-20261215-025200",
+  "replay_version": "rv-20261215-silver-200k",
+  "verdict": "PASS",
+  "silver_dir": "data/batch/week2/run_id=two-files-handoff-v2/silver",
+  "raw_replay_version_compared": "rv-20261130-raw-200k",
+  "counts": {
+    "silver": 2000000,
+    "replay": 200000,
+    "valid": 200000,
+    "quarantine": 0
+  },
+  "join_key": "(basename(_source_file), _source_row); _source_row = vị trí dòng trong file Raw, từ 0",
+  "checks": [
+    {
+      "nhóm": "A",
+      "kiểm tra": "Khoá (tên file, _source_row) duy nhất trong Silver",
+      "kết quả": "ĐẠT",
+      "chi tiết": "0 khoá trùng"
+    },
+    {
+      "nhóm": "A",
+      "kiểm tra": "Mỗi _event_id của tập replay khớp đúng 1 dòng Silver",
+      "kết quả": "ĐẠT",
+      "chi tiết": "200,000 ID | không khớp 0 | khớp nhiều dòng 0"
+    },
+    {
+      "nhóm": "A",
+      "kiểm tra": "55 cột của tập replay giống hệt dòng Silver tương ứng",
+      "kết quả": "ĐẠT",
+      "chi tiết": "khớp tất cả"
+    },
+    {
+      "nhóm": "A",
+      "kiểm tra": "Mỗi file nguồn: tập replay lấy một dải _source_row liên tục từ 0",
+      "kết quả": "ĐẠT",
+      "chi tiết": ""
+    },
+    {
+      "nhóm": "B",
+      "kiểm tra": "Mọi _event_id trong valid + quarantine có trong tập replay",
+      "kết quả": "ĐẠT",
+      "chi tiết": "0 ID không có"
+    },
+    {
+      "nhóm": "B",
+      "kiểm tra": "Mỗi _event_id đầu ra nối về đúng 1 dòng Silver",
+      "kết quả": "ĐẠT",
+      "chi tiết": "200,000 ID | không khớp 0 | khớp nhiều dòng 0"
+    },
+    {
+      "nhóm": "B",
+      "kiểm tra": "Số ID đầu ra = số bản ghi đầu ra (không lặp)",
+      "kết quả": "ĐẠT",
+      "chi tiết": "200,000 vs 200,000"
+    },
+    {
+      "nhóm": "B",
+      "kiểm tra": "55 cột trong valid/ giống hệt dòng Silver nối được",
+      "kết quả": "ĐẠT",
+      "chi tiết": "200,000 bản ghi so khớp tất cả"
+    },
+    {
+      "nhóm": "C",
+      "kiểm tra": "Cùng tập dòng nguồn với rv-20261130-raw-200k",
+      "kết quả": "ĐẠT",
+      "chi tiết": "khớp 200,000 | replay Silver 200,000 | replay Raw 200,000"
+    },
+    {
+      "nhóm": "C",
+      "kiểm tra": "55 cột giống hệt giữa replay từ Silver và replay từ Raw",
+      "kết quả": "ĐẠT",
+      "chi tiết": "khớp tất cả"
+    }
+  ],
+  "example": [
+    {
+      "_event_id": "rv-20261215-silver-200k:000000000",
+      "event_time": "2018-02-21 18:15:40.381",
+      "Label": "1",
+      "Attack": "DDOS_attack-HOIC",
+      "_source_file": "merged_part_10.parquet",
+      "_source_row": "18824"
+    },
+    {
+      "_event_id": "rv-20261215-silver-200k:000000001",
+      "event_time": "2018-02-21 18:15:40.390",
+      "Label": "1",
+      "Attack": "DDOS_attack-HOIC",
+      "_source_file": "merged_part_10.parquet",
+      "_source_row": "23087"
+    },
+    {
+      "_event_id": "rv-20261215-silver-200k:000000002",
+      "event_time": "2018-02-21 18:15:40.457",
+      "Label": "1",
+      "Attack": "DDOS_attack-HOIC",
+      "_source_file": "merged_part_10.parquet",
+      "_source_row": "23207"
+    },
+    {
+      "_event_id": "rv-20261215-silver-200k:000000003",
+      "event_time": "2018-02-21 18:15:40.515",
+      "Label": "1",
+      "Attack": "DDOS_attack-HOIC",
+      "_source_file": "merged_part_10.parquet",
+      "_source_row": "26653"
+    },
+    {
+      "_event_id": "rv-20261215-silver-200k:000000004",
+      "event_time": "2018-02-21 18:15:40.537",
+      "Label": "1",
+      "Attack": "DDOS_attack-HOIC",
+      "_source_file": "merged_part_10.parquet",
+      "_source_row": "32478"
+    }
+  ],
+  "checked_at_utc": "2026-12-15T02:56:24.201620+00:00"
+}

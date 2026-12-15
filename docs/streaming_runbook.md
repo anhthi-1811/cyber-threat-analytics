@@ -17,7 +17,12 @@ docker compose up -d --build              # Kafka + JupyterLab/Spark, mở Jupyt
 Notebook `notebooks/streaming/01_build_replay_set.ipynb` → Run All.
 - Mặc định: 100.000 dòng đầu của `merged_part_0` và `merged_part_10` → 200.000 flow, sắp theo event time.
 - Ghi vào `data/replay/<replay_version>/` và **không bao giờ ghi đè**. Muốn đổi thì tạo phiên bản mới.
-- Khi có Silver mẫu của Thành viên 1: đặt `SOURCE_KIND = "silver"`, `SOURCE_DIR = <thư mục Silver>` rồi chạy lại.
+- Tạo từ Silver (bản chính): đặt `SOURCE_KIND = "silver"`, `SOURCE_DIR = "data/batch/week2/run_id=two-files-handoff-v2/silver"` rồi chạy. Lấy Silver từ nhánh của Thành viên 1:
+  ```bash
+  git fetch origin batch/week2-dev-handoff
+  git restore --source=FETCH_HEAD -- "data/batch/week2/run_id=two-files-handoff-v2/silver"
+  ```
+- Kiểm tra nối `_event_id` về đúng dòng Silver: chạy `08_silver_lineage_check` sau khi đã chạy xong một run.
 
 ## 2. Chạy một lượt replay (một run)
 
@@ -26,13 +31,17 @@ Notebook `notebooks/streaming/01_build_replay_set.ipynb` → Run All.
 | 1 | `03_spark_streaming_consumer` | Chạy tới mục 3. Notebook **tạo run mới** (ghi `CURRENT_RUN`), query chờ dữ liệu |
 | 2 | `02_kafka_producer` | Run All. Producer tự lấy run hiện tại, phát tập replay với header `run_id` |
 | 3 | `03_spark_streaming_consumer` | Mục 4 theo dõi; khi không còn batch mới → mục 5 dừng query → mục 6 xem metrics của run |
-| 4 | `04_run_reconciliation` | Run All. Đối chiếu phát / đọc / ghi / lỗi và từng `_event_id` → `reports/week3/` |
+| 4 | `04_run_reconciliation` | Run All. Đối chiếu phát / đọc / ghi / lỗi và từng `_event_id` → `reports/week4/` (run tuần 2–3 nằm ở `reports/week2/`, `reports/week3/`) |
 | 5 | `06_dashboard_aggregates` | Run All. Tính lại bảng tổng hợp cho Dashboard của run |
 | 6 | `05_streaming_evaluation` | Run All. Cập nhật `reports/streaming_metrics.csv` + biểu đồ |
 
 Mỗi lần chạy lại bước 1 là một **run mới**: checkpoint mới, thư mục đầu ra mới, đọc từ offset cuối của topic lúc tạo run. Các run không lẫn vào nhau.
 
 ## 3. Đầu ra để các phần khác dùng
+
+**Run chính để tích hợp (có sẵn trong Git, nhánh `main`):** `run-20261215-025200`, phát tập replay từ Silver `rv-20261215-silver-200k` (200.000 flow, 0 quarantine). Đối chiếu: `reports/week4/reconciliation_run-20261215-025200.csv`. Nối `_event_id` về Silver: `reports/week4/silver_lineage_run-20261215-025200.*`.
+
+**Lưu ý `quarantine/` rỗng:** run này có 0 bản ghi lỗi, thư mục chỉ có `.gitkeep`. Đọc bằng Spark khi thư mục rỗng sẽ báo *Unable to infer schema*; hãy kiểm tra có thư mục `_batch_id=*` trước, hoặc đọc với schema `contracts/netflow_stream_quarantine_schema.json`.
 
 ```
 data/streaming/runs/<run_id>/
@@ -79,10 +88,16 @@ by_ingest = pd.read_parquet(f"{base}/stream_flow_counts_by_ingest_time")
 ## 5. Restart
 
 - **Chạy tiếp một run** (cùng checkpoint): notebook 03, đặt `RESUME_RUN_ID = "<run_id>"` rồi chạy từ đầu. Spark tiếp tục từ batch chưa hoàn tất.
-- **Bài thử restart tự động:** notebook `07_restart_test`. Nó cho query chết ngay sau khi ghi một batch (trước khi batch hoàn tất), restart, dừng chủ động giữa chừng, restart lần nữa, rồi đối chiếu từng `_event_id`. Bằng chứng nằm ở `reports/week3/restart_test_<run_id>.json`.
+- **Bài thử restart tự động:** notebook `07_restart_test`. Nó cho query chết ngay sau khi ghi một batch (trước khi batch hoàn tất), restart, dừng chủ động giữa chừng, restart lần nữa, rồi đối chiếu từng `_event_id`. Bằng chứng: `reports/week3/restart_test_run-20261130-082030.json` (tập replay từ Raw) và `reports/week4/restart_test_run-20261215-104955.json` (tập replay từ Silver).
 - Vì sao không trùng: offset của batch được ghi vào checkpoint **trước** khi chạy, "commit" được ghi **sau** khi `foreachBatch` xong. Batch chưa commit sẽ được chạy lại với **đúng offset cũ**, và ghi *overwrite* vào **đúng thư mục `_batch_id` cũ**.
 
-## 6. Một run đạt khi nào?
+## 6. Benchmark nhiều tốc độ
+
+Notebook `09_benchmark` → Run All (khoảng 10 phút). Notebook tự chạy 4 run nối tiếp trên cùng tập replay: 2.000 / 5.000 / tối đa flow/giây với giới hạn đọc 20.000 bản ghi mỗi batch, và tối đa với giới hạn 100.000. Mỗi run được đối chiếu như notebook 04. Kết quả ở `reports/week4/benchmark/`, biểu đồ ở `reports/figures/benchmark_*.png`. Đổi kịch bản: sửa `SCENARIOS` ở ô đầu.
+
+Kịch bản demo: [streaming_demo.md](streaming_demo.md). Phần báo cáo Streaming: `reports/streaming_report_section.md`.
+
+## 7. Một run đạt khi nào?
 
 Notebook 04 (và phần đối chiếu của notebook 07) in **ĐẠT TOÀN BỘ** khi:
 - Producer không gửi lỗi; số message trong khoảng offset của run = số Kafka xác nhận.
@@ -91,7 +106,7 @@ Notebook 04 (và phần đối chiếu của notebook 07) in **ĐẠT TOÀN BỘ
 - Partition/offset Spark ghi trùng partition/offset Kafka xác nhận cho Producer.
 - ID gửi đi là phần đầu của tập replay, đúng thứ tự; `event_time = FLOW_START_MILLISECONDS`.
 
-## 7. Lỗi thường gặp
+## 8. Lỗi thường gặp
 
 | Hiện tượng | Cách xử lý |
 |---|---|

@@ -1,0 +1,63 @@
+{
+  "run_id": "run-20261215-104955",
+  "replay_version": "rv-20261215-silver-200k",
+  "created_at_utc": "2026-12-15T10:49:55.132310+00:00",
+  "status": "stopped",
+  "contract_version": "streaming-v1.1",
+  "topic": "netflow-raw",
+  "starting_offsets": {
+    "0": 675538,
+    "1": 567121,
+    "2": 257341
+  },
+  "starting_offsets_json": "{\"netflow-raw\": {\"0\": 675538, \"1\": 567121, \"2\": 257341}}",
+  "trigger_interval": "5 seconds",
+  "trigger_interval_s": 5.0,
+  "max_offsets_per_trigger": 10000,
+  "note": "restart test",
+  "query_starts": [
+    {
+      "started_at_utc": "2026-12-15T10:50:02.069870+00:00",
+      "query_id": "784037dd-20ca-4ca4-9bce-ae0b66776963",
+      "spark_run_id": "0aea05a5-3a08-4f19-b585-e21f691cb3e7",
+      "resumed_from_checkpoint": false,
+      "fault_after_write_batch": 2
+    },
+    {
+      "started_at_utc": "2026-12-15T10:50:15.076947+00:00",
+      "query_id": "784037dd-20ca-4ca4-9bce-ae0b66776963",
+      "spark_run_id": "2cd2d00c-9419-4e5b-897f-4d49e64948a8",
+      "resumed_from_checkpoint": true,
+      "fault_after_write_batch": null
+    },
+    {
+      "started_at_utc": "2026-12-15T10:50:44.364931+00:00",
+      "query_id": "784037dd-20ca-4ca4-9bce-ae0b66776963",
+      "spark_run_id": "5a060238-1913-4b5b-bad3-d76edcabc663",
+      "resumed_from_checkpoint": true,
+      "fault_after_write_batch": null
+    }
+  ],
+  "consumer_started_at_utc": "2026-12-15T10:50:02.072354+00:00",
+  "consumer_stopped_at_utc": "2026-12-15T10:51:14.202275+00:00",
+  "producer_attempts": 1,
+  "producer_last_summary": {
+    "run_id": "run-20261215-104955",
+    "replay_version": "rv-20261215-silver-200k",
+    "topic": "netflow-raw",
+    "attempt": 1,
+    "started_at_utc": "2026-12-15T10:50:03.087508+00:00",
+    "finished_at_utc": "2026-12-15T10:50:53.152272+00:00",
+    "target_rate": 2000,
+    "sent": 100000,
+    "delivered": 100000,
+    "failed": 0,
+    "elapsed_s": 50.01,
+    "achieved_rate": 1999.6,
+    "first_event_id": "rv-20261215-silver-200k:000000000",
+    "last_event_id": "rv-20261215-silver-200k:000099999",
+    "stopped_early": true
+  },
+  "reconciliation": "PASS",
+  "restart_test": "PASS"
+}

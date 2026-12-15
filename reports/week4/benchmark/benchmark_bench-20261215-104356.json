@@ -1,0 +1,150 @@
+{
+  "benchmark_id": "bench-20261215-104356",
+  "replay_version": "rv-20261215-silver-200k",
+  "replay_rows": 200000,
+  "trigger_interval": "5 seconds",
+  "scenarios": [
+    {
+      "scenario": "r2k",
+      "target_rate": 2000,
+      "max_offsets_per_trigger": 20000
+    },
+    {
+      "scenario": "r5k",
+      "target_rate": 5000,
+      "max_offsets_per_trigger": 20000
+    },
+    {
+      "scenario": "rmax",
+      "target_rate": null,
+      "max_offsets_per_trigger": 20000
+    },
+    {
+      "scenario": "rmax-o100k",
+      "target_rate": null,
+      "max_offsets_per_trigger": 100000
+    }
+  ],
+  "environment": "GitHub Codespaces 4 lõi/16 GB; Kafka 1 broker (KRaft); Spark local[*]",
+  "results": [
+    {
+      "kịch bản": "r2k",
+      "run_id": "run-20261215-104420",
+      "tốc độ đặt (flow/s)": 2000,
+      "maxOffsetsPerTrigger": 20000,
+      "Producer đạt (flow/s)": 1999.8,
+      "Producer gửi": 200000,
+      "Producer lỗi": 0,
+      "Spark xử lý": 200000,
+      "valid": 200000,
+      "quarantine": 0,
+      "số batch": 21,
+      "thời gian xử lý (s)": 99.04,
+      "throughput tổng thể (flow/s)": 2019.4,
+      "throughput xử lý (flow/s)": 6913.5,
+      "latency p50 (ms)": 3677.1,
+      "latency p95 (ms)": 8363.3,
+      "latency max (ms)": 9161.7,
+      "latency p50 batch đầu (ms)": 7360.3095703125,
+      "latency p50 batch cuối (ms)": 4684.01806640625,
+      "đối chiếu": "PASS"
+    },
+    {
+      "kịch bản": "r5k",
+      "run_id": "run-20261215-104629",
+      "tốc độ đặt (flow/s)": 5000,
+      "maxOffsetsPerTrigger": 20000,
+      "Producer đạt (flow/s)": 4998.8,
+      "Producer gửi": 200000,
+      "Producer lỗi": 0,
+      "Spark xử lý": 200000,
+      "valid": 200000,
+      "quarantine": 0,
+      "số batch": 11,
+      "thời gian xử lý (s)": 50.25,
+      "throughput tổng thể (flow/s)": 3979.9,
+      "throughput xử lý (flow/s)": 12025.0,
+      "latency p50 (ms)": 9719.0,
+      "latency p95 (ms)": 22890.4,
+      "latency max (ms)": 25732.6,
+      "latency p50 batch đầu (ms)": 5309.06787109375,
+      "latency p50 batch cuối (ms)": 15839.527587890625,
+      "đối chiếu": "PASS"
+    },
+    {
+      "kịch bản": "rmax",
+      "run_id": "run-20261215-104747",
+      "tốc độ đặt (flow/s)": "tối đa",
+      "maxOffsetsPerTrigger": 20000,
+      "Producer đạt (flow/s)": 10438.4,
+      "Producer gửi": 200000,
+      "Producer lỗi": 0,
+      "Spark xử lý": 200000,
+      "valid": 200000,
+      "quarantine": 0,
+      "số batch": 11,
+      "thời gian xử lý (s)": 50.39,
+      "throughput tổng thể (flow/s)": 3968.7,
+      "throughput xử lý (flow/s)": 9787.6,
+      "latency p50 (ms)": 17852.9,
+      "latency p95 (ms)": 34963.0,
+      "latency max (ms)": 36570.1,
+      "latency p50 batch đầu (ms)": 4625.0673828125,
+      "latency p50 batch cuối (ms)": 33385.928466796875,
+      "đối chiếu": "PASS"
+    },
+    {
+      "kịch bản": "rmax-o100k",
+      "run_id": "run-20261215-104901",
+      "tốc độ đặt (flow/s)": "tối đa",
+      "maxOffsetsPerTrigger": 100000,
+      "Producer đạt (flow/s)": 8598.5,
+      "Producer gửi": 200000,
+      "Producer lỗi": 0,
+      "Spark xử lý": 200000,
+      "valid": 200000,
+      "quarantine": 0,
+      "số batch": 5,
+      "thời gian xử lý (s)": 23.68,
+      "throughput tổng thể (flow/s)": 8447.5,
+      "throughput xử lý (flow/s)": 9606.6,
+      "latency p50 (ms)": 6128.9,
+      "latency p95 (ms)": 11480.4,
+      "latency max (ms)": 11693.4,
+      "latency p50 batch đầu (ms)": 5652.885009765625,
+      "latency p50 batch cuối (ms)": 5025.948974609375,
+      "đối chiếu": "PASS"
+    }
+  ],
+  "checks": [
+    {
+      "kiểm tra": "Có ít nhất 2 tốc độ phát khác nhau",
+      "kết quả": "ĐẠT"
+    },
+    {
+      "kiểm tra": "Mọi kịch bản phát cùng một tập replay",
+      "kết quả": "ĐẠT"
+    },
+    {
+      "kiểm tra": "Mọi kịch bản phát đủ toàn bộ tập replay",
+      "kết quả": "ĐẠT"
+    },
+    {
+      "kiểm tra": "Mỗi kịch bản là một run riêng (run_id khác nhau)",
+      "kết quả": "ĐẠT"
+    },
+    {
+      "kiểm tra": "Spark xử lý đủ số Producer gửi ở mọi kịch bản",
+      "kết quả": "ĐẠT"
+    },
+    {
+      "kiểm tra": "Không có lỗi Producer",
+      "kết quả": "ĐẠT"
+    },
+    {
+      "kiểm tra": "Đối chiếu từng _event_id đạt ở mọi kịch bản",
+      "kết quả": "ĐẠT"
+    }
+  ],
+  "verdict": "PASS"
+}

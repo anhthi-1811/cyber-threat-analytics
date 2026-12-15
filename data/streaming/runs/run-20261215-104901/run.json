@@ -1,0 +1,50 @@
+{
+  "run_id": "run-20261215-104901",
+  "replay_version": "rv-20261215-silver-200k",
+  "created_at_utc": "2026-12-15T10:49:01.716165+00:00",
+  "status": "stopped",
+  "contract_version": "streaming-v1.1",
+  "topic": "netflow-raw",
+  "starting_offsets": {
+    "0": 585527,
+    "1": 490684,
+    "2": 223789
+  },
+  "starting_offsets_json": "{\"netflow-raw\": {\"0\": 585527, \"1\": 490684, \"2\": 223789}}",
+  "trigger_interval": "5 seconds",
+  "trigger_interval_s": 5.0,
+  "max_offsets_per_trigger": 100000,
+  "note": "benchmark bench-20261215-104356 rmax-o100k",
+  "query_starts": [
+    {
+      "started_at_utc": "2026-12-15T10:49:01.934442+00:00",
+      "query_id": "e1aababd-1a4e-4c2d-a91a-316758d340e9",
+      "spark_run_id": "ad41b2c0-0709-47c4-b0de-e626a28cba00",
+      "resumed_from_checkpoint": false,
+      "fault_after_write_batch": null
+    }
+  ],
+  "benchmark_id": "bench-20261215-104356",
+  "benchmark_scenario": "rmax-o100k",
+  "consumer_started_at_utc": "2026-12-15T10:49:01.934954+00:00",
+  "producer_attempts": 1,
+  "producer_last_summary": {
+    "run_id": "run-20261215-104901",
+    "replay_version": "rv-20261215-silver-200k",
+    "topic": "netflow-raw",
+    "attempt": 1,
+    "started_at_utc": "2026-12-15T10:49:01.941396+00:00",
+    "finished_at_utc": "2026-12-15T10:49:25.357283+00:00",
+    "target_rate": null,
+    "sent": 200000,
+    "delivered": 200000,
+    "failed": 0,
+    "elapsed_s": 23.26,
+    "achieved_rate": 8597.7,
+    "first_event_id": "rv-20261215-silver-200k:000000000",
+    "last_event_id": "rv-20261215-silver-200k:000199999",
+    "stopped_early": false
+  },
+  "consumer_stopped_at_utc": "2026-12-15T10:49:36.452926+00:00",
+  "reconciliation": "PASS"
+}
