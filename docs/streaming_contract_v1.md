@@ -65,7 +65,8 @@ data/replay/<replay_version>/
 
 - `_event_id` được cấp **một lần khi tạo tập**, theo thứ tự (file nguồn, dòng), **kể cả với các dòng giống hệt nhau**. Theo EDA, dataset có khoảng 2,46 triệu dòng trùng, và kế hoạch giữ chúng.
 - Producer **đọc lại** ID đã lưu chứ không tự sinh, nên hai lần replay cùng phiên bản có cùng ID.
-- Nguồn của tập replay là Silver mẫu do Thành viên 1 giao. Trong lúc chờ, tập được dựng từ file gốc theo đúng quy tắc Silver ở mục 2, và có ghi rõ nguồn trong `manifest.json`.
+- Nguồn của tập replay là Silver do Thành viên 1 giao. **Phiên bản chính từ 15/12: `rv-20261215-silver-200k`**, tạo từ Silver `data/batch/week2/run_id=two-files-handoff-v2/silver/` (nhánh `batch/week2-dev-handoff`), lấy `_source_row` 0–99.999 của `merged_part_0` và `merged_part_10`. Phiên bản cũ `rv-20261130-raw-200k` dựng từ Raw theo quy tắc Silver, chỉ giữ để so sánh; cùng dòng nguồn với bản Silver.
+- Kiểm tra nối `_event_id` về đúng dòng Silver: notebook `08_silver_lineage_check` → `reports/week4/silver_lineage_<run_id>.*`.
 - Với Silver (`SOURCE_KIND = "silver"`): notebook 01 đọc mọi file Parquet trong thư mục Silver, chọn dòng theo **cột `_source_file` của Silver** (so theo tên file, ví dụ `merged_part_0.parquet`), và giữ `_source_row` của Silver (vị trí dòng trong Raw) nếu Silver có cột này.
 
 **Nối `_event_id` về dòng gốc** (Detection, đối chiếu với Silver/Batch):

@@ -17,7 +17,12 @@ docker compose up -d --build              # Kafka + JupyterLab/Spark, mở Jupyt
 Notebook `notebooks/streaming/01_build_replay_set.ipynb` → Run All.
 - Mặc định: 100.000 dòng đầu của `merged_part_0` và `merged_part_10` → 200.000 flow, sắp theo event time.
 - Ghi vào `data/replay/<replay_version>/` và **không bao giờ ghi đè**. Muốn đổi thì tạo phiên bản mới.
-- Khi có Silver mẫu của Thành viên 1: đặt `SOURCE_KIND = "silver"`, `SOURCE_DIR = <thư mục Silver>` rồi chạy lại.
+- Tạo từ Silver (bản chính): đặt `SOURCE_KIND = "silver"`, `SOURCE_DIR = "data/batch/week2/run_id=two-files-handoff-v2/silver"` rồi chạy. Lấy Silver từ nhánh của Thành viên 1:
+  ```bash
+  git fetch origin batch/week2-dev-handoff
+  git restore --source=FETCH_HEAD -- "data/batch/week2/run_id=two-files-handoff-v2/silver"
+  ```
+- Kiểm tra nối `_event_id` về đúng dòng Silver: chạy `08_silver_lineage_check` sau khi đã chạy xong một run.
 
 ## 2. Chạy một lượt replay (một run)
 
