@@ -1,0 +1,11 @@
+nhóm,kiểm tra,kết quả,chi tiết
+A,"Khoá (tên file, _source_row) duy nhất trong Silver",ĐẠT,0 khoá trùng
+A,Mỗi _event_id của tập replay khớp đúng 1 dòng Silver,ĐẠT,"200,000 ID | không khớp 0 | khớp nhiều dòng 0"
+A,55 cột của tập replay giống hệt dòng Silver tương ứng,ĐẠT,khớp tất cả
+A,Mỗi file nguồn: tập replay lấy một dải _source_row liên tục từ 0,ĐẠT,
+B,Mọi _event_id trong valid + quarantine có trong tập replay,ĐẠT,0 ID không có
+B,Mỗi _event_id đầu ra nối về đúng 1 dòng Silver,ĐẠT,"200,000 ID | không khớp 0 | khớp nhiều dòng 0"
+B,Số ID đầu ra = số bản ghi đầu ra (không lặp),ĐẠT,"200,000 vs 200,000"
+B,55 cột trong valid/ giống hệt dòng Silver nối được,ĐẠT,"200,000 bản ghi so khớp tất cả"
+C,Cùng tập dòng nguồn với rv-20261130-raw-200k,ĐẠT,"khớp 200,000 | replay Silver 200,000 | replay Raw 200,000"
+C,55 cột giống hệt giữa replay từ Silver và replay từ Raw,ĐẠT,khớp tất cả
