@@ -39,6 +39,8 @@ Mỗi lần chạy lại bước 1 là một **run mới**: checkpoint mới, th
 
 ## 3. Đầu ra để các phần khác dùng
 
+**Run chính để tích hợp (có sẵn trong Git, nhánh `main`):** `run-20261215-025200`, phát tập replay từ Silver `rv-20261215-silver-200k` (200.000 flow, 0 quarantine). Đối chiếu: `reports/week4/reconciliation_run-20261215-025200.csv`. Nối `_event_id` về Silver: `reports/week4/silver_lineage_run-20261215-025200.*`.
+
 ```
 data/streaming/runs/<run_id>/
 ├── run.json                    tập replay, offset bắt đầu, trạng thái, kết quả đối chiếu (PASS/FAIL)
