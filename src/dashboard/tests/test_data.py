@@ -117,6 +117,16 @@ def test_unknown_check_result_flagged(tmp_path):
     assert res.ok and res.data.result.tolist() == ["PASS", "FAIL", "UNKNOWN"] and res.warnings
 
 
+def test_silver_lineage_keeps_group_and_is_optional(tmp_path):
+    cfg = _cfg(tmp_path)
+    assert S.load_silver_lineage(cfg, "r1").status == Status.NOT_CONNECTED      # run replay từ Raw: không có báo cáo
+    (tmp_path / "reports" / "week4").mkdir(parents=True)
+    (tmp_path / "reports" / "week4" / "silver_lineage_r1.csv").write_text(
+        "nhóm,kiểm tra,kết quả,chi tiết\nA,khoá duy nhất,ĐẠT,0 khoá trùng\nB,nối đúng 1 dòng,KHÔNG ĐẠT,3 ID\n")
+    res = S.load_silver_lineage(cfg, "r1")
+    assert res.ok and res.data.group.tolist() == ["A", "B"] and res.data.result.tolist() == ["PASS", "FAIL"]
+
+
 def test_run_id_path_traversal_rejected(tmp_path):
     cfg = _cfg(tmp_path)
     assert S.load_reconciliation(cfg, "../secret").status == Status.NOT_CONNECTED

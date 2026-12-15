@@ -2,7 +2,7 @@
 
 > **Một phần đã chốt.** Đã xác nhận: UTC (01/12), C1 schema, C2, khoá nhóm Gold C3 (02/12); phía Streaming: Q4, nối `_event_id` → nguồn, schema aggregates v1 (03/12); C4 (09/12); bảng alert Detection §3.1, đường dẫn Raw C8 (10/12). Các mục còn lại vẫn là bản nháp.
 
-Người phụ trách: Thành viên 3 · Trạng thái: **một phần đã chốt** · Cập nhật: 2026-12-10
+Người phụ trách: Thành viên 3 · Trạng thái: **một phần đã chốt** · Cập nhật: 2026-12-15
 
 Tài liệu này liệt kê dữ liệu Thành viên 3 **nhận vào** từ TV1 (Batch) và TV2 (Streaming), cùng dữ liệu TV3 **giao ra**. Hợp đồng gốc của từng thành viên vẫn là nguồn chuẩn; ở đây chỉ trỏ tới, không sao chép.
 
@@ -16,12 +16,12 @@ Nguồn chuẩn: `docs/streaming_contract_v1.md` (v1.1, trạng thái "đề xu�
 | Bản ghi hợp lệ | `data/streaming/runs/<run_id>/valid/_batch_id=<n>/`, chỉ đọc batch có `_SUCCESS` | Detection trên stream (sau tuần 4) |
 | Schema | `contracts/netflow_stream_output_schema.json`: 55 cột nguồn + `_event_id`, `_replay_version`, `_producer_ts_ms`, `event_time`, `event_end_time`, `_producer_ts`, `_kafka_*`, `_ingest_ts`, `_run_id`, `_batch_id` | |
 | Khoá chống trùng | `_event_id` trong một run; `(_run_id, _event_id)` khi gộp run | Join alert ↔ flow |
-| Truy vết về nguồn | ✅ (03/12) `_event_id` → `data/replay/<version>/flows/` (có `_source_file` = tên file, `_source_row` từ 0); payload Kafka **không** mang hai cột này. Nối với Silver thì so theo tên file (hợp đồng Streaming §4) | Đối chiếu với Silver |
+| Truy vết về nguồn | ✅ (03/12) `_event_id` → `data/replay/<version>/flows/` (có `_source_file` = tên file, `_source_row` từ 0); payload Kafka **không** mang hai cột này. Nối với Silver thì so theo tên file (hợp đồng Streaming §4). ✅ **Đã kiểm thật (15/12, TV2):** tập replay `rv-20261215-silver-200k` dựng từ Silver `two-files-handoff-v2`; run `run-20261215-025200`: 200.000/200.000 `_event_id` nối đúng 1 dòng Silver bằng tên file + `_source_row`, 55 cột giống hệt, 10/10 phép kiểm tra ĐẠT (`reports/week4/silver_lineage_run-20261215-025200.*`). Dashboard hiển thị kết quả này ở trang Streaming Health | Đối chiếu với Silver |
 | Bảng Dashboard | ✅ schema v1 chốt 03/12 (hợp đồng Streaming §5.4; đổi phải báo trước): `aggregates/stream_flow_counts_by_event_time` (1 giờ UTC × Label × Attack: flows, bytes, packets) · `aggregates/stream_flow_counts_by_ingest_time` (1 phút: flows, attack/benign, quarantine) · `aggregates/_manifest.json` | Trang Streaming, Attack Analytics |
 | Metrics | `reports/streaming_metrics.csv` (mỗi dòng một run) | Trang Streaming |
 | Đọc bằng code | `src/streaming/runs.py::run_paths`, `current_run`; `src/streaming/aggregates.py::aggregates_dir` | |
 
-Run mẫu `data/streaming/runs/run-20261130-082237/` (metrics, aggregates, `run.json`, không có `valid/`) đã lên `main` (03/12). Đã thử Dashboard trên run này: trang Streaming Health và phần Streaming của Attack Analytics đọc được, 200.000 flow hợp lệ.
+Run chính từ 15/12: `data/streaming/runs/run-20261215-025200/` (replay từ Silver, có `valid/`, `quarantine/`, metrics, aggregates; reconciliation 12/12 PASS) trên `main`. Đã chạy Dashboard trên run này (15/12): đọc được metrics, reconciliation, flow counts, batch metrics, aggregates (200.000 flow, UTC); không cần sửa code hay schema. Run mẫu cũ `data/streaming/runs/run-20261130-082237/` (metrics, aggregates, `run.json`, không có `valid/`) đã lên `main` (03/12). Đã thử Dashboard trên run này: trang Streaming Health và phần Streaming của Attack Analytics đọc được, 200.000 flow hợp lệ.
 
 ## 2. Nhận từ Thành viên 1 (Batch)
 | # | Hợp đồng cần có | Đề xuất / câu hỏi của TV3 | Trạng thái |

@@ -24,6 +24,7 @@ def run_details(cfg: DashboardConfig, run_id: str):
         "reconciliation": streaming.load_reconciliation(cfg, run_id),
         "flow_counts": streaming.load_flow_counts(cfg, run_id),
         "restart_test": streaming.load_restart_test(cfg, run_id),
+        "silver_lineage": streaming.load_silver_lineage(cfg, run_id),
         "run_report": streaming.load_run_report(cfg, run_id),
         "batch_metrics": streaming.load_batch_metrics(cfg, run_id),
         "figure": streaming.find_run_figure(cfg, run_id),

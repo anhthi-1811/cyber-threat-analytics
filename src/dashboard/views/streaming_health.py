@@ -30,7 +30,8 @@ def _ratio(a, b):
 
 def _checks_table(df: pd.DataFrame) -> None:
     show = df.assign(**{"Kết quả": df.result.map({"PASS": "✅ PASS", "FAIL": "❌ FAIL"}).fillna("❔ " + df.result_raw.astype(str))})
-    st.dataframe(show[["check", "Kết quả", "detail"]].rename(columns={"check": "Phép kiểm tra", "detail": "Chi tiết"}),
+    cols = (["group"] if "group" in show.columns else []) + ["check", "Kết quả", "detail"]
+    st.dataframe(show[cols].rename(columns={"group": "Nhóm", "check": "Phép kiểm tra", "detail": "Chi tiết"}),
                  hide_index=True)
 
 
@@ -167,6 +168,22 @@ def render(cfg: DashboardConfig) -> None:
         ui.check_badge("PASS" if n_pass == len(restart.data) else "FAIL", prefix=f"{n_pass}/{len(restart.data)} ")
         with st.expander("Chi tiết restart test"):
             _checks_table(restart.data)
+
+    lineage = details["silver_lineage"]
+    st.subheader("Nối về Silver")
+    if lineage.ok:
+        n_pass = int(lineage.data.result.eq("PASS").sum())
+        ui.check_badge("PASS" if n_pass == len(lineage.data) else "FAIL", prefix=f"{n_pass}/{len(lineage.data)} ")
+        st.caption("Mỗi `_event_id` của run phải nối về đúng một dòng Silver bằng tên file + `_source_row`, và 55 cột "
+                   "phải giống hệt. Đây là khóa truy vết dùng chung giữa Batch, Streaming và Detection. "
+                   "Báo cáo do notebook Streaming 08 tạo.")
+        ui.show_warnings(lineage)
+        with st.expander(f"Chi tiết {len(lineage.data)} phép kiểm tra nối Silver",
+                         expanded=not bool(lineage.data.result.eq("PASS").all())):
+            _checks_table(lineage.data)
+    else:
+        st.caption("Run này chưa có báo cáo nối về Silver (thường là run có tập replay dựng từ Raw, trước 15/12).")
+        ui.source_panel(lineage)
 
     # --- So sánh các run ---------------------------------------------------------------------
     st.subheader("So sánh các run")

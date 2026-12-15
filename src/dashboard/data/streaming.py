@@ -5,6 +5,8 @@ Nguồn [F] trong repo:
 - reports/week*/reconciliation_<run_id>.csv             từng phép kiểm tra (kiểm tra, kết quả, chi tiết)
 - reports/week*/flow_counts_<run_id>.csv                bước, số bản ghi
 - reports/week*/restart_test_<run_id>.csv               như reconciliation (chỉ run có test restart)
+- reports/week*/silver_lineage_<run_id>.csv             nối _event_id → dòng Silver (nhóm, kiểm tra, kết quả, chi tiết);
+                                                        chỉ run có replay từ Silver (notebook Streaming 08)
 - reports/week*/run_<run_id>.json                       verdict, quarantine_reasons, query_starts
 - reports/figures/streaming_<run_id>.png                hình do notebook Streaming 05 tạo
 Nguồn [F] theo code Streaming nhưng thường KHÔNG có trên máy local:
@@ -96,7 +98,11 @@ def _load_checks(name: str, cfg: DashboardConfig, prefix: str, run_id: str) -> S
     if unknown:
         res.warnings.append(f"Giá trị kết quả không nhận diện được: {unknown}")
     df["detail"] = df["detail"].fillna("")
-    res.data = df[["check", "result", "result_raw", "detail"]]
+    cols = ["check", "result", "result_raw", "detail"]
+    if "nhóm" in df.columns:                      # cột tuỳ chọn (báo cáo nối Silver chia nhóm A/B/C)
+        df = df.rename(columns={"nhóm": "group"})
+        cols = ["group"] + cols
+    res.data = df[cols]
     return res
 
 
@@ -106,6 +112,11 @@ def load_reconciliation(cfg: DashboardConfig, run_id: str) -> SourceResult:
 
 def load_restart_test(cfg: DashboardConfig, run_id: str) -> SourceResult:
     return _load_checks("Restart test checks", cfg, "restart_test", run_id)
+
+
+def load_silver_lineage(cfg: DashboardConfig, run_id: str) -> SourceResult:
+    """Kiểm tra nối _event_id của run về đúng dòng Silver (tên file + _source_row). Chỉ có với replay từ Silver."""
+    return _load_checks("Silver lineage checks", cfg, "silver_lineage", run_id)
 
 
 def load_flow_counts(cfg: DashboardConfig, run_id: str) -> SourceResult:

@@ -6,7 +6,7 @@ Streamlit dashboard **chỉ đọc** kết quả của Batch, Streaming và Dete
 
 | Trang | Nguồn | Trạng thái hiện tại |
 |---|---|---|
-| Streaming Health | `reports/streaming_metrics.csv`; `reports/week*/reconciliation_<run>.csv`, `flow_counts_<run>.csv`, `restart_test_<run>.csv`, `run_<run>.json`; `reports/figures/streaming_<run>.png`; tuỳ chọn `data/streaming/runs/<run>/metrics/batch_*.json` | Dữ liệu thật (3 run). Batch metrics: chưa kết nối |
+| Streaming Health | `reports/streaming_metrics.csv`; `reports/week*/reconciliation_<run>.csv`, `flow_counts_<run>.csv`, `restart_test_<run>.csv`, `silver_lineage_<run>.csv` (chỉ run replay từ Silver), `run_<run>.json`; `reports/figures/streaming_<run>.png`; tuỳ chọn `data/streaming/runs/<run>/metrics/batch_*.json` | Dữ liệu thật (3 run). Batch metrics: chưa kết nối |
 | Detection | `notebooks/detection/baseline_config.json` (đối chiếu SHA256 với `split_v1.json`) | Dữ liệu thật: baseline v1, **Research POC – Validation-tuned – Not deployed** |
 | Traffic Overview | Gold `data/gold/{label_summary,flow_counts_by_hour,protocol_port_summary}/` | Chưa kết nối (chờ hợp đồng C3) |
 | Attack Analytics | Gold (toàn dataset) hoặc `data/streaming/runs/<run>/aggregates/stream_flow_counts_by_event_time/` (chỉ tập replay) | Chưa kết nối |
