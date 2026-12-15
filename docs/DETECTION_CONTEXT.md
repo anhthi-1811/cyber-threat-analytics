@@ -1,6 +1,6 @@
 # Detection: mục tiêu, phương pháp và giới hạn
 
-Người phụ trách: Thành viên 3 · Trạng thái: **POC trên Raw đã đóng; baseline v1 cho kết quả âm (lưu lịch sử); khung evaluation v2 đã có, chờ Silver tuần 2 (D15); tiêu chí v2 chốt tạm (D13)** · Cập nhật: 2026-12-10
+Người phụ trách: Thành viên 3 · Trạng thái: **POC trên Raw đã đóng; baseline v1 cho kết quả âm (lưu lịch sử); khung evaluation v2 đã có, chờ Silver tuần 2 (D15); tiêu chí v2 chốt tạm (D13)** · Cập nhật: 2026-12-11
 
 Ký hiệu: **[F]** đã kiểm chứng từ repo/dữ liệu · **[A]** giả định cần kiểm chứng · **[P]** đề xuất chờ nhóm chốt.
 
@@ -82,6 +82,21 @@ Không chia ngẫu nhiên và không chia theo file: [F] khoảng thời gian c�
 - [F] Rule được chọn `total_bytes ≥ 30.691,78`: TP=3, FN=6.233, FP=18, TN=6.057 → Recall 0,05%, FPR 0,30%. Trên thực tế tương đương Always Benign. Nguyên nhân trực tiếp: tiêu chí chọn chỉ yêu cầu TP>0, không có Recall tối thiểu.
 - [F] Rule AND bytes/packet + IN_PKTS + SYN: Precision 90,1%, Recall 10,4% nhưng FPR 1,17% > cap, nên bị loại. Chỉ là hướng tham khảo, đã nhìn trên Validation v1.
 - Kết luận: **không có detector v1 dùng được.** Đây là kết quả âm của một grid hữu hạn trên mẫu POC, không chứng minh mọi per-flow rule đều thất bại và không đủ lý do chuyển sang ML. Không chạy lại hay chọn thêm threshold trên Validation v1.
+
+### 5.3 Detection v2: kết quả âm ở mức chính (11/12/2026)
+- [F] Chạy `select` **một lần** (`data/detection/v2/v2-select-20261211/`), tiêu chí đã khoá ở commit `11cb7e4` (protocol sha256 `93e918b1…`), split `split_v2.json`, Silver `two-files-handoff-v2` (2/67 file). 48 ứng viên (H1 10, H2 13, H3 23, 2 tham chiếu). Không đọc dòng Test (2 file này không có dòng Test).
+- [F] **Mức chính (FPR ≤ 1%, Recall ≥ 10%): 0 ứng viên đạt → kết quả âm, không có rule được chọn.**
+- [F] Mức phụ (chỉ báo cáo):
+
+  | Mức | Rule tốt nhất | FPR | Recall | Precision |
+  |---|---|---|---|---|
+  | Phụ 1 (FPR ≤ 2%) | H3: `longest_packet ≥ 424` và `response_ratio ≥ 0,882` | 1,92% | 14,8% | 82,9% |
+  | Phụ 2 (Recall ≥ 5%) | H2: `tcp_syn ≥ 1`, `response_ratio ≥ 0,789`, `in_bytes_per_packet ≥ 107,2` | 0,28% | 7,7% | 94,6% |
+
+- [F] Đường đánh đổi: Recall cao nhất khi FPR ≤ 1% là 7,7%; FPR thấp nhất khi Recall ≥ 10% là 1,17% (H3, Recall 14,0%). Khoảng cách tới mức chính nhỏ nhưng **không nới tiêu chí** (D13).
+- [F] Recall gần như chỉ đến từ exact label **chưa có trong Train**: rule Phụ 1 bắt 66% `injection`, 3,5% `DDoS`, nhưng chỉ 0,1% `scanning` và 0,1% `DoS` (hai nhãn có trong Train). Recall trên nhãn đã thấy: 0,10% (Phụ 1), 0,28% (Phụ 2).
+- Diễn giải: rule ngưỡng chọn từ Train không bắt được nhãn đã học (`scanning`, `DoS`) ở giai đoạn 04/2019; phần bắt được là `injection`, tức trùng hợp với giả thuyết H2/H3 hơn là học từ Train. Precision cao (83–95%) chịu ảnh hưởng class prevalence shift (Validation 38,5% Attack), không suy ra cho Test.
+- Kết luận: **không có detector v2 đạt tiêu chí của đồ án trên Silver dev.** Theo D13 không fallback, không tạo v3/v4; chuyển trọng tâm sang tích hợp. Test vẫn đóng (không có rule để đánh giá).
 
 ## 6. Giao thức đánh giá (theo kế hoạch)
 - Confusion matrix, Precision, Recall, F1, **FPR trên Benign**. PR-AUC chỉ khi baseline có score phù hợp.

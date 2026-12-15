@@ -20,7 +20,8 @@ Trạng thái: **đã chốt** (nhóm hoặc kế hoạch đã thống nhất) �
 | D12 | Scanning per-flow không phải hướng ưu tiên | đề xuất |
 | D13 | Tiêu chí chọn baseline v2: chính FPR ≤ 1% (≤ 5% mỗi file ≥ 100 Benign), Recall ≥ 10% (theo flow); thêm 2 mức phụ chỉ để báo cáo; là tiêu chí chấp nhận nội bộ, không chứng nhận triển khai; chốt trước khi chạy v2 | ✅ **đã khoá 11/12/2026** (TV3; chốt tạm 08/12, nhóm không phản đối đến hết 10/12; làm rõ diễn đạt 10/12) |
 | D14 | Airflow chạy trên máy, gọi job Spark bằng `docker exec` vào container `cta-jupyter` (Spark 3.5.3); không thêm service vào `docker-compose.yml` | đã áp dụng (TV3, 08/12/2026); chờ nhóm biết |
-| D15 | Khung Detection v2: mốc validation suy ra từ timestamp rồi đóng băng (`split_v2.json`); tiêu chí D13 nằm trong `protocol_v2.json`; `select` từ chối chạy khi tiêu chí chưa `locked` | split đã đóng băng (TV3, 09/12/2026) trên Silver tuần 2; thành phần nhãn Train/Validation đã ghi (10/12); `select` chưa chạy |
+| D15 | Khung Detection v2: mốc validation suy ra từ timestamp rồi đóng băng (`split_v2.json`); tiêu chí D13 nằm trong `protocol_v2.json`; `select` từ chối chạy khi tiêu chí chưa `locked` | split đã đóng băng (TV3, 09/12/2026) trên Silver tuần 2; thành phần nhãn Train/Validation đã ghi (10/12); `select` đã chạy một lần 11/12 (D16) |
+| D16 | Detection v2 cho kết quả âm ở mức chính: không chọn rule, không nới tiêu chí, không làm v3/v4; Test giữ đóng; chuyển sang tích hợp | ✅ ghi nhận (TV3, 11/12/2026) |
 
 ---
 
@@ -160,3 +161,11 @@ Trạng thái: **đã chốt** (nhóm hoặc kế hoạch đã thống nhất) �
   - Validation không cần đại diện cho cả 67 file (split theo thời gian), nhưng cũng không đại diện cho Test về loại tấn công. Báo cáo phải nêu.
   - `protocol_v2.json` đổi sang `detection-v2-protocol-2` ngày 10/12 (chỉ diễn đạt + mục reporting); `split_v2.json` ghi sha256 của protocol-1 lúc đóng băng. Khối split không đổi.
 - **Mở lại khi:** nhóm góp ý D13 trước 10/12, hoặc Silver tuần 2 cho thấy validation quá nhỏ (ví dụ < 100 Benign mỗi file).
+
+### D16. Detection v2: kết quả âm ở mức chính
+- **Bằng chứng [F]:** `select` chạy một lần ngày 11/12/2026 (`data/detection/v2/v2-select-20261211/report.json`), tiêu chí khoá trước ở commit `11cb7e4`. 48 ứng viên; 0 đạt mức chính. Rule tốt nhất mức Phụ 1: FPR 1,92%, Recall 14,8%; mức Phụ 2: FPR 0,28%, Recall 7,7%. Gần nhất với mức chính: FPR 1,17%, Recall 14,0%. Chi tiết: `DETECTION_CONTEXT.md` §5.3.
+- **Quyết định:** báo kết quả âm. Không chọn rule, không dùng mức phụ để "cứu", không nới FPR lên 1,17% hay 2% sau khi xem số, không tạo v3/v4. Test giữ đóng vì không có rule được chọn để đánh giá.
+- **Lý do:** đúng D13 (chốt trước, không fallback). Recall của các rule tốt nhất gần như chỉ đến từ nhãn chưa có trong Train (`injection`); nhãn đã học (`scanning`, `DoS`) gần như không bắt được, nên dù nới tiêu chí cũng không thành detector học được từ Train.
+- **Giới hạn:** kết quả trên Silver dev 2/67 file, 3 họ giả thuyết H1–H3, tối đa 3 điều kiện/rule, 11 feature. Không chứng minh mọi per-flow rule hay mọi phương pháp ML đều thất bại.
+- **Bước tiếp:** trọng tâm chuyển sang tích hợp Big Data (Gold → Dashboard, Airflow, chạy full). [P] Trang Detection của Dashboard (đã có cảnh báo "kết quả nghiên cứu, không phải detector đang chạy") thêm kết quả v2: âm ở mức chính, kèm bảng mức phụ.
+
