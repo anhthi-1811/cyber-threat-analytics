@@ -31,7 +31,7 @@ Notebook `notebooks/streaming/01_build_replay_set.ipynb` → Run All.
 | 1 | `03_spark_streaming_consumer` | Chạy tới mục 3. Notebook **tạo run mới** (ghi `CURRENT_RUN`), query chờ dữ liệu |
 | 2 | `02_kafka_producer` | Run All. Producer tự lấy run hiện tại, phát tập replay với header `run_id` |
 | 3 | `03_spark_streaming_consumer` | Mục 4 theo dõi; khi không còn batch mới → mục 5 dừng query → mục 6 xem metrics của run |
-| 4 | `04_run_reconciliation` | Run All. Đối chiếu phát / đọc / ghi / lỗi và từng `_event_id` → `reports/week3/` |
+| 4 | `04_run_reconciliation` | Run All. Đối chiếu phát / đọc / ghi / lỗi và từng `_event_id` → `reports/week4/` (run tuần 2–3 nằm ở `reports/week2/`, `reports/week3/`) |
 | 5 | `06_dashboard_aggregates` | Run All. Tính lại bảng tổng hợp cho Dashboard của run |
 | 6 | `05_streaming_evaluation` | Run All. Cập nhật `reports/streaming_metrics.csv` + biểu đồ |
 
@@ -40,6 +40,8 @@ Mỗi lần chạy lại bước 1 là một **run mới**: checkpoint mới, th
 ## 3. Đầu ra để các phần khác dùng
 
 **Run chính để tích hợp (có sẵn trong Git, nhánh `main`):** `run-20261215-025200`, phát tập replay từ Silver `rv-20261215-silver-200k` (200.000 flow, 0 quarantine). Đối chiếu: `reports/week4/reconciliation_run-20261215-025200.csv`. Nối `_event_id` về Silver: `reports/week4/silver_lineage_run-20261215-025200.*`.
+
+**Lưu ý `quarantine/` rỗng:** run này có 0 bản ghi lỗi, thư mục chỉ có `.gitkeep`. Đọc bằng Spark khi thư mục rỗng sẽ báo *Unable to infer schema*; hãy kiểm tra có thư mục `_batch_id=*` trước, hoặc đọc với schema `contracts/netflow_stream_quarantine_schema.json`.
 
 ```
 data/streaming/runs/<run_id>/
