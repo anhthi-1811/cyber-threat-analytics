@@ -88,10 +88,16 @@ by_ingest = pd.read_parquet(f"{base}/stream_flow_counts_by_ingest_time")
 ## 5. Restart
 
 - **Chạy tiếp một run** (cùng checkpoint): notebook 03, đặt `RESUME_RUN_ID = "<run_id>"` rồi chạy từ đầu. Spark tiếp tục từ batch chưa hoàn tất.
-- **Bài thử restart tự động:** notebook `07_restart_test`. Nó cho query chết ngay sau khi ghi một batch (trước khi batch hoàn tất), restart, dừng chủ động giữa chừng, restart lần nữa, rồi đối chiếu từng `_event_id`. Bằng chứng nằm ở `reports/week3/restart_test_<run_id>.json`.
+- **Bài thử restart tự động:** notebook `07_restart_test`. Nó cho query chết ngay sau khi ghi một batch (trước khi batch hoàn tất), restart, dừng chủ động giữa chừng, restart lần nữa, rồi đối chiếu từng `_event_id`. Bằng chứng: `reports/week3/restart_test_run-20261130-082030.json` (tập replay từ Raw) và `reports/week4/restart_test_run-20261215-104955.json` (tập replay từ Silver).
 - Vì sao không trùng: offset của batch được ghi vào checkpoint **trước** khi chạy, "commit" được ghi **sau** khi `foreachBatch` xong. Batch chưa commit sẽ được chạy lại với **đúng offset cũ**, và ghi *overwrite* vào **đúng thư mục `_batch_id` cũ**.
 
-## 6. Một run đạt khi nào?
+## 6. Benchmark nhiều tốc độ
+
+Notebook `09_benchmark` → Run All (khoảng 10 phút). Notebook tự chạy 4 run nối tiếp trên cùng tập replay: 2.000 / 5.000 / tối đa flow/giây với giới hạn đọc 20.000 bản ghi mỗi batch, và tối đa với giới hạn 100.000. Mỗi run được đối chiếu như notebook 04. Kết quả ở `reports/week4/benchmark/`, biểu đồ ở `reports/figures/benchmark_*.png`. Đổi kịch bản: sửa `SCENARIOS` ở ô đầu.
+
+Kịch bản demo: [streaming_demo.md](streaming_demo.md). Phần báo cáo Streaming: `reports/streaming_report_section.md`.
+
+## 7. Một run đạt khi nào?
 
 Notebook 04 (và phần đối chiếu của notebook 07) in **ĐẠT TOÀN BỘ** khi:
 - Producer không gửi lỗi; số message trong khoảng offset của run = số Kafka xác nhận.
@@ -100,7 +106,7 @@ Notebook 04 (và phần đối chiếu của notebook 07) in **ĐẠT TOÀN BỘ
 - Partition/offset Spark ghi trùng partition/offset Kafka xác nhận cho Producer.
 - ID gửi đi là phần đầu của tập replay, đúng thứ tự; `event_time = FLOW_START_MILLISECONDS`.
 
-## 7. Lỗi thường gặp
+## 8. Lỗi thường gặp
 
 | Hiện tượng | Cách xử lý |
 |---|---|

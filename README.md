@@ -30,8 +30,9 @@ cyber-threat-analytics/
 │   ├── 04_run_reconciliation.ipynb        # đối chiếu phát / đọc / ghi / lỗi của một run
 │   ├── 05_streaming_evaluation.ipynb      # bảng metrics chuẩn + throughput / latency
 │   ├── 06_dashboard_aggregates.ipynb      # tuần 3: bảng tổng hợp theo khung thời gian cho Dashboard
-│   ├── 07_restart_test.ipynb              # tuần 3: kiểm thử restart cùng checkpoint
-│   └── 08_silver_lineage_check.ipynb      # kiểm tra nối _event_id về đúng dòng Silver
+│   ├── 07_restart_test.ipynb              # tuần 3–4: kiểm thử restart cùng checkpoint
+│   ├── 08_silver_lineage_check.ipynb      # kiểm tra nối _event_id về đúng dòng Silver
+│   └── 09_benchmark.ipynb                 # tuần 4: benchmark nhiều tốc độ replay
 ├── src/streaming/                # code lõi dùng chung: contract, runs, producer, consumer, reconcile, metrics, aggregates
 ├── docs/streaming_metrics.md     # bảng metrics chuẩn: đơn vị, khoảng đo
 ├── docs/streaming_runbook.md     # hướng dẫn chạy + bàn giao đầu ra
@@ -92,7 +93,7 @@ Xem **[docs/streaming_runbook.md](docs/streaming_runbook.md)**. Tóm tắt:
 5. `04_run_reconciliation`: đối chiếu, phải ra **ĐẠT TOÀN BỘ**
 6. `06_dashboard_aggregates`: bảng cho Dashboard · `05_streaming_evaluation`: bảng metrics chuẩn
 
-Kiểm thử restart: `07_restart_test`. Kiểm tra nối `_event_id` về Silver: `08_silver_lineage_check`.
+Kiểm thử restart: `07_restart_test`. Kiểm tra nối `_event_id` về Silver: `08_silver_lineage_check`. Benchmark: `09_benchmark`. Kịch bản demo: `docs/streaming_demo.md`.
 
 Kiểm tra hợp đồng dữ liệu (tuần 1): `00a_event_time_check`, `00b_contract_acceptance_test`. Chi tiết hợp đồng: `docs/streaming_contract_v1.md`.
 
