@@ -1,0 +1,452 @@
+{
+  "run_id": "run-20261215-104955",
+  "verdict": "PASS",
+  "events": [
+    {
+      "at_utc": "2026-12-15T10:49:59.604878+00:00",
+      "event": "Tạo run",
+      "run_id": "run-20261215-104955",
+      "starting_offsets": {
+        "0": 675538,
+        "1": 567121,
+        "2": 257341
+      }
+    },
+    {
+      "at_utc": "2026-12-15T10:50:02.074675+00:00",
+      "event": "Pha A: khởi động query (có lỗi cố ý)",
+      "query_id": "784037dd-20ca-4ca4-9bce-ae0b66776963",
+      "fault_batch": 2
+    },
+    {
+      "at_utc": "2026-12-15T10:50:02.081448+00:00",
+      "event": "Producer bắt đầu phát nền",
+      "target_rate": 2000,
+      "max_records": 100000
+    },
+    {
+      "at_utc": "2026-12-15T10:50:14.712518+00:00",
+      "event": "Query dừng vì lỗi",
+      "error": "[STREAM_FAILED] Query [id = 784037dd-20ca-4ca4-9bce-ae0b66776963, runId = 0aea05a5-3a08-4f19-b585-e21f691cb3e7] terminated with exception: An exception was raised by the Python Proxy. Return Message: "
+    },
+    {
+      "at_utc": "2026-12-15T10:50:14.713576+00:00",
+      "event": "Trạng thái sau lỗi",
+      "checkpoint": {
+        "offsets": [
+          0,
+          1,
+          2
+        ],
+        "commits": [
+          0,
+          1
+        ]
+      },
+      "fault_batch_dir_exists": true,
+      "records_written_before_fault": 9998
+    },
+    {
+      "at_utc": "2026-12-15T10:50:15.081592+00:00",
+      "event": "Pha B: restart 1 trên cùng checkpoint",
+      "query_id": "784037dd-20ca-4ca4-9bce-ae0b66776963"
+    },
+    {
+      "at_utc": "2026-12-15T10:50:19.086181+00:00",
+      "event": "Batch lỗi đã được thực thi lại và commit",
+      "attempts": 2,
+      "offsets_first_attempt": {
+        "2": [
+          258600,
+          260662
+        ],
+        "1": [
+          568826,
+          571989
+        ],
+        "0": [
+          678174,
+          682944
+        ]
+      },
+      "offsets_retry": {
+        "2": [
+          258600,
+          260662
+        ],
+        "1": [
+          568826,
+          571989
+        ],
+        "0": [
+          678174,
+          682944
+        ]
+      },
+      "same_offsets": true,
+      "checkpoint": {
+        "offsets": [
+          0,
+          1,
+          2
+        ],
+        "commits": [
+          0,
+          1,
+          2
+        ]
+      }
+    },
+    {
+      "at_utc": "2026-12-15T10:50:34.106516+00:00",
+      "event": "Pha C: dừng chủ động",
+      "processed": 45592,
+      "checkpoint": {
+        "offsets": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "commits": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      },
+      "producer_still_running": true
+    },
+    {
+      "at_utc": "2026-12-15T10:50:44.366715+00:00",
+      "event": "Pha D: restart 2 trên cùng checkpoint",
+      "query_id": "784037dd-20ca-4ca4-9bce-ae0b66776963"
+    },
+    {
+      "at_utc": "2026-12-15T10:50:53.189586+00:00",
+      "event": "Producer xong",
+      "sent": 100000,
+      "delivered": 100000,
+      "failed": 0
+    },
+    {
+      "at_utc": "2026-12-15T10:51:14.204817+00:00",
+      "event": "Xử lý xong và dừng",
+      "caught_up": true,
+      "processed": 100000,
+      "checkpoint": {
+        "offsets": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        "commits": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ]
+      }
+    }
+  ],
+  "fault_injection": {
+    "batch_id": 2,
+    "attempt": 1,
+    "injected_at_utc": "2026-12-15T10:50:14.356725+00:00",
+    "records_written_before_fault": 9998,
+    "kafka_offsets": {
+      "2": [
+        258600,
+        260662
+      ],
+      "1": [
+        568826,
+        571989
+      ],
+      "0": [
+        678174,
+        682944
+      ]
+    }
+  },
+  "fault_batch_offsets_before_restart": {
+    "netflow-raw": {
+      "2": 260663,
+      "1": 571990,
+      "0": 682945
+    }
+  },
+  "fault_batch_offsets_after_restart": {
+    "netflow-raw": {
+      "2": 260663,
+      "1": 571990,
+      "0": 682945
+    }
+  },
+  "checkpoint_final": {
+    "offsets": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+    ],
+    "commits": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+    ]
+  },
+  "batch_attempts": [
+    {
+      "batch_id": 0,
+      "attempt": 1,
+      "started_at_utc": "2026-12-15T10:50:04.765350+00:00"
+    },
+    {
+      "batch_id": 1,
+      "attempt": 1,
+      "started_at_utc": "2026-12-15T10:50:06.186232+00:00"
+    },
+    {
+      "batch_id": 2,
+      "attempt": 1,
+      "started_at_utc": "2026-12-15T10:50:11.985831+00:00"
+    },
+    {
+      "batch_id": 2,
+      "attempt": 2,
+      "started_at_utc": "2026-12-15T10:50:15.250501+00:00"
+    },
+    {
+      "batch_id": 3,
+      "attempt": 1,
+      "started_at_utc": "2026-12-15T10:50:20.150267+00:00"
+    },
+    {
+      "batch_id": 4,
+      "attempt": 1,
+      "started_at_utc": "2026-12-15T10:50:25.170785+00:00"
+    },
+    {
+      "batch_id": 5,
+      "attempt": 1,
+      "started_at_utc": "2026-12-15T10:50:30.155507+00:00"
+    },
+    {
+      "batch_id": 6,
+      "attempt": 1,
+      "started_at_utc": "2026-12-15T10:50:44.556538+00:00"
+    },
+    {
+      "batch_id": 7,
+      "attempt": 1,
+      "started_at_utc": "2026-12-15T10:50:46.281675+00:00"
+    },
+    {
+      "batch_id": 8,
+      "attempt": 1,
+      "started_at_utc": "2026-12-15T10:50:50.136518+00:00"
+    },
+    {
+      "batch_id": 9,
+      "attempt": 1,
+      "started_at_utc": "2026-12-15T10:50:55.153452+00:00"
+    },
+    {
+      "batch_id": 10,
+      "attempt": 1,
+      "started_at_utc": "2026-12-15T10:51:00.106675+00:00"
+    },
+    {
+      "batch_id": 11,
+      "attempt": 1,
+      "started_at_utc": "2026-12-15T10:51:05.141751+00:00"
+    }
+  ],
+  "query_starts": [
+    {
+      "started_at_utc": "2026-12-15T10:50:02.069870+00:00",
+      "query_id": "784037dd-20ca-4ca4-9bce-ae0b66776963",
+      "spark_run_id": "0aea05a5-3a08-4f19-b585-e21f691cb3e7",
+      "resumed_from_checkpoint": false,
+      "fault_after_write_batch": 2
+    },
+    {
+      "started_at_utc": "2026-12-15T10:50:15.076947+00:00",
+      "query_id": "784037dd-20ca-4ca4-9bce-ae0b66776963",
+      "spark_run_id": "2cd2d00c-9419-4e5b-897f-4d49e64948a8",
+      "resumed_from_checkpoint": true,
+      "fault_after_write_batch": null
+    },
+    {
+      "started_at_utc": "2026-12-15T10:50:44.364931+00:00",
+      "query_id": "784037dd-20ca-4ca4-9bce-ae0b66776963",
+      "spark_run_id": "5a060238-1913-4b5b-bad3-d76edcabc663",
+      "resumed_from_checkpoint": true,
+      "fault_after_write_batch": null
+    }
+  ],
+  "flow_counts": {
+    "1. Producer gửi (produce)": 100000,
+    "2. Kafka xác nhận đã ghi (delivered)": 100000,
+    "3. Producer gửi lỗi": 0,
+    "4. Message trong Kafka thuộc khoảng offset của run": 100000,
+    "5. Spark đọc vào (tổng các batch, lần thực thi cuối)": 100000,
+    "6. Spark nhận là của run này (header run_id)": 100000,
+    "7. Spark bỏ qua (không thuộc run)": 0,
+    "8. Ghi hợp lệ (valid)": 100000,
+    "9. Ghi quarantine": 0,
+    "10. Số lần thực thi batch (gồm chạy lại)": 13,
+    "11. Số batch có dữ liệu": 11
+  },
+  "checks": [
+    {
+      "kiểm tra": "Ca ngắt sau ghi xảy ra đúng: batch có đầu ra nhưng chưa commit",
+      "kết quả": "ĐẠT",
+      "chi tiết": NaN
+    },
+    {
+      "kiểm tra": "Batch bị ngắt được thực thi lại sau restart (attempt ≥ 2)",
+      "kết quả": "ĐẠT",
+      "chi tiết": NaN
+    },
+    {
+      "kiểm tra": "Batch chạy lại đọc đúng các offset Kafka như lần bị ngắt",
+      "kết quả": "ĐẠT",
+      "chi tiết": NaN
+    },
+    {
+      "kiểm tra": "Query được khởi động lại ≥ 2 lần trên cùng checkpoint",
+      "kết quả": "ĐẠT",
+      "chi tiết": NaN
+    },
+    {
+      "kiểm tra": "Producer: không có message gửi lỗi",
+      "kết quả": "ĐẠT",
+      "chi tiết": "0 lỗi"
+    },
+    {
+      "kiểm tra": "Producer: mỗi _event_id được phát đúng 1 lần trong run",
+      "kết quả": "ĐẠT",
+      "chi tiết": "0 ID phát lặp"
+    },
+    {
+      "kiểm tra": "Kafka: số message trong khoảng offset của run = số Kafka xác nhận",
+      "kết quả": "ĐẠT",
+      "chi tiết": "100,000 vs 100,000"
+    },
+    {
+      "kiểm tra": "Spark: số đọc của run = số Kafka xác nhận",
+      "kết quả": "ĐẠT",
+      "chi tiết": "100,000 vs 100,000"
+    },
+    {
+      "kiểm tra": "Spark: số ghi (valid + quarantine) = số đọc của run",
+      "kết quả": "ĐẠT",
+      "chi tiết": "100,000 vs 100,000"
+    },
+    {
+      "kiểm tra": "Mỗi ID dự kiến xuất hiện ĐÚNG 1 LẦN trong valid + quarantine",
+      "kết quả": "ĐẠT",
+      "chi tiết": "thiếu 0, lặp 0"
+    },
+    {
+      "kiểm tra": "Không có ID ngoài tập dự kiến",
+      "kết quả": "ĐẠT",
+      "chi tiết": "0 ID lạ"
+    },
+    {
+      "kiểm tra": "Partition/offset Spark ghi = partition/offset Kafka xác nhận cho Producer",
+      "kết quả": "ĐẠT",
+      "chi tiết": "0 ID lệch vị trí"
+    },
+    {
+      "kiểm tra": "ID dự kiến = đúng N ID đầu tiên của tập replay",
+      "kết quả": "ĐẠT",
+      "chi tiết": "100,000/200,000 ID của tập rv-20261215-silver-200k"
+    },
+    {
+      "kiểm tra": "Trong mỗi partition: offset tăng dần theo đúng thứ tự tập replay",
+      "kết quả": "ĐẠT",
+      "chi tiết": "Kafka bảo đảm thứ tự trong từng partition, không bảo đảm giữa các partition"
+    },
+    {
+      "kiểm tra": "event_time = FLOW_START_MILLISECONDS cho mọi bản ghi hợp lệ",
+      "kết quả": "ĐẠT",
+      "chi tiết": "0 bản ghi sai"
+    },
+    {
+      "kiểm tra": "Metadata ingest đầy đủ (_ingest_ts, _run_id, _batch_id)",
+      "kết quả": "ĐẠT",
+      "chi tiết": ""
+    }
+  ],
+  "metrics_summary": {
+    "run_id": "run-20261215-104955",
+    "replay_version": "rv-20261215-silver-200k",
+    "status": "stopped",
+    "reconciliation": "PASS",
+    "producer_target_rate_rps": 2000,
+    "producer_achieved_rate_rps": 1999.6,
+    "producer_sent": 100000,
+    "producer_failed": 0,
+    "batches": 11,
+    "batch_executions": 13,
+    "query_restarts": 2,
+    "records_this_run": 100000,
+    "records_valid": 100000,
+    "records_quarantine": 0,
+    "records_skipped": 0,
+    "measure_start_utc": "2026-12-15T10:50:06.186039+00:00",
+    "measure_end_utc": "2026-12-15T10:51:06.237821+00:00",
+    "wall_time_s": 60.05,
+    "throughput_overall_rps": 1665.2,
+    "throughput_processing_rps": 5858.9,
+    "processing_time_p50_s": 1.286,
+    "processing_time_p95_s": 3.329,
+    "e2e_latency_avg_ms": 11278.1,
+    "e2e_latency_p50_ms": 12617.7,
+    "e2e_latency_p95_ms": 17933.8,
+    "e2e_latency_max_ms": 20053.0,
+    "trigger_interval_s": 5.0,
+    "max_offsets_per_trigger": 10000
+  }
+}
