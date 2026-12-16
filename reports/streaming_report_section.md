@@ -36,7 +36,7 @@ Môi trường: Docker Compose trên GitHub Codespaces (4 lõi, 16 GB): Kafka 3.
 | Dữ liệu là lịch sử, không phải luồng thật | Tạo **tập replay cố định**, có phiên bản và không bao giờ ghi đè. Bản chính `rv-20261215-silver-200k` lấy từ Silver của nhánh Batch: dòng 0–99.999 của 2 file `merged_part_0` và `merged_part_10`, sắp theo thời gian flow |
 | Định danh từng flow | `_event_id = <phiên bản>:<số thứ tự 9 chữ số>`, gán một lần khi tạo tập replay. Kèm `_source_file` + `_source_row` để nối về đúng dòng Silver |
 | Thống nhất dữ liệu với các phần khác | Hợp đồng dữ liệu `streaming-v1.1`: payload 58 trường (55 cột gốc + 3 metadata), schema JSON cho payload, đầu ra và quarantine. Thời gian sự kiện `event_time = FLOW_START_MILLISECONDS`, theo UTC như cả nhóm đã chốt |
-| Chất lượng dữ liệu | 12 quy tắc giống Silver (JSON hỏng, thiếu metadata, thiếu thời gian, kết thúc trước khi bắt đầu, `Label` ngoài {0,1}, cổng ngoài [0, 65535]…). Bản ghi vi phạm vào `quarantine/` kèm **mọi** lý do, không bị bỏ mất |
+| Chất lượng dữ liệu | 12 quy tắc: 8 quy tắc dữ liệu giống hệt Silver (thiếu thời gian, kết thúc trước khi bắt đầu, `Label` ngoài {0,1}, thiếu `Attack`, cổng/protocol ngoài miền, bytes/packets âm…) và 4 quy tắc riêng cho message (JSON hỏng, thiếu `_event_id`, phiên bản tập replay hoặc thời điểm gửi). Bản ghi vi phạm vào `quarantine/` kèm **mọi** lý do, không bị bỏ mất |
 | Tách các lượt phát lại | Mỗi **run** có checkpoint riêng, đọc từ offset cuối của topic lúc tạo run, và chỉ nhận message có header `run_id` của mình |
 | Không sinh bản trùng khi restart | Mỗi micro-batch ghi đè đúng thư mục `_batch_id=<n>` của nó. Nếu Spark chết sau khi ghi nhưng trước khi xác nhận batch, lần chạy lại xử lý **đúng các offset cũ** và ghi đè thư mục cũ |
 
@@ -82,7 +82,7 @@ Nguồn: `reports/week4/benchmark/benchmark_bench-20261215-104356.csv` và `.jso
 |---|---|---|
 | Detection | Bản ghi hợp lệ, có `_event_id` để nối về Silver | `data/streaming/runs/<run_id>/valid/` |
 | Dashboard | Bảng tổng hợp theo giờ (thời gian flow) và theo phút (thời gian xử lý) | `data/streaming/runs/<run_id>/aggregates/` |
-| Dashboard | Metrics chuẩn, mỗi run một dòng | `reports/streaming_metrics.csv` |
+| Dashboard | Metrics chuẩn, mỗi run một dòng; cột `run_purpose` tách lượt replay thường với benchmark và thử restart | `reports/streaming_metrics.csv` |
 | Cả nhóm | Hướng dẫn replay, kịch bản demo | `docs/streaming_runbook.md`, `docs/streaming_demo.md` |
 
 Run chính để tích hợp: `run-20261215-025200`, có sẵn trên `main`.

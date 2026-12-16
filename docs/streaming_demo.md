@@ -8,7 +8,7 @@ Luồng cần cho xem: **Producer → Kafka → Spark Consumer → đầu ra + m
 2. Mở Jupyter (tab **Cổng** của VS Code → cổng 8888).
 3. Mở sẵn 4 tab notebook trong `notebooks/streaming/`: `03_spark_streaming_consumer`, `02_kafka_producer`, `04_run_reconciliation`, `09_benchmark`.
 4. Trong notebook 02, đặt `MAX_RECORDS = 30_000` để demo phát trong khoảng 15 giây. Giữ `TARGET_RATE = 2_000`.
-5. Chạy thử ô đầu của notebook 03 một lần cho Spark tải sẵn thư viện Kafka, rồi **Restart kernel** để buổi demo bắt đầu sạch.
+5. Lần đầu tạo SparkSession trên một container mới, Spark phải tải thư viện Kafka (cần mạng, khoảng 1 phút). Nếu codespace này đã từng chạy notebook 03 hoặc 09 thì thư viện đã có sẵn. Nếu chưa chắc, cứ demo bình thường: trong lúc mục 2 của notebook 03 chờ tải, nói phần giới thiệu kiến trúc.
 
 ## Các bước khi demo
 

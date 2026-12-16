@@ -51,6 +51,7 @@ Ngoài ra `metrics/attempts.jsonl` ghi **mỗi lần thực thi** batch, kể c�
 | `run_id` | - | Lượt chạy |
 | `replay_version` | - | Phiên bản tập replay |
 | `status` | - | Trạng thái run lúc tổng hợp |
+| `run_purpose` | - | Mục đích run: `replay` (lượt replay thường) / `benchmark:<kịch bản>` / `restart_test`. Dashboard nên lấy run `replay`; run chính để tích hợp: `run-20261215-025200` |
 | `reconciliation` | - | Kết quả đối chiếu (PASS/FAIL) nếu đã chạy notebook 04 |
 | `producer_target_rate_rps` | bản ghi/giây | Tốc độ phát đặt cho Producer (None = tối đa) |
 | `producer_achieved_rate_rps` | bản ghi/giây | Tốc độ phát thực tế = sent / thời gian Producer chạy |

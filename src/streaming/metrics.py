@@ -44,6 +44,7 @@ RUN_METRICS = [
     ("run_id", "-", "Lượt chạy"),
     ("replay_version", "-", "Phiên bản tập replay"),
     ("status", "-", "Trạng thái run lúc tổng hợp"),
+    ("run_purpose", "-", "Mục đích run: replay (lượt replay thường) / benchmark:<kịch bản> / restart_test"),
     ("reconciliation", "-", "Kết quả đối chiếu (PASS/FAIL) nếu đã chạy notebook 04"),
     ("producer_target_rate_rps", "bản ghi/giây", "Tốc độ phát đặt cho Producer (None = tối đa)"),
     ("producer_achieved_rate_rps", "bản ghi/giây", "Tốc độ phát thực tế = sent / thời gian Producer chạy"),
@@ -111,6 +112,15 @@ def _seconds(text):
         return None
 
 
+def run_purpose(run):
+    """Phân loại run để bên dùng bảng metrics lọc được: benchmark và thử restart không phải lượt replay thường."""
+    if run.get("benchmark_scenario"):
+        return f"benchmark:{run['benchmark_scenario']}"
+    if run.get("restart_test") or str(run.get("note") or "").startswith("restart test"):
+        return "restart_test"
+    return "replay"
+
+
 def summarize_run(run_id, save=True):
     run = R.load_run(run_id)
     b = load_batch_metrics(run_id)
@@ -120,6 +130,7 @@ def summarize_run(run_id, save=True):
         "run_id": run_id,
         "replay_version": run.get("replay_version"),
         "status": run.get("status"),
+        "run_purpose": run_purpose(run),
         "reconciliation": run.get("reconciliation"),
         "producer_target_rate_rps": prods[-1]["target_rate"] if prods else None,
         "producer_achieved_rate_rps": (round(sum(p["sent"] for p in prods) / sum(p["elapsed_s"] for p in prods), 1)
@@ -166,6 +177,8 @@ def build_metrics_table(save_csv=True):
     """Bảng metrics chuẩn của mọi run -> reports/streaming_metrics.csv."""
     rows = [summarize_run(r) for r in R.list_runs()]
     df = pd.DataFrame(rows, columns=[n for n, _, _ in RUN_METRICS])
+    for c in ("producer_target_rate_rps", "max_offsets_per_trigger"):
+        df[c] = pd.to_numeric(df[c]).astype("Int64")   # giữ số nguyên khi có ô trống (tốc độ tối đa)
     if save_csv:
         os.makedirs(os.path.join(R.WORK, "reports"), exist_ok=True)
         df.to_csv(os.path.join(R.WORK, "reports", "streaming_metrics.csv"), index=False)

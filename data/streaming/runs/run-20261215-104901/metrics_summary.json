@@ -2,6 +2,7 @@
   "run_id": "run-20261215-104901",
   "replay_version": "rv-20261215-silver-200k",
   "status": "stopped",
+  "run_purpose": "benchmark:rmax-o100k",
   "reconciliation": "PASS",
   "producer_target_rate_rps": null,
   "producer_achieved_rate_rps": 8598.5,

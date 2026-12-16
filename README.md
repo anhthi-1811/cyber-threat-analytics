@@ -41,7 +41,7 @@ cyber-threat-analytics/
 │   ├── batch/week1/dev-v1/       # Silver mẫu và manifest có sẵn khi clone
 │   ├── batch/week2/dev-v2/       # fixture Bronze/Silver 20.000 dòng, có _source_row
 │   ├── replay/<replay_version>/  # tập replay tạo khi chạy notebook 01
-│   └── streaming/runs/          # đầu ra theo lượt chạy và một run mẫu có sẵn khi clone
+│   └── streaming/runs/          # đầu ra theo lượt chạy; run chính và các run benchmark có sẵn khi clone
 └── reports/                      # biểu đồ (figures/) và bằng chứng kiểm thử (week1/, ...)
 ```
 
@@ -49,7 +49,7 @@ cyber-threat-analytics/
 
 - **Batch tuần 1.** Silver mẫu có 20.000 flow và 56 cột, kèm manifest. Xem đường dẫn, schema và lệnh tạo lại mẫu trong [handoff Batch tuần 1](docs/batch_week1_handoff.md).
 - **Batch tuần 2.** Fixture dev có 20.000 flow từ hai file schema đại diện. Full-run Bronze/Silver/Quarantine (2.000.000 dòng) và manifest cũng được commit tại `data/batch/week2/run_id=two-files-handoff-v2/`; riêng các Parquet full-run chiếm khoảng 193,4 MiB. Kết quả đo và giới hạn tài nguyên nằm trong [handoff Batch tuần 2](docs/batch_week2_handoff.md).
-- **Streaming.** Run mẫu `run-20261130-082237` có metrics và aggregates để thử tích hợp Dashboard. [Thư mục run mẫu](data/streaming/runs/run-20261130-082237/)
+- **Streaming.** Run chính `run-20261215-025200`: replay 200.000 flow từ Silver, có `valid/`, `quarantine/`, metrics và aggregates, đối chiếu 12/12 đạt. [Thư mục run chính](data/streaming/runs/run-20261215-025200/). Các run benchmark và thử restart chỉ có metrics; phân biệt bằng cột `run_purpose` trong `reports/streaming_metrics.csv`. Kịch bản demo: [docs/streaming_demo.md](docs/streaming_demo.md).
 - **Dữ liệu Raw và các run mới.** Tải BigFlow-NIDS V2 vào `data/raw/bigflow/` theo hướng dẫn cài đặt bên dưới. Giữ dữ liệu Raw, tập replay và đầu ra các lần chạy mới trên máy. Để tạo lại Silver mẫu bằng script Batch tuần 1, cần đủ 67 tệp Parquet Raw.
 
 ## Chạy trên GitHub Codespaces (không cần cài gì trên máy)
