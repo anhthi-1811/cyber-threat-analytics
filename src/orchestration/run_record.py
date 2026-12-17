@@ -68,18 +68,5 @@ def batch_manifest_summary(silver_dir: Path) -> Optional[Dict]:
     return {"manifest": str(path), **{k: m.get(k) for k in keys}}
 
 
-def gold_manifest_summary(output_dir: Path) -> Optional[Dict]:
-    """Compact Gold evidence for the Airflow pipeline run record."""
-    path = Path(output_dir) / "manifest.json"
-    try:
-        m = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError):
-        return None
-    tables = {name: {key: info.get(key) for key in ("rows", "flow_count_total", "bytes", "group_by")}
-              for name, info in m.get("tables", {}).items()}
-    return {"manifest": str(path), "run_id": m.get("run_id"), "input_rows": m.get("input_rows"),
-            "timezone": m.get("timezone"), "timings_seconds": m.get("timings_seconds"), "tables": tables}
-
-
 def failed_tasks(record: Dict) -> List[str]:
     return record["failed_tasks"]

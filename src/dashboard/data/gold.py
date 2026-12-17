@@ -1,11 +1,11 @@
-"""Adapter cho bảng Gold.
+"""Adapter cho bảng Gold (chưa có trong repo).
 
-Mỗi run Gold được publish riêng dưới `data/gold/run_id=<id>/`. Adapter cũng đọc
-layout cũ đặt trực tiếp ba bảng dưới root để hỗ trợ fixture/dev.
+Khoá nhóm đã chốt (hợp đồng C3, 02/12/2026); tên cột giờ `hour_utc` vẫn là giả định
+(docs/INTEGRATION_CONTRACTS.md §3.2). Khi Gold có thật mà khác schema dưới đây, adapter báo SCHEMA_ERROR kèm danh sách cột
+thực tế, không tự đoán ánh xạ cột.
 """
 from __future__ import annotations
 
-import json
 from dataclasses import dataclass
 from typing import Dict, List
 
@@ -28,32 +28,12 @@ GOLD_TABLES: Dict[str, GoldTable] = {
     "protocol_port_summary": GoldTable("protocol_port_summary", ["PROTOCOL", "L4_DST_PORT", "Label", "flow_count"],
                                        "Số flow theo protocol × cổng đích × Label"),
 }
-SCHEMA_STATUS = "C3: flow_count=count(*); hour_utc là timestamp đầu giờ UTC từ FLOW_START_MILLISECONDS"
-
-
-def _published_root(root):
-    """Prefer direct table layout; otherwise use the newest complete successful Gold run."""
-    if all((root / name).is_dir() for name in GOLD_TABLES):
-        return root
-    candidates = []
-    if root.is_dir():
-        for run_dir in root.glob("run_id=*"):
-            if not (run_dir / "_SUCCESS").is_file() or not (run_dir / "manifest.json").is_file():
-                continue
-            if all((run_dir / name).is_dir() for name in GOLD_TABLES):
-                try:
-                    created = json.loads((run_dir / "manifest.json").read_text(encoding="utf-8"))[
-                        "created_at_utc"]
-                except (OSError, KeyError, json.JSONDecodeError):
-                    continue
-                candidates.append((created, run_dir))
-    return max(candidates, key=lambda item: item[0])[1] if candidates else root
+SCHEMA_STATUS = "Khoá nhóm đã chốt (C3); tên cột giờ `hour_utc` chờ Parquet Gold mẫu"
 
 
 def load_gold_table(cfg: DashboardConfig, key: str) -> SourceResult:
     spec = GOLD_TABLES[key]
-    root = _published_root(cfg.gold_dir)
-    res = read_parquet_source(f"Gold {spec.name}", root / spec.name, spec.required)
+    res = read_parquet_source(f"Gold {spec.name}", cfg.gold_dir / spec.name, spec.required)
     if not res.ok:
         return res
     df = to_numeric(res.data, ["Label", "flow_count", "PROTOCOL", "L4_DST_PORT"])

@@ -75,7 +75,7 @@ def test_stages_have_owner_and_blocker_or_command():
         else:
             assert stage.status == "command" and stage.command and "silver_build_mode=skip" in skip_reason(stage)
     assert STAGES["bronze_silver_build"].status == "command" and "src.batch.week2" in STAGES["bronze_silver_build"].command
-    assert STAGES["gold_build"].status == "command" and "src.batch.gold" in STAGES["gold_build"].command
+    assert STAGES["gold_build"].status == "pending" and "bronze" not in STAGES
 
 
 def test_run_record_status_and_no_overwrite(tmp_path):
