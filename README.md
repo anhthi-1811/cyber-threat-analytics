@@ -49,6 +49,7 @@ cyber-threat-analytics/
 
 - **Batch tuần 1.** Silver mẫu có 20.000 flow và 56 cột, kèm manifest. Xem đường dẫn, schema và lệnh tạo lại mẫu trong [handoff Batch tuần 1](docs/batch_week1_handoff.md).
 - **Batch tuần 2.** Fixture dev có 20.000 flow từ hai file schema đại diện. Full-run Bronze/Silver/Quarantine (2.000.000 dòng) và manifest cũng được commit tại `data/batch/week2/run_id=two-files-handoff-v2/`; riêng các Parquet full-run chiếm khoảng 193,4 MiB. Kết quả đo và giới hạn tài nguyên nằm trong [handoff Batch tuần 2](docs/batch_week2_handoff.md).
+- **Gold tuần 3.** `src/batch/gold.py` tạo `label_summary`, `flow_counts_by_hour` (UTC) và `protocol_port_summary` từ Silver; mỗi run có manifest, `_SUCCESS` và được đối chiếu tổng `flow_count`. Airflow gọi job sau khi Silver sẵn sàng; Dashboard mặc định chọn run Gold hoàn chỉnh mới nhất. Cách chạy và schema: [handoff Batch tuần 3](docs/batch_week3_handoff.md).
 - **Streaming.** Run chính `run-20261215-025200`: replay 200.000 flow từ Silver, có `valid/`, `quarantine/`, metrics và aggregates, đối chiếu 12/12 đạt. [Thư mục run chính](data/streaming/runs/run-20261215-025200/). Các run benchmark và thử restart chỉ có metrics; phân biệt bằng cột `run_purpose` trong `reports/streaming_metrics.csv`. Kịch bản demo: [docs/streaming_demo.md](docs/streaming_demo.md).
 - **Dữ liệu Raw và các run mới.** Tải BigFlow-NIDS V2 vào `data/raw/bigflow/` theo hướng dẫn cài đặt bên dưới. Giữ dữ liệu Raw, tập replay và đầu ra các lần chạy mới trên máy. Để tạo lại Silver mẫu bằng script Batch tuần 1, cần đủ 67 tệp Parquet Raw.
 
@@ -62,6 +63,7 @@ Dùng khi máy không cài được Docker (ví dụ máy công ty không có qu
    bash scripts/get_bigflow_sample.sh   # tải dataset, giữ lại part_0, part_1, part_10 (~10 phút)
    docker compose up -d --build         # dựng Kafka + Jupyter/Spark (~5-10 phút lần đầu)
    ```
+   Để chạy **Batch đủ 67 file**, dùng `bash scripts/get_bigflow_sample.sh --all` thay cho lệnh tải mẫu. Sau đó khởi động riêng Spark bằng `docker compose up -d --no-deps jupyter` để không bật Kafka; chạy preflight và full command trong [handoff Batch tuần 3](docs/batch_week3_handoff.md).
 3. Mở tab **PORTS**, bấm biểu tượng quả địa cầu ở dòng **8888 (JupyterLab)** để mở Jupyter.
 4. **Dùng xong thì dừng codespace** (github.com/codespaces → ... → Stop codespace) để không tốn giờ miễn phí. Codespace tự dừng sau 30 phút không dùng; dữ liệu vẫn còn khi mở lại.
 

@@ -8,10 +8,10 @@ Streamlit dashboard **chỉ đọc** kết quả của Batch, Streaming và Dete
 |---|---|---|
 | Streaming Health | `reports/streaming_metrics.csv`; `reports/week*/reconciliation_<run>.csv`, `flow_counts_<run>.csv`, `restart_test_<run>.csv`, `silver_lineage_<run>.csv` (chỉ run replay từ Silver), `run_<run>.json`; `reports/figures/streaming_<run>.png`; tuỳ chọn `data/streaming/runs/<run>/metrics/batch_*.json` | Dữ liệu thật (3 run). Batch metrics: chưa kết nối |
 | Detection | `notebooks/detection/baseline_config.json` (đối chiếu SHA256 với `split_v1.json`) | Dữ liệu thật: baseline v1, **Research POC – Validation-tuned – Not deployed** |
-| Traffic Overview | Gold `data/gold/{label_summary,flow_counts_by_hour,protocol_port_summary}/` | Chưa kết nối (chờ hợp đồng C3) |
-| Attack Analytics | Gold (toàn dataset) hoặc `data/streaming/runs/<run>/aggregates/stream_flow_counts_by_event_time/` (chỉ tập replay) | Chưa kết nối |
+| Traffic Overview | Gold `data/gold/run_id=<id>/{label_summary,flow_counts_by_hour,protocol_port_summary}/` | Adapter chọn run mới nhất có `_SUCCESS` và đủ ba bảng; có thể ghim bằng `CTA_GOLD_DIR` |
+| Attack Analytics | Gold (toàn dataset) hoặc `data/streaming/runs/<run>/aggregates/stream_flow_counts_by_event_time/` (chỉ tập replay) | Gold đọc từ run hoàn chỉnh mới nhất; Streaming theo run được chọn |
 
-Khoá nhóm Gold trong `data/gold.py` đã chốt (C3, 02/12); tên cột giờ `hour_utc` còn là giả định (docs/INTEGRATION_CONTRACTS.md §3.2). Nếu Gold thật khác, trang báo "Schema không khớp" kèm danh sách cột thực tế, không tự ánh xạ cột. Nguồn thiếu, rỗng hay lỗi đều hiển thị trạng thái tương ứng; dashboard không tự điền số.
+Khoá nhóm và schema Gold được job `src/batch/gold.py` triển khai theo C3; `hour_utc` là timestamp đầu giờ UTC. Nếu Gold khác schema, trang báo "Schema không khớp" kèm danh sách cột thực tế, không tự ánh xạ cột. Nguồn thiếu, rỗng hay lỗi đều hiển thị trạng thái tương ứng; dashboard không tự điền số.
 
 ## Cài đặt (macOS / Python 3.9+)
 
