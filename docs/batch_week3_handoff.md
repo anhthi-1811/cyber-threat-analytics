@@ -20,11 +20,14 @@ Trong container Spark của repo, lệnh mẫu:
 source /usr/local/bin/before-notebook.d/10spark-config.sh
 export SPARK_LOCAL_IP=127.0.0.1
 export PYSPARK_SUBMIT_ARGS='--master local[2] --driver-memory 1g pyspark-shell'
+RUN_ID="gold-dev-$(date -u +%Y%m%dT%H%M%S)"
 python -m src.batch.gold \
   --input data/batch/week2/dev-v2/silver \
-  --output data/gold/run_id=gold-dev-v1 \
-  --run-id gold-dev-v1
+  --output "data/gold/run_id=$RUN_ID" \
+  --run-id "$RUN_ID"
 ```
+
+Mỗi lần chạy cần `RUN_ID` mới; job từ chối ghi đè run đã tồn tại. Các thư mục thực thi dưới `data/` là dữ liệu local/Codespaces và không được chia sẻ bằng Git; handoff ghi lại số liệu nghiệm thu và đường dẫn để kiểm tra trong Codespace.
 
 Airflow DAG gọi cùng job sau bước `check_silver_ready`, với output `data/gold/run_id=af-<ts_nodash>/`. Dashboard mặc định đọc `data/gold/` và chọn run mới nhất có `_SUCCESS`, manifest cùng đủ ba bảng. Có thể đặt `CTA_GOLD_DIR` trỏ trực tiếp đến một run cụ thể để ghim phiên bản.
 
@@ -44,7 +47,7 @@ Trước khi publish, job kiểm tra cột đầu vào cần thiết, đếm Sil
 
 Tổng kích thước ba thư mục bảng theo manifest là 11.991 bytes; run folder chiếm 64 KiB theo `du`. Runtime đo trong job là **11,031 giây** (gồm đọc/đếm Silver, aggregate, ghi và readback; không gồm khởi động Spark session/container). Run có `_SUCCESS`. Dashboard Gold adapter đọc được cả ba bảng với trạng thái `ok` và số dòng nhóm tương ứng như trên.
 
-Đây là phép đo trên fixture nhỏ, không phải benchmark full. Trước khi xử lý đủ 67 file cần Silver full sẵn sàng và đủ disk headroom; dùng tuần 2 làm mốc lập kế hoạch (ít nhất 20 GiB trống cho full Batch, Kafka tắt). Thời gian Gold trên full chưa được đo, nên ghi nhận như phần benchmark tiếp theo thay vì ngoại suy từ 20.000 dòng.
+Đây là phép đo trên fixture nhỏ, không phải benchmark full; không dùng để ngoại suy thời gian hoặc kích thước Gold trên full. Kết quả full thực tế được ghi ở các phần sau.
 
 ### Kết quả trên Silver đầy đủ hai file đại diện
 
@@ -70,57 +73,88 @@ Runtime Gold là **14,338 giây**, tổng kích thước ba thư mục bảng th
 
 Tổng thời gian ghi đo được là **3,129 giây**. Đây là thời gian ghi trên một run 2 triệu dòng trong môi trường local; không dùng để dự đoán thời gian full. Dashboard adapter tiếp tục chọn run có `created_at_utc` mới nhất, đọc được 19, 223 và 101.842 nhóm tương ứng, mỗi bảng có tổng `flow_count` 2.000.000.
 
-### Quyết định về Batch đủ 67 file
+### Quyết định và kết quả Batch đủ 67 file
 
-**Không chạy 67 file trên WSL hiện tại; chạy trên Codespaces của repo (4 CPU, 16 GB RAM, 32 GB storage) sau khi preflight đạt.** WSL hiện có khoảng 5,8 GiB RAM tổng và 3,0 GiB khả dụng; dung lượng đĩa 941 GiB thì đủ, nhưng RAM full chưa được chứng minh an toàn. Ngưỡng lập kế hoạch theo handoff tuần 2 là ít nhất 20 GiB trống trước khi chạy, dừng nếu còn dưới 8 GiB.
+**Quyết định:** chạy full trên Codespaces 4 CPU, 16 GB RAM, 32 GB storage; không chạy full trên WSL. Raw được đặt tại `data/raw/bigflow/` và không commit lên Git.
 
-### Cách thực hiện quyết định
+Preflight đầu tiên trên filesystem workspace bị thiếu khoảng 0,81 GiB so với ngưỡng 20 GiB: còn 20.601.446.400 bytes, yêu cầu 21.474.836.480 bytes. `/tmp` của Codespace nằm trên filesystem riêng 118 GB, còn khoảng 109 GB trống. Vì vậy đã chạy bằng container Spark tạm, mount repo tại `/home/jovyan/work` và `/tmp/cta-batch-full` tại `/scratch`; chỉ container Spark/Jupyter chạy, không có Kafka hay replay Streaming đồng thời trong Codespace. Preflight trên `/scratch` đạt với 116.505.858.048 bytes trống.
 
-1. **Job full:** `src/batch/week2.py` hiện có `--scope full`. Job kiểm kê footer/schema của đúng 67 file (66.935.021 dòng), đánh số `_source_row` bằng PyArrow, rồi xử lý lần lượt từng file: Bronze theo nhóm kiểu rate → đọc lại Bronze → Silver và quarantine. Job không union/cache cả 67 file cùng lúc. Output được staging rồi publish atomically; trước khi publish kiểm tra footer đầu ra, tổng Bronze = Silver + quarantine và manifest. Lệnh mặc định `--scope dev` và DAG vẫn dùng hai file đại diện.
-2. **Pilot đã chạy:** nhánh xử lý tuần tự chạy thành công trên `merged_part_0` và `merged_part_10` (2.000.000 dòng): Bronze 2.000.000, Silver 2.000.000, quarantine 0; Gold tạo tiếp từ Silver pilot và ba tổng `flow_count` đều bằng 2.000.000. Output Batch pilot là `data/batch/week3/run_id=full-pilot-two-files-v1/`; output Gold là `data/gold/run_id=gold-full-pilot-two-files-v1/`. Runtime Batch pilot là 81,878 giây với `local[2]`, driver `1g`; đây là run hai file trên nhánh code tuần tự, chưa phải benchmark 67 file. Kiểm kê đầy đủ trước pilot đã xác nhận 67 file, 66.935.021 dòng, 14 file nhóm `bigint` và 53 nhóm `double`.
-3. **Chuẩn bị Codespaces:** cập nhật/push nhánh chứa code này lên GitHub rồi tạo Codespace từ nhánh đó. Dataset Raw bị `.gitignore`; Codespace mới không tự có dữ liệu Raw ở WSL. Tại root repo trong Codespace, chạy `bash scripts/get_bigflow_sample.sh --all` để tải archive có checksum, giải nén đủ 67 file vào `data/raw/bigflow/` và xóa archive sau khi giải nén. Dữ liệu được giữ trong Codespace, không commit lên Git.
-4. **Preflight trong container:** từ Terminal Codespaces, build và bật riêng Jupyter/Spark, không bật Kafka, rồi vào container:
+Full run hoàn tất ngày 18/12/2026 bằng Spark 3.5.3, `local[2]`, driver `1g`, run ID `full-20261218`. Output cuối được lưu tại `data/batch/week3/full-runs/run_id=full-20261218/` (ban đầu ghi trên `/scratch`, sau đó copy vào repo). Kết quả manifest và Parquet footer:
 
-   ```bash
-   docker compose up -d --no-deps --build jupyter
-   docker compose ps
-   docker exec -it -w /home/jovyan/work cta-jupyter bash
-   ```
+| Kiểm tra | Kết quả |
+|---|---:|
+| Raw files | 67 |
+| Raw rows | 66.935.021 |
+| Schema groups | 14 file `bigint`, 53 file `double` |
+| Bronze rows | 66.935.021 |
+| Silver rows | 66.935.021 |
+| Quarantine rows | 0 |
+| Parquet footer Bronze / Silver / quarantine | 66.935.021 / 66.935.021 / 0 |
 
-   Trong shell container chạy lệnh chỉ đọc dưới đây. Chỉ tiếp tục nếu thấy 67 file, 66.935.021 dòng, đủ nhóm schema và ít nhất 20 GiB trống:
+Run có `_SUCCESS`; output chiếm khoảng 6,2 GB. Sau khi copy vào workspace, `df` báo còn khoảng 14 GB trống. Tổng Bronze = Silver + quarantine.
 
-   ```bash
-   source /usr/local/bin/before-notebook.d/10spark-config.sh
-   python -m src.batch.week2 \
-     --scope full --preflight-only \
-     --input data/raw/bigflow \
-     --output data/batch/week3/full-runs/run_id=full-20261217 \
-     --run-id full-20261217
-   ```
+Nếu cần chạy lại full, dùng thư mục `/tmp` riêng của Codespace làm scratch (filesystem workspace không đạt ngưỡng preflight 20 GiB). Raw 67 file phải còn trong `data/raw/bigflow/`; nếu image Spark chưa có, build riêng service Jupyter bằng `docker compose build jupyter` (không khởi động Kafka). Trên host Codespaces, khởi chạy container tạm với image:
 
-5. **Full run:** nếu preflight đạt, Kafka vẫn tắt. Chạy với `local[2]`, driver `1g`, `SPARK_LOCAL_DIRS` trên filesystem repo và output/run ID mới:
+```bash
+mkdir -p /tmp/cta-batch-rerun
+docker run --rm -it --name cta-batch-rerun \
+  -v "$PWD:/home/jovyan/work" \
+  -v /tmp/cta-batch-rerun:/scratch \
+  -w /home/jovyan/work \
+  --entrypoint bash \
+  cta-jupyter-spark:3.5.3
+```
 
-   ```bash
-   export SPARK_LOCAL_IP=127.0.0.1
-   export SPARK_LOCAL_DIRS=/home/jovyan/work/data/batch/week3/_spark_local
-   export PYSPARK_SUBMIT_ARGS='--master local[2] --driver-memory 1g pyspark-shell'
-   python -m src.batch.week2 \
-     --scope full \
-     --input data/raw/bigflow \
-     --output data/batch/week3/full-runs/run_id=full-20261217 \
-     --run-id full-20261217
-   ```
+Trong container, đặt scratch cho Spark, chạy preflight và chỉ chạy full nếu trạng thái là `preflight_ok`:
 
-   Theo dõi `docker stats` và `df -h`; dừng nếu disk còn dưới 8 GiB, RAM sát giới hạn kéo dài, swap tăng liên tục hoặc Spark báo lỗi bộ nhớ.
-6. **Nghiệm thu:** kiểm `manifest.json`, `_SUCCESS`, inventory 67 file/66.935.021 dòng, Bronze footer = 66.935.021, Silver + quarantine = Bronze. Sau đó chạy Gold từ Silver full:
+```bash
+source /usr/local/bin/before-notebook.d/10spark-config.sh
+export SPARK_LOCAL_IP=127.0.0.1
+mkdir -p /scratch/spark_local
+export SPARK_LOCAL_DIRS=/scratch/spark_local
+export PYSPARK_SUBMIT_ARGS='--master local[2] --driver-memory 1g pyspark-shell'
+RUN_ID="full-rerun-$(date -u +%Y%m%dT%H%M%S)"
+python -m src.batch.week2 \
+  --scope full --preflight-only \
+  --input data/raw/bigflow \
+  --output "/scratch/batch/week3/full-runs/run_id=$RUN_ID" \
+  --run-id "$RUN_ID"
+# Chỉ tiếp tục nếu preflight trả về preflight_ok:
+python -m src.batch.week2 \
+  --scope full \
+  --input data/raw/bigflow \
+  --output "/scratch/batch/week3/full-runs/run_id=$RUN_ID" \
+  --run-id "$RUN_ID"
+```
 
-   ```bash
-   python -m src.batch.gold \
-     --input data/batch/week3/full-runs/run_id=full-20261217/silver \
-     --output data/gold/run_id=gold-full-20261217 \
-     --run-id gold-full-20261217
-   ```
+Sau khi hoàn tất, output mới nằm trên `/tmp/cta-batch-rerun/batch/week3/full-runs/run_id=<id>/`; chỉ copy vào workspace nếu còn đủ disk. Scratch không thay thế bản nghiệm thu đã lưu dưới `data/batch/week3/full-runs/run_id=full-20261218/`. Không commit Raw hay output Parquet lên Git. Mỗi lượt phải dùng run ID mới.
 
-   Xác nhận tổng `flow_count` của cả ba bảng bằng `silver_rows` trong manifest Batch; Dashboard adapter phải đọc run Gold và hiển thị đúng tổng.
+### Gold trên Silver full và Dashboard
 
-**Khi chạy được:** sau khi code full này có trên nhánh GitHub của Codespace, đủ Raw 67 file được tải lên đó và preflight xác nhận ít nhất 20 GiB trống. Pilot tuần tự hai file đã chạy; full 67 file chưa chạy. Codespace cấu hình 32 GB storage nhưng dung lượng trống sau khi tạo container, checkout và tải dữ liệu phải được đo bằng preflight, không giả định là đủ.
+Gold full được tạo tại `data/gold/run_id=gold-full-20261218/`; manifest có `_SUCCESS`, `input_rows=66.935.021`, timezone UTC. Cả ba bảng đều đối chiếu bằng Silver:
+
+| Bảng | Số nhóm | Tổng `flow_count` |
+|---|---:|---:|
+| `label_summary` | 32 | 66.935.021 |
+| `flow_counts_by_hour` | 514 | 66.935.021 |
+| `protocol_port_summary` | 184.383 | 66.935.021 |
+
+Dashboard adapter đọc cả ba bảng với trạng thái `ok`. Trang Traffic Overview hiển thị 66.935.021 flow, gồm 36.596.560 Benign và 30.338.461 Attack (45,3%); tổng hai nhãn bằng tổng flow. Run Gold full chiếm khoảng 1,2 MB.
+
+### Nghiệm thu DAG → Gold → Dashboard
+
+Airflow 2.10.5 chạy trong container tạm có Docker socket; DAG `cta_batch_pipeline` được test ngày 18/12/2026 với `raw_dir=data/raw/bigflow`. Run ID Airflow là `manual__2026-12-18T12:00:00+00:00`; logical date được đặt sau giờ chạy thực tế nên log có `run_duration` âm, không ảnh hưởng trạng thái task.
+
+Tất cả task `check_raw_inventory`, `bronze_silver_build`, `check_silver_ready`, `gold_build`, `detection` và `record_pipeline_run` đều `success`; không task nào bị skip. DAG dùng chế độ dev mặc định: 10.000 dòng từ mỗi file `merged_part_0.parquet` và `merged_part_10.parquet`. Batch cho 20.000 Bronze = 20.000 Silver + 0 quarantine. Gold run `data/gold/run_id=af-20261218T120000/` có các tổng `flow_count` đều bằng 20.000; lần lượt có 3, 4 và 1.601 nhóm.
+
+Dashboard mặc định chọn run Gold mới nhất. Sau khi tải lại trang Traffic Overview, giao diện chuyển sang run DAG dev và hiển thị tổng 20.000, Benign 7.937, Attack 12.063 (60,3%). Như vậy luồng tích hợp DAG → Gold → Dashboard đã được xác nhận trên dev; kết quả Gold full riêng vẫn được giữ nguyên để đối chiếu và trình bày.
+
+Để chạy lại DAG dev trong cùng Codespace, Airflow runner cần thấy Docker socket và container `cta-jupyter` phải healthy. Trong runner Airflow 2.10.5, chọn logical date mới và dùng Raw path `data/raw/bigflow`:
+
+```bash
+RUN_AT="$(date -u +%Y-%m-%dT%H:%M:%S+00:00)"
+airflow dags test cta_batch_pipeline "$RUN_AT" \
+  -c '{"raw_dir":"data/raw/bigflow"}'
+```
+
+DAG lấy 10.000 dòng/file theo mặc định, không chạy full 67 file. Mỗi lượt tạo run ID mới. Dashboard tự chọn run Gold mới nhất; để ghim lại full, đặt `CTA_GOLD_DIR=data/gold/run_id=gold-full-20261218` khi khởi chạy Dashboard.

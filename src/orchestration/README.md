@@ -10,7 +10,7 @@ check_raw_inventory -> bronze_silver_build -> check_silver_ready -> detection --
 | Task | Trạng thái | Làm gì |
 |---|---|---|
 | `check_raw_inventory` | thật | Chỉ đọc footer: 67 file, 66.935.021 dòng, nhóm kiểu rate |
-| `bronze_silver_build` | thật (DAG dùng dev 2 file) | Job `src/batch/week2.py`: Raw → Bronze → Silver + quarantine. DAG dùng `--scope dev` trong container Spark 3.5.3 (`local[2]`, driver 1g); output riêng theo run ID, kiểm `_SUCCESS`, không retry. `silver_build_mode=skip` dùng `silver_dir`. Job cũng có `--scope full` để chạy tuần tự 67 file bằng lệnh riêng, có preflight disk/schema và kiểm tổng footer; chưa chạy full. |
+| `bronze_silver_build` | thật (DAG dùng dev 2 file) | Job `src/batch/week2.py`: Raw → Bronze → Silver + quarantine. DAG dùng `--scope dev` trong container Spark 3.5.3 (`local[2]`, driver 1g); output riêng theo run ID, kiểm `_SUCCESS`, không retry. `silver_build_mode=skip` dùng `silver_dir`. Job có `--scope full` chạy tuần tự 67 file; full đã hoàn tất riêng ngày 18/12/2026, không chạy qua DAG. |
 | `gold_build` | thật | Job `src/batch/gold.py` đọc Silver, ghi ba bảng vào `data/gold/run_id=af-<ts_nodash>/`, kiểm tra từng tổng `flow_count` bằng số dòng Silver, Parquet readback, manifest và `_SUCCESS`. Chạy trong container Spark 3.5.3; không retry |
 | `check_silver_ready` | thật | Silver (output của `bronze_silver_build`, hoặc `silver_dir` khi skip) có Parquet, đúng schema hợp đồng, `_SUCCESS` (luôn bắt buộc với Silver vừa build) |
 | `detection` | thật | `python -m detection --if-exists verify`, `run_id = af-<ts_nodash>`, `processed_at = ts` (UTC); retry 1 lần, không ghi đè |
@@ -66,5 +66,5 @@ Tham số đường dẫn bị giới hạn bởi regex `^[A-Za-z0-9_./-]+$` đ�
 
 ## Khi Batch giao job mới
 
-- **Full 67 file:** job `src/batch/week2.py --scope full` đã có, xử lý tuần tự từng file và yêu cầu tối thiểu 20 GiB trống. Đã preflight 67 file và pilot hai file trên nhánh tuần tự; full chưa chạy. Cách mở Codespaces, tải Raw, preflight và chạy xem [handoff Batch tuần 3](../../docs/batch_week3_handoff.md). DAG hiện vẫn chọn dev; không trigger DAG với 67 file cho tới khi có lịch/resource review riêng.
+- **Full 67 file:** đã chạy riêng bằng `src/batch/week2.py --scope full`, xử lý tuần tự từng file. Cần ít nhất 20 GiB trống tại filesystem Spark; ở Codespaces, workspace không đủ ngưỡng nên dùng scratch `/tmp` riêng. Kết quả và số liệu xem [handoff Batch tuần 3](../../docs/batch_week3_handoff.md). DAG vẫn mặc định chạy dev, không chạy full.
 - **Gold:** đã triển khai. Xem [handoff Batch tuần 3](../../docs/batch_week3_handoff.md) để biết schema, command và cấu trúc đầu ra.
