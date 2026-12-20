@@ -1,6 +1,6 @@
 # Quyết định kỹ thuật: Detection / Airflow / Dashboard
 
-Người phụ trách: Thành viên 3 · Cập nhật: 2026-12-11
+Người phụ trách: Thành viên 3 · Cập nhật: 2026-12-20
 
 Trạng thái: **đã chốt** (nhóm hoặc kế hoạch đã thống nhất) · **đề xuất** (TV3 đề xuất, chờ nhóm) · **thay thế** (bị quyết định sau thay thế).
 
@@ -22,6 +22,7 @@ Trạng thái: **đã chốt** (nhóm hoặc kế hoạch đã thống nhất) �
 | D14 | Airflow chạy trên máy, gọi job Spark bằng `docker exec` vào container `cta-jupyter` (Spark 3.5.3); không thêm service vào `docker-compose.yml` | đã áp dụng (TV3, 08/12/2026); chờ nhóm biết |
 | D15 | Khung Detection v2: mốc validation suy ra từ timestamp rồi đóng băng (`split_v2.json`); tiêu chí D13 nằm trong `protocol_v2.json`; `select` từ chối chạy khi tiêu chí chưa `locked` | split đã đóng băng (TV3, 09/12/2026) trên Silver tuần 2; thành phần nhãn Train/Validation đã ghi (10/12); `select` đã chạy một lần 11/12 (D16) |
 | D16 | Detection v2 cho kết quả âm ở mức chính: không chọn rule, không nới tiêu chí, không làm v3/v4; Test giữ đóng; chuyển sang tích hợp | ✅ ghi nhận (TV3, 11/12/2026) |
+| D17 | Dashboard mặc định hiển thị run Gold đủ 67 file mới nhất, không phải run mới nhất; luôn ghi run ID và phạm vi | ✅ áp dụng (TV3, 20/12/2026) |
 
 ---
 
@@ -167,5 +168,10 @@ Trạng thái: **đã chốt** (nhóm hoặc kế hoạch đã thống nhất) �
 - **Quyết định:** báo kết quả âm. Không chọn rule, không dùng mức phụ để "cứu", không nới FPR lên 1,17% hay 2% sau khi xem số, không tạo v3/v4. Test giữ đóng vì không có rule được chọn để đánh giá.
 - **Lý do:** đúng D13 (chốt trước, không fallback). Recall của các rule tốt nhất gần như chỉ đến từ nhãn chưa có trong Train (`injection`); nhãn đã học (`scanning`, `DoS`) gần như không bắt được, nên dù nới tiêu chí cũng không thành detector học được từ Train.
 - **Giới hạn:** kết quả trên Silver dev 2/67 file, 3 họ giả thuyết H1–H3, tối đa 3 điều kiện/rule, 11 feature. Không chứng minh mọi per-flow rule hay mọi phương pháp ML đều thất bại.
-- **Bước tiếp:** trọng tâm chuyển sang tích hợp Big Data (Gold → Dashboard, Airflow, chạy full). [P] Trang Detection của Dashboard (đã có cảnh báo "kết quả nghiên cứu, không phải detector đang chạy") thêm kết quả v2: âm ở mức chính, kèm bảng mức phụ.
+- **Bước tiếp:** trọng tâm chuyển sang tích hợp Big Data (Gold → Dashboard, Airflow, chạy full). Trang Detection của Dashboard đã có tab v2 (20/12): âm ở mức chính, kèm bảng mức phụ; đọc bản sao nguyên văn ở `notebooks/detection/v2_select_20261211/`.
 
+### D17. Dashboard mặc định chọn run Gold đủ 67 file
+- **Vấn đề [F]:** chọn "run mới nhất" thì mỗi lần DAG dev chạy sau run full, Traffic Overview tụt từ 66.935.021 xuống 20.000 flow trong khi trang vẫn ghi "toàn dataset".
+- **Quyết định:** run có `input_rows` = 66.935.021 (manifest) đứng trước, sau đó mới xét `created_at_utc`. Người xem đổi run được; trang luôn ghi run ID, số flow, đường dẫn, và cảnh báo khi run chỉ là một phần dataset. Dashboard cũng báo nếu tổng `flow_count` khác `input_rows`.
+- **Giới hạn:** "đủ dataset" được nhận biết bằng số dòng Silver. Nếu sau này Silver full có dòng quarantine thì phải sửa hằng số này.
+- **Ground truth theo giờ:** Gold full có `flow_counts_by_hour` theo `Label`, gồm cả khoảng thời gian Test. Bảng này chỉ để hiển thị; không dùng để chọn rule, ngưỡng hay split (`select` v2 đã chạy xong ngày 11/12, trước khi có Gold full).
