@@ -19,7 +19,18 @@ ATTACK = "#f47230"
 NEUTRAL = "#9c9c9c"
 SELECTED = "#6a4ce2"  # slot 7 (violet): đánh dấu rule được chọn, đọc được trên nền sáng và tối
 SEQ_LOW, SEQ_HIGH = "#cce3fd", "#1757ac"
+UTC_LABEL = "Giờ (UTC)"
 LABEL_SCALE = alt.Scale(domain=["Benign (Label=0)", "Attack (Label=1)"], range=[BENIGN, ATTACK])
+
+
+def _utc_x(time_col: str) -> alt.X:
+    """Trục thời gian UTC. Mặc định Vega vẽ theo múi giờ của trình duyệt, nên phải đặt scale utc."""
+    return alt.X(f"{time_col}:T", title="Thời gian (UTC)", scale=alt.Scale(type="utc"),
+                 axis=alt.Axis(format="%Y-%m-%d %H:%M", labelOverlap=True, tickCount=8))
+
+
+def _with_utc_text(df: pd.DataFrame, time_col: str) -> pd.DataFrame:
+    return df.assign(**{UTC_LABEL: pd.to_datetime(df[time_col], utc=True).dt.strftime("%Y-%m-%d %H:%M")})
 
 
 def label_name(series: pd.Series) -> pd.Series:
@@ -34,11 +45,13 @@ def bar_by_category(df: pd.DataFrame, cat: str, value: str, *, title: str, value
     base = alt.Chart(df).encode(
         y=alt.Y(f"{cat}:N", sort=order, title=None, scale=alt.Scale(paddingInner=0.35),
                 axis=alt.Axis(labelLimit=260, labelOverlap=False)),
-        x=alt.X(f"{value}:Q", title=value_title, axis=alt.Axis(format=fmt, grid=True)),
+        x=alt.X(f"{value}:Q", title=value_title, axis=alt.Axis(format=fmt, grid=True, labelOverlap=True),
+                # chừa chỗ bên phải cho nhãn giá trị, nếu không nhãn của thanh dài nhất bị cắt
+                scale=alt.Scale(domain=[0, float(df[value].max()) * 1.25 or 1])),
         tooltip=[alt.Tooltip(f"{cat}:N"), alt.Tooltip(f"{value}:Q", format=fmt)] + (tooltip_extra or []),
     )
     bars = base.mark_bar(color=color, cornerRadiusEnd=4)
-    labels = base.mark_text(align="left", dx=4).encode(text=alt.Text(f"{value}:Q", format=fmt))
+    labels = base.mark_text(align="left", dx=4, color=NEUTRAL).encode(text=alt.Text(f"{value}:Q", format=fmt))
     return (bars + labels).properties(height=max(100, 48 * df[cat].nunique()), usermeta={"title": title})
 
 
@@ -106,17 +119,17 @@ def runs_bar(df: pd.DataFrame, value: str, *, title: str, value_title: str, fmt:
 
 
 def label_time_series(df: pd.DataFrame, time_col: str, value: str, *, title: str, y_title: str) -> alt.Chart:
-    data = df.copy()
+    data = _with_utc_text(df, time_col)
     data["Nhãn"] = label_name(data["Label"])
     hover = alt.selection_point(fields=[time_col], nearest=True, on="pointerover", empty=False)
-    base = alt.Chart(data).encode(x=alt.X(f"{time_col}:T", title="Thời gian (UTC)", axis=alt.Axis(format="%Y-%m-%d %H:%M")))
+    base = alt.Chart(data).encode(x=_utc_x(time_col))
     lines = base.mark_line(strokeWidth=2).encode(
         y=alt.Y(f"{value}:Q", title=y_title, axis=alt.Axis(format=",.0f")),
         color=alt.Color("Nhãn:N", scale=LABEL_SCALE, legend=alt.Legend(orient="top", title=None)))
     points = base.mark_circle(size=64).encode(
         y=f"{value}:Q", color=alt.Color("Nhãn:N", scale=LABEL_SCALE, legend=None),
         opacity=alt.condition(hover, alt.value(1), alt.value(0)),
-        tooltip=[alt.Tooltip(f"{time_col}:T", format="%Y-%m-%d %H:%M UTC"), "Nhãn:N",
+        tooltip=[f"{UTC_LABEL}:N", "Nhãn:N",
                  alt.Tooltip(f"{value}:Q", format=",.0f")]).add_params(hover)
     rule = base.mark_rule(color="#9c9c9c").encode(opacity=alt.condition(hover, alt.value(0.6), alt.value(0))).transform_filter(hover)
     return (lines + points + rule).properties(height=300, usermeta={"title": title})
@@ -125,10 +138,10 @@ def label_time_series(df: pd.DataFrame, time_col: str, value: str, *, title: str
 def single_time_series(df: pd.DataFrame, time_col: str, value: str, *, title: str, y_title: str,
                        color: str = ATTACK) -> alt.Chart:
     hover = alt.selection_point(fields=[time_col], nearest=True, on="pointerover", empty=False)
-    base = alt.Chart(df).encode(x=alt.X(f"{time_col}:T", title="Thời gian (UTC)", axis=alt.Axis(format="%Y-%m-%d %H:%M")))
+    base = alt.Chart(_with_utc_text(df, time_col)).encode(x=_utc_x(time_col))
     line = base.mark_line(strokeWidth=2, color=color).encode(y=alt.Y(f"{value}:Q", title=y_title, axis=alt.Axis(format=",.0f")))
     pts = base.mark_circle(size=64, color=color).encode(
         y=f"{value}:Q", opacity=alt.condition(hover, alt.value(1), alt.value(0)),
-        tooltip=[alt.Tooltip(f"{time_col}:T", format="%Y-%m-%d %H:%M UTC"), alt.Tooltip(f"{value}:Q", format=",.0f")]
+        tooltip=[f"{UTC_LABEL}:N", alt.Tooltip(f"{value}:Q", format=",.0f")]
     ).add_params(hover)
     return (line + pts).properties(height=280, usermeta={"title": title})

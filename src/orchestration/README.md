@@ -16,7 +16,7 @@ check_raw_inventory -> bronze_silver_build -> check_silver_ready -> detection --
 | `detection` | thật | `python -m detection --if-exists verify`, `run_id = af-<ts_nodash>`, `processed_at = ts` (UTC); retry 1 lần, không ghi đè |
 | `record_pipeline_run` | thật | Ghi `data/pipeline/runs/<run_id>.json`, kèm số dòng Bronze/Silver/quarantine và số dòng/tổng flow_count/dung lượng Gold từ manifest. Có task lỗi thì đánh dấu lượt chạy **failed** |
 
-Job `src/batch/week2.py` và `src/batch/gold.py` đều nằm trong working tree. Gold ghi riêng từng run; dashboard đọc run mới nhất hoàn chỉnh dưới `data/gold/` hoặc có thể ghim một run qua `CTA_GOLD_DIR`.
+Job `src/batch/week2.py` và `src/batch/gold.py` đều nằm trong working tree. Gold ghi riêng từng run; dashboard mặc định đọc run đủ 67 file mới nhất dưới `data/gold/` (chưa có thì run mới nhất; D17) hoặc có thể ghim một run qua `CTA_GOLD_DIR`.
 
 Ngoài phạm vi: Streaming/Kafka (query riêng), lịch chạy (`schedule=None`, chạy thủ công).
 

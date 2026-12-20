@@ -1,20 +1,21 @@
-"""Trang 3: Traffic Overview. Đọc Gold qua adapter; khi chưa có Gold thì chỉ báo trạng thái."""
+"""Trang 3: Traffic Overview. Đọc một run Gold qua adapter; khi chưa có Gold thì chỉ báo trạng thái."""
 from __future__ import annotations
 
 import pandas as pd
 import streamlit as st
 
 from ..config import DashboardConfig
-from ..data.gold import GOLD_TABLES, SCHEMA_STATUS
+from ..data.gold import GOLD_TABLES, SCHEMA_STATUS, flows_by_protocol
 from ..ui import cache, charts
 from ..ui import components as ui
+from ..ui import gold_run, periods
 
-BLOCKER = "Batch giao Gold (C3: schema, khóa nhóm, công thức flow_count) từ Silver"
+BLOCKER = "chép một run Gold của Batch vào `data/gold/run_id=<id>/` (Gold không nằm trong Git)"
 
 
-def gold_status_table(cfg: DashboardConfig, tables: dict) -> None:
-    rows = [{"Bảng": key, "Trạng thái": ui.STATUS_UI[res.status][0], "Đường dẫn": cfg.display_path(cfg.gold_dir / key),
-             "Cột cần có (nháp)": ", ".join(GOLD_TABLES[key].required), "Ghi chú": res.message}
+def gold_status_table(cfg: DashboardConfig, tables: dict, root) -> None:
+    rows = [{"Bảng": key, "Trạng thái": ui.STATUS_UI[res.status][0], "Đường dẫn": cfg.display_path(root / key),
+             "Cột cần có": ", ".join(GOLD_TABLES[key].required), "Ghi chú": res.message}
             for key, res in tables.items()]
     st.dataframe(pd.DataFrame(rows), hide_index=True)
     st.caption(f"Schema: {SCHEMA_STATUS}. Khi Gold khác schema này, trang báo lỗi schema thay vì tự ánh xạ cột.")
@@ -22,17 +23,19 @@ def gold_status_table(cfg: DashboardConfig, tables: dict) -> None:
 
 def render(cfg: DashboardConfig) -> None:
     ui.page_header("Traffic Overview",
-                   "Tổng quan lưu lượng toàn dataset từ Gold (Batch). Thời gian: UTC.")
-    tables = cache.gold_tables(cfg)
+                   "Tổng quan lưu lượng từ Gold (Batch). Thời gian: UTC.")
+    run = gold_run.pick(cfg)
+    tables = cache.gold_tables(cfg, run)
+    root = run.path if run else cfg.gold_dir
     if not any(r.ok for r in tables.values()):
         st.info(f"**Chưa kết nối Gold.** Trang này không hiển thị số liệu cho tới khi có bảng Gold thật. "
                 f"Đang chờ: {BLOCKER}.", icon=":material/link_off:")
-        gold_status_table(cfg, tables)
+        gold_status_table(cfg, tables, root)
         return
     for res in tables.values():
         ui.show_warnings(res)
     with st.expander("Trạng thái nguồn Gold"):
-        gold_status_table(cfg, tables)
+        gold_status_table(cfg, tables, root)
 
     labels = tables["label_summary"]
     if labels.ok:
@@ -48,7 +51,7 @@ def render(cfg: DashboardConfig) -> None:
     hourly = tables["flow_counts_by_hour"]
     st.subheader("Flow theo giờ (UTC)")
     if hourly.ok:
-        df = hourly.data.dropna(subset=["hour_utc"])
+        df = periods.pick_period(hourly.data.dropna(subset=["hour_utc"]), "hour_utc", "flow_count", "traffic_period")
         lo, hi = df.hour_utc.min().date(), df.hour_utc.max().date()
         c1, c2 = st.columns([2, 1])
         with c1:
@@ -58,7 +61,7 @@ def render(cfg: DashboardConfig) -> None:
         start, end = (rng if isinstance(rng, tuple) and len(rng) == 2 else (lo, hi))
         keep = {"Benign": 0, "Attack": 1}
         sel = df[df.hour_utc.dt.date.between(start, end) & df.Label.isin([keep[x] for x in (show or [])])]
-        agg = sel.groupby(["hour_utc", "Label"], as_index=False).flow_count.sum()
+        agg = periods.fill_hours(sel, "hour_utc", "flow_count", "Label")
         if agg.empty:
             st.info("Không có dữ liệu trong khoảng đã chọn.", icon=":material/filter_alt_off:")
         else:
@@ -73,8 +76,7 @@ def render(cfg: DashboardConfig) -> None:
     st.subheader("Protocol và cổng đích")
     if proto.ok:
         top_n = st.slider("Số cổng đích hiển thị", 5, 30, 15)
-        by_proto = proto.data.groupby("PROTOCOL", as_index=False).flow_count.sum()
-        by_proto["PROTOCOL"] = by_proto.PROTOCOL.astype("Int64").astype(str)
+        by_proto = flows_by_protocol(proto.data)
         by_port = (proto.data.groupby("L4_DST_PORT", as_index=False).flow_count.sum()
                    .nlargest(top_n, "flow_count"))
         by_port["L4_DST_PORT"] = by_port.L4_DST_PORT.astype("Int64").astype(str)

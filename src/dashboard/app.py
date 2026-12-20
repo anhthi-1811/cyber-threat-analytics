@@ -36,6 +36,7 @@ def _sidebar_sources() -> None:
                    else Status.OK if n_gold else Status.NOT_CONNECTED)
     items = [("Streaming metrics", cache.run_metrics(CFG).status, ""),
              ("Detection baseline v1", cache.baseline(CFG).status, ""),
+             ("Detection v2", cache.detection_v2(CFG).status, ""),
              ("Gold", gold_status, f" ({n_gold}/{len(gold)} bảng)"),
              ("Streaming runs dir", Status.OK if cache.local_runs(CFG) else Status.NOT_CONNECTED, "")]
     with st.sidebar.expander("Nguồn dữ liệu", expanded=False):

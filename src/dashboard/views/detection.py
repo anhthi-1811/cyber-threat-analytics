@@ -1,4 +1,4 @@
-"""Trang 2: Detection. Hiển thị baseline v1 lịch sử từ baseline_config.json (chỉ đọc).
+"""Trang 2: Detection. Hiển thị kết quả `select` v2 (Silver) và baseline v1 (POC Raw), chỉ đọc.
 
 Không tạo kết quả Detection mới, không chấm Test. Ground truth (Label) và dự đoán của rule được
 gọi tên tách biệt; không gọi Label=1 là alert.
@@ -24,9 +24,82 @@ LIMITATIONS = [
 ]
 
 
+V2_TABLE = ["id", "family", "TP", "FP", "precision", "recall", "fpr"]
+LEVEL_NAMES = {"primary": "Chính (dùng để chọn)", "secondary_1": "Phụ 1 (chỉ báo cáo)",
+               "secondary_2": "Phụ 2 (chỉ báo cáo)"}
+
+
 def render(cfg: DashboardConfig) -> None:
-    ui.page_header("Detection",
-                   "Rule-based baseline v1 trên mẫu Raw. Nguồn: notebooks/detection/baseline_config.json.")
+    ui.page_header("Detection", "Rule-based baseline theo từng flow. Kết quả nghiên cứu, không phải detector đang chạy.")
+    v2, v1 = st.tabs(["v2 · Silver (kết quả hiện tại)", "v1 · POC trên Raw (lịch sử)"])
+    with v2:
+        _render_v2(cfg)
+    with v1:
+        _render_v1(cfg)
+
+
+def _render_v2(cfg: DashboardConfig) -> None:
+    res = cache.detection_v2(cfg)
+    if not res.ok:
+        ui.source_panel(res)
+        return
+    ui.show_warnings(res)
+    d = res.data
+    raw, primary, levels = d["raw"], d["primary"], d["levels"]
+    val, comp = raw["labels"]["validation"], raw["validation_attack_composition"]
+    if raw["selected_rule_id"] is None:
+        st.warning(f"**Kết quả âm: không chọn rule nào.** {primary['n_passing']}/{raw['candidates']['generated']} "
+                   f"ứng viên đạt mức chính (FPR ≤ {primary['fpr_max']:.0%}, Recall ≥ {primary['recall_min']:.0%}). "
+                   "Tiêu chí đã khoá trước khi chạy và không nới sau khi xem số.", icon=":material/science:")
+    ui.metric_row([("Ứng viên đã thử", raw["candidates"]["generated"]),
+                   ("Đạt mức chính", primary["n_passing"]),
+                   ("Flow Validation", val["rows"]),
+                   ("Tỷ lệ Attack", val["attack_share"], "{:.1%}"),
+                   ("Test đã chấm", "Có" if raw["test_evaluated"] else "Không", "{}")])
+
+    st.subheader("Kết quả theo từng mức")
+    show = levels.assign(level=levels.level.map(LEVEL_NAMES).fillna(levels.level), rule=levels.rule.fillna("—"))
+    pct = {c: st.column_config.NumberColumn(n, format="percent") for c, n in
+           [("fpr_max", "FPR tối đa"), ("recall_min", "Recall tối thiểu"), ("precision", "Precision"),
+            ("recall", "Recall"), ("fpr", "FPR")]}
+    st.dataframe(show[["level", "fpr_max", "recall_min", "n_passing", "fpr", "recall", "precision", "rule"]],
+                 hide_index=True,
+                 column_config={"level": "Mức", "n_passing": "Số rule đạt", "rule": "Rule tốt nhất", **pct})
+    st.caption("Mức phụ chỉ để đọc kết quả, không dùng để chọn rule thay thế (docs/DECISIONS.md D13, D16). "
+               "Recall và FPR tính theo flow.")
+
+    st.subheader(f"{raw['candidates']['generated']} ứng viên: Recall và FPR trên Validation")
+    results = d["results"].assign(feasible=d["results"].fpr.le(primary["fpr_max"]))
+    ui.show_chart(charts.recall_fpr_scatter(results, "", primary["fpr_max"], max_fpr=0.05))
+    st.caption(f"Vùng FPR ≤ 5%: {int(results.fpr.le(0.05).sum())}/{len(results)} ứng viên. Muốn đạt mức chính, điểm phải "
+               f"nằm bên trái đường cap và có Recall ≥ {primary['recall_min']:.0%}.")
+    with st.expander("Bảng ứng viên"):
+        cols = [*V2_TABLE, *[c for c in results if c.startswith("pass_")]]
+        st.dataframe(results[cols].sort_values("recall", ascending=False), hide_index=True,
+                     column_config={c: st.column_config.NumberColumn(format="%.4f") for c in ["precision", "recall", "fpr"]})
+
+    if d["per_attack"]:
+        st.subheader("Recall theo nhãn Attack (rule tốt nhất của mức phụ)")
+        for col, (level, table) in zip(st.columns(len(d["per_attack"])), d["per_attack"].items()):
+            with col:
+                st.markdown(f"**{LEVEL_NAMES.get(level, level)}**")
+                st.dataframe(table, hide_index=True, column_config={
+                    "n": "Flow", "detected": "Bắt được", "seen_in_train": "Nhãn có trong Train",
+                    "recall": st.column_config.NumberColumn("Recall", format="percent")})
+
+    with st.expander("Hạn chế cần nêu khi trình bày", expanded=True):
+        unseen = comp["unseen_exact_labels"]
+        st.markdown("\n".join(f"- {x}" for x in [
+            *raw["reporting_notes"],
+            f"{unseen:,}/{val['attack']:,} flow Attack của Validation mang nhãn chưa có trong Train.",
+            "Kết quả âm chỉ áp dụng cho các ứng viên đã thử; không chứng minh mọi rule hay mọi phương pháp đều thất bại.",
+            "Test chưa được chấm vì không có rule được chọn."]))
+    st.caption(f"Lượt `{raw['selection_run_id']}` · protocol sha256 `{raw['protocol']['sha256'][:16]}…` · "
+               f"nguồn `{cfg.display_path(cfg.detection_v2_dir)}`")
+
+
+def _render_v1(cfg: DashboardConfig) -> None:
+    st.caption("Rule-based baseline v1 trên mẫu Raw. Nguồn: notebooks/detection/baseline_config.json.")
     res = cache.baseline(cfg)
     if not res.ok:
         ui.source_panel(res, display_path=cfg.display_path(cfg.detection_baseline))

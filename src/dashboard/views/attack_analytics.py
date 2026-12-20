@@ -1,8 +1,8 @@
 """Trang 4: Attack Analytics. Phân bố GROUND TRUTH (Label/Attack của dataset), không phải dự đoán.
 
 Hai nguồn, phạm vi khác nhau và luôn được ghi rõ:
-- Gold: toàn dataset sau Silver. Chưa có.
-- Streaming aggregates: chỉ tập replay của MỘT run. Chưa có trên máy này.
+- Gold: phạm vi của run Gold được chọn (run full = đủ 67 file).
+- Streaming aggregates: chỉ tập replay của MỘT run.
 Không suy rộng thống kê mẫu EDA thành toàn dataset.
 """
 from __future__ import annotations
@@ -11,13 +11,14 @@ import pandas as pd
 import streamlit as st
 
 from ..config import DashboardConfig
-from ..data.gold import GOLD_TABLES
+from ..data.gold import GOLD_TABLES, flows_by_protocol
 from ..data.streaming import EVENT_AGG_REQUIRED, EVENT_AGG_TABLE
 from ..ui import cache, charts
 from ..ui import components as ui
+from ..ui import gold_run, periods
 from .traffic_overview import BLOCKER as GOLD_BLOCKER
 
-SRC_GOLD = "Gold (toàn dataset)"
+SRC_GOLD = "Gold (Batch)"
 SRC_STREAM = "Streaming replay run"
 
 
@@ -34,8 +35,9 @@ def _category_chart(df: pd.DataFrame, value: str, title: str) -> None:
 
 
 def _gold(cfg: DashboardConfig) -> None:
-    tables = cache.gold_tables(cfg)
-    st.caption("Phạm vi: toàn dataset sau Silver/Gold.")
+    tables = cache.gold_tables(cfg, gold_run.pick(cfg))
+    for res in tables.values():
+        ui.show_warnings(res)
     labels, proto, hourly = tables["label_summary"], tables["protocol_port_summary"], tables["flow_counts_by_hour"]
     st.subheader("Theo category")
     if labels.ok:
@@ -44,15 +46,16 @@ def _gold(cfg: DashboardConfig) -> None:
         ui.source_panel(labels, expected=GOLD_TABLES["label_summary"].required, blocker=GOLD_BLOCKER)
     st.subheader("Theo protocol")
     if proto.ok:
-        p = proto.data[proto.data.Label.eq(1)].groupby("PROTOCOL", as_index=False).flow_count.sum()
-        p["PROTOCOL"] = p.PROTOCOL.astype("Int64").astype(str)
+        p = flows_by_protocol(proto.data[proto.data.Label.eq(1)])
         ui.show_chart(charts.bar_by_category(p, "PROTOCOL", "flow_count", title="Flow Attack theo PROTOCOL",
                                                value_title="flow", color=charts.ATTACK), use_container_width=True)
     else:
         ui.source_panel(proto, expected=GOLD_TABLES["protocol_port_summary"].required, blocker=GOLD_BLOCKER)
     st.subheader("Theo thời gian (UTC)")
     if hourly.ok:
-        h = hourly.data[hourly.data.Label.eq(1)].groupby("hour_utc", as_index=False).flow_count.sum()
+        h = periods.pick_period(hourly.data[hourly.data.Label.eq(1)].dropna(subset=["hour_utc"]), "hour_utc",
+                                "flow_count", "attack_period_gold")
+        h = periods.fill_hours(h, "hour_utc", "flow_count")
         ui.show_chart(charts.single_time_series(h, "hour_utc", "flow_count", title="Flow Attack mỗi giờ",
                                                   y_title="flow"), use_container_width=True)
     else:
@@ -82,10 +85,12 @@ def _stream(cfg: DashboardConfig) -> None:
     st.subheader("Theo category")
     _category_chart(df, "flows", "Flow Attack theo category (ground truth, replay run)")
     st.subheader("Theo thời gian event (UTC)")
-    t = df[df.Label.eq(1)].groupby("window_start_utc", as_index=False).flows.sum()
+    t = df[df.Label.eq(1)].dropna(subset=["window_start_utc"])
     if t.empty:
         st.info("Không có flow Attack trong run này.", icon=":material/inbox:")
     else:
+        t = periods.fill_hours(periods.pick_period(t, "window_start_utc", "flows", "attack_period_stream"),
+                               "window_start_utc", "flows")
         ui.show_chart(charts.single_time_series(t, "window_start_utc", "flows", title="Flow Attack mỗi khung event",
                                                   y_title="flow"), use_container_width=True)
     st.caption("Aggregates Streaming không có cột PROTOCOL, nên phân bố theo protocol chỉ có từ Gold.")

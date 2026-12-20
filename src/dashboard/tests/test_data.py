@@ -59,6 +59,16 @@ def test_real_baseline():
     assert d["selected_rule_text"].startswith("total_bytes ≥")
 
 
+def test_real_v2_selection_is_negative_and_matches_locked_protocol():
+    res = D.load_v2_selection(CFG)
+    assert res.status == Status.OK and not res.warnings, (res.message, res.warnings)
+    d = res.data
+    assert d["raw"]["selected_rule_id"] is None and d["primary"]["n_passing"] == 0
+    assert d["raw"]["test_evaluated"] is False and not d["results"].pass_primary.any()
+    protocol = (CFG.repo_root / d["raw"]["protocol"]["path"]).read_bytes()
+    assert hashlib.sha256(protocol).hexdigest() == d["raw"]["protocol"]["sha256"]
+
+
 def test_real_gold_not_connected_here():
     # Gold chưa có trên máy local.
     if CFG.gold_dir.exists():
@@ -155,6 +165,53 @@ def test_gold_schema_contract(tmp_path):
         d / "part-0.parquet")
     res = G.load_gold_table(cfg, "label_summary")
     assert res.ok and len(res.data) == 2 and res.warnings  # Label=2 bị loại và được cảnh báo
+
+
+def _gold_run(root, run_id, created, rows, total=None, success=True):
+    d = root / f"run_id={run_id}"
+    total = rows if total is None else total
+    frames = {"label_summary": {"Label": [0], "Attack": ["Benign"], "flow_count": [total]},
+              "flow_counts_by_hour": {"hour_utc": pd.to_datetime(["2019-04-23"], utc=True), "Label": [0],
+                                      "flow_count": [total]},
+              "protocol_port_summary": {"PROTOCOL": [6], "L4_DST_PORT": [80], "Label": [0], "flow_count": [total]}}
+    for name, data in frames.items():
+        (d / name).mkdir(parents=True)
+        pd.DataFrame(data).to_parquet(d / name / "p.parquet")
+    (d / "manifest.json").write_text(json.dumps({"run_id": run_id, "created_at_utc": created, "input_rows": rows}))
+    if success:
+        (d / "_SUCCESS").touch()
+    return d
+
+
+def test_gold_default_run_prefers_full_over_newer_dev(tmp_path):
+    cfg, root = _cfg(tmp_path), tmp_path / "data" / "gold"
+    _gold_run(root, "dev1", "2026-12-17T00:00:00+00:00", 20_000)
+    _gold_run(root, "dev2", "2026-12-19T00:00:00+00:00", 20_000)
+    assert [r.run_id for r in G.list_gold_runs(cfg)] == ["dev2", "dev1"]  # chưa có full: run mới nhất
+    _gold_run(root, "full", "2026-12-18T00:00:00+00:00", G.FULL_INPUT_ROWS)
+    _gold_run(root, "unfinished", "2026-12-20T00:00:00+00:00", G.FULL_INPUT_ROWS, success=False)
+    broken = _gold_run(root, "broken", "2026-12-20T00:00:00+00:00", 1)
+    (broken / "manifest.json").write_text("[]")
+    runs = G.list_gold_runs(cfg)
+    assert [r.run_id for r in runs] == ["full", "dev2", "dev1"]
+    assert runs[0].is_full and not runs[1].is_full and "20,000" in runs[1].scope
+    assert G.load_gold_table(cfg, "label_summary").data.flow_count.sum() == G.FULL_INPUT_ROWS
+    assert G.load_all_gold(cfg, runs[1])["label_summary"].data.flow_count.sum() == 20_000
+
+
+def test_flows_by_protocol_keeps_total():
+    df = pd.DataFrame({"PROTOCOL": range(12), "flow_count": range(1, 13)})
+    out = G.flows_by_protocol(df)
+    assert len(out) == 9 and out.PROTOCOL.iloc[0] == "11" and out.flow_count.sum() == df.flow_count.sum()
+    assert out.PROTOCOL.iloc[-1] == "Khác (4 giá trị)"
+
+
+def test_gold_dir_can_pin_one_run_and_total_mismatch_warns(tmp_path):
+    d = _gold_run(tmp_path / "g", "x", "2026-12-17T00:00:00+00:00", 100, total=99)
+    cfg = _cfg(tmp_path, CTA_GOLD_DIR=str(d))
+    runs = G.list_gold_runs(cfg)
+    assert [r.run_id for r in runs] == ["x"] and runs[0].input_rows == 100
+    assert all("99" in r.warnings[0] for r in G.load_all_gold(cfg).values())
 
 
 def test_stream_event_aggregates_contract(tmp_path):

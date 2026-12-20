@@ -10,6 +10,7 @@ Mọi đường dẫn tương đối được tính từ root của repository. 
 | CTA_GOLD_DIR               | data/gold                                     | Batch      |
 | CTA_DETECTION_BASELINE     | notebooks/detection/baseline_config.json      | Detection  |
 | CTA_SPLIT_V1               | notebooks/detection/split_v1.json             | Detection  |
+| CTA_DETECTION_V2_DIR       | notebooks/detection/v2_select_20261211        | Detection  |
 """
 from __future__ import annotations
 
@@ -26,6 +27,7 @@ DEFAULTS = {
     "CTA_GOLD_DIR": "data/gold",
     "CTA_DETECTION_BASELINE": "notebooks/detection/baseline_config.json",
     "CTA_SPLIT_V1": "notebooks/detection/split_v1.json",
+    "CTA_DETECTION_V2_DIR": "notebooks/detection/v2_select_20261211",
 }
 
 
@@ -37,6 +39,7 @@ class DashboardConfig:
     gold_dir: Path
     detection_baseline: Path
     split_v1: Path
+    detection_v2_dir: Path
 
     def display_path(self, path: Path) -> str:
         """Đường dẫn ngắn gọn để hiển thị (tương đối với root nếu được)."""
@@ -62,4 +65,5 @@ def load_config(env: Optional[Mapping[str, str]] = None) -> DashboardConfig:
         gold_dir=get("CTA_GOLD_DIR"),
         detection_baseline=get("CTA_DETECTION_BASELINE"),
         split_v1=get("CTA_SPLIT_V1"),
+        detection_v2_dir=get("CTA_DETECTION_V2_DIR"),
     )

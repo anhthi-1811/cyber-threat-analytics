@@ -1,0 +1,357 @@
+{
+  "selection_run_id": "v2-select-20261211",
+  "tool_version": "detection-v2-0.1.0",
+  "created_utc": "2026-12-11T03:08:29.939523+00:00",
+  "outcome": "negative_result",
+  "protocol": {
+    "path": "notebooks/detection/protocol_v2.json",
+    "sha256": "93e918b16e13cd36ab846e7625a7a3ed793e82a7ce36527d380f4642f2c5191a",
+    "criteria_status": "locked",
+    "ran_with_tentative_criteria": false
+  },
+  "split": {
+    "path": "notebooks/detection/split_v2.json",
+    "sha256": "9de4f19c84a83c77efa42ce55fd9be9d2cffeceddd72d7971943c490646c4c5a",
+    "test_cutoff_utc": "2019-04-25T21:09:31.343000+00:00",
+    "validation_cutoff_utc": "2019-04-24T03:33:10.373000+00:00",
+    "input_matches_split_derivation": true
+  },
+  "input": {
+    "silver_dir": "data/batch/week2/run_id=two-files-handoff-v2/silver",
+    "files": 4,
+    "extra_columns": [
+      "_source_row"
+    ],
+    "split_counts": {
+      "train": 1599999,
+      "purged_before_validation": 0,
+      "validation": 400001,
+      "purged_before_test": 0,
+      "test": 0,
+      "invalid_time": 0
+    }
+  },
+  "test_evaluated": false,
+  "test_rows_dropped_unread": 0,
+  "labels": {
+    "train": {
+      "rows": 1599999,
+      "benign": 1432236,
+      "attack": 167763,
+      "attack_share": 0.10485194053246283,
+      "attack_types": {
+        "Analysis": 46,
+        "Backdoor": 197,
+        "Bot": 17352,
+        "Brute_Force_-Web": 152,
+        "Brute_Force_-XSS": 40,
+        "DDOS_attack-HOIC": 75771,
+        "DoS": 188,
+        "Exploits": 1298,
+        "Fuzzers": 880,
+        "Generic": 585,
+        "Infilteration": 15619,
+        "Reconnaissance": 494,
+        "SQL_Injection": 52,
+        "Shellcode": 61,
+        "Worms": 3,
+        "scanning": 55025
+      }
+    },
+    "validation": {
+      "rows": 400001,
+      "benign": 245823,
+      "attack": 154178,
+      "attack_share": 0.38544403638990904,
+      "attack_types": {
+        "DDoS": 46832,
+        "DoS": 16989,
+        "injection": 31802,
+        "scanning": 58555
+      }
+    }
+  },
+  "validation_attack_composition": {
+    "match": "exact label (chưa chuẩn hoá taxonomy)",
+    "seen_exact_labels": 75544,
+    "unseen_exact_labels": 78634
+  },
+  "test_usage": {
+    "verifiable": "Không dòng Test nào được dùng để sinh ngưỡng, sàng lọc, chọn feature hay chọn rule; dòng Test bị bỏ khi đọc, chỉ đếm số dòng (test_rows_dropped_unread).",
+    "history": "Raw EDA và EDA trong kế hoạch (trước v2) đã xem một phần thống kê nhãn vùng Test (loại và số lượng Attack theo thời gian; DETECTION_CONTEXT §3). Không tuyên bố Test chưa từng được xem; chỉ khẳng định rule v2 không dùng dòng Test."
+  },
+  "reporting_notes": [
+    "Recall và FPR tính theo flow. Một cuộc tấn công có thể sinh nhiều flow.",
+    "Seen/unseen so khớp tên nhãn chính xác (exact label), chưa chuẩn hoá taxonomy: ví dụ DDoS và DDOS_attack-HOIC được tính là hai nhãn khác nhau; không gọi là 'họ tấn công mới'.",
+    "Class prevalence shift: tỉ lệ Attack khác nhau giữa Train và Validation (xem labels.*.attack_share). Precision phụ thuộc tỉ lệ này; không suy ra Precision trên Test.",
+    "Mốc Recall 10% có thể đạt chủ yếu nhờ một loại tấn công chiếm tỉ lệ lớn trong Validation; đọc per_attack trước khi diễn giải.",
+    "Validation chỉ có merged_part_0 và Silver dev có 2/67 file: kết quả là 'v2 trên Silver dev', không phải metric toàn dataset."
+  ],
+  "duplicates": {
+    "key": "hash 64-bit của 55 cột nguồn",
+    "within_train_extra_rows": 0,
+    "within_validation_extra_rows": 0,
+    "validation_rows_in_train": 0,
+    "note": "validation_rows_in_train phải = 0 vì START nằm trong khoá và hai tập tách theo thời gian"
+  },
+  "candidates": {
+    "generated": 48,
+    "train_screen_rows": 118,
+    "by_family": {
+      "H1_volume": 10,
+      "H2_tcp_response": 13,
+      "H3_packet_shape": 23,
+      "reference": 2
+    }
+  },
+  "levels": [
+    {
+      "level": "primary",
+      "role": "select",
+      "criteria": {
+        "name": "primary",
+        "role": "select",
+        "fpr_max": 0.01,
+        "source_fpr_max": 0.05,
+        "source_min_benign": 100,
+        "recall_min": 0.1
+      },
+      "n_passing": 0,
+      "best": null
+    },
+    {
+      "level": "secondary_1",
+      "role": "report_only",
+      "criteria": {
+        "name": "secondary_1",
+        "role": "report_only",
+        "fpr_max": 0.02,
+        "source_fpr_max": 0.05,
+        "source_min_benign": 100,
+        "recall_min": 0.1
+      },
+      "n_passing": 4,
+      "best": {
+        "id": "H3_packet_shape:longest_packet>=424&response_ratio>=0.8823529412",
+        "family": "H3_packet_shape",
+        "spec": {
+          "kind": "and",
+          "conditions": [
+            {
+              "feature": "longest_packet",
+              "op": ">=",
+              "threshold": 424.0
+            },
+            {
+              "feature": "response_ratio",
+              "op": ">=",
+              "threshold": 0.8823529411764706
+            }
+          ]
+        },
+        "validation": {
+          "n": 400001,
+          "TP": 22772,
+          "FP": 4711,
+          "TN": 241112,
+          "FN": 131406,
+          "precision": 0.8285849434195685,
+          "recall": 0.14769941236752326,
+          "fpr": 0.019164195376348024,
+          "f1": 0.2507087377037449,
+          "alert_rate": 0.06870732823167942,
+          "eligible_sources": 1,
+          "worst_source_fpr": 0.019164195376348024
+        },
+        "validation_dedup": {
+          "n": 400001,
+          "TP": 22772,
+          "FP": 4711,
+          "TN": 241112,
+          "FN": 131406,
+          "precision": 0.8285849434195685,
+          "recall": 0.14769941236752326,
+          "fpr": 0.019164195376348024,
+          "f1": 0.2507087377037449,
+          "alert_rate": 0.06870732823167942,
+          "eligible_sources": 1,
+          "worst_source_fpr": 0.019164195376348024
+        },
+        "recall_by_seen_exact_labels": {
+          "seen_exact_labels": {
+            "attack_flows": 75544,
+            "detected": 79,
+            "recall": 0.0010457481732500265
+          },
+          "unseen_exact_labels": {
+            "attack_flows": 78634,
+            "detected": 22693,
+            "recall": 0.28859017727700487
+          }
+        },
+        "per_attack": [
+          {
+            "Attack": "DDoS",
+            "n": 46832,
+            "detected": 1639,
+            "recall": 0.03499743764947045,
+            "seen_in_train": false
+          },
+          {
+            "Attack": "DoS",
+            "n": 16989,
+            "detected": 17,
+            "recall": 0.0010006474777797397,
+            "seen_in_train": true
+          },
+          {
+            "Attack": "injection",
+            "n": 31802,
+            "detected": 21054,
+            "recall": 0.6620338343500409,
+            "seen_in_train": false
+          },
+          {
+            "Attack": "scanning",
+            "n": 58555,
+            "detected": 62,
+            "recall": 0.0010588335752711126,
+            "seen_in_train": true
+          }
+        ],
+        "per_source": [
+          {
+            "source_file": "merged_part_0.parquet",
+            "n": 400001,
+            "attack": 154178,
+            "benign": 245823,
+            "TP": 22772,
+            "FP": 4711,
+            "recall": 0.14769941236752326,
+            "fpr": 0.019164195376348024
+          }
+        ]
+      }
+    },
+    {
+      "level": "secondary_2",
+      "role": "report_only",
+      "criteria": {
+        "name": "secondary_2",
+        "role": "report_only",
+        "fpr_max": 0.01,
+        "source_fpr_max": 0.05,
+        "source_min_benign": 100,
+        "recall_min": 0.05
+      },
+      "n_passing": 2,
+      "best": {
+        "id": "H2_tcp_response:tcp_syn>=1&response_ratio>=0.7894736842&in_bytes_per_packet>=107.2",
+        "family": "H2_tcp_response",
+        "spec": {
+          "kind": "and",
+          "conditions": [
+            {
+              "feature": "tcp_syn",
+              "op": ">=",
+              "threshold": 1.0
+            },
+            {
+              "feature": "response_ratio",
+              "op": ">=",
+              "threshold": 0.7894736842105263
+            },
+            {
+              "feature": "in_bytes_per_packet",
+              "op": ">=",
+              "threshold": 107.2
+            }
+          ]
+        },
+        "validation": {
+          "n": 400001,
+          "TP": 11909,
+          "FP": 680,
+          "TN": 245143,
+          "FN": 142269,
+          "precision": 0.9459845897211852,
+          "recall": 0.07724188924489875,
+          "fpr": 0.002766217969840088,
+          "f1": 0.14282202114327175,
+          "alert_rate": 0.0314724213189467,
+          "eligible_sources": 1,
+          "worst_source_fpr": 0.002766217969840088
+        },
+        "validation_dedup": {
+          "n": 400001,
+          "TP": 11909,
+          "FP": 680,
+          "TN": 245143,
+          "FN": 142269,
+          "precision": 0.9459845897211852,
+          "recall": 0.07724188924489875,
+          "fpr": 0.002766217969840088,
+          "f1": 0.14282202114327175,
+          "alert_rate": 0.0314724213189467,
+          "eligible_sources": 1,
+          "worst_source_fpr": 0.002766217969840088
+        },
+        "recall_by_seen_exact_labels": {
+          "seen_exact_labels": {
+            "attack_flows": 75544,
+            "detected": 211,
+            "recall": 0.002793074234882982
+          },
+          "unseen_exact_labels": {
+            "attack_flows": 78634,
+            "detected": 11698,
+            "recall": 0.14876516519571686
+          }
+        },
+        "per_attack": [
+          {
+            "Attack": "DDoS",
+            "n": 46832,
+            "detected": 1187,
+            "recall": 0.02534591732148958,
+            "seen_in_train": false
+          },
+          {
+            "Attack": "DoS",
+            "n": 16989,
+            "detected": 14,
+            "recall": 0.0008240626287597857,
+            "seen_in_train": true
+          },
+          {
+            "Attack": "injection",
+            "n": 31802,
+            "detected": 10511,
+            "recall": 0.33051380416326015,
+            "seen_in_train": false
+          },
+          {
+            "Attack": "scanning",
+            "n": 58555,
+            "detected": 197,
+            "recall": 0.003364358295619503,
+            "seen_in_train": true
+          }
+        ],
+        "per_source": [
+          {
+            "source_file": "merged_part_0.parquet",
+            "n": 400001,
+            "attack": 154178,
+            "benign": 245823,
+            "TP": 11909,
+            "FP": 680,
+            "recall": 0.07724188924489875,
+            "fpr": 0.002766217969840088
+          }
+        ]
+      }
+    }
+  ],
+  "selected_rule_id": null
+}
