@@ -69,6 +69,18 @@ def test_real_v2_selection_is_negative_and_matches_locked_protocol():
     assert hashlib.sha256(protocol).hexdigest() == d["raw"]["protocol"]["sha256"]
 
 
+def test_real_gold_full_if_present():
+    # Gold đủ 67 file không nằm trong Git; chỉ kiểm khi máy có (chép từ Codespace của Batch).
+    runs = G.list_gold_runs(CFG)
+    if not any(r.is_full for r in runs):
+        pytest.skip("Máy này chưa có run Gold đủ 67 file")
+    assert runs[0].is_full  # run mặc định là run full
+    tables = G.load_all_gold(CFG)
+    assert all(r.ok and not r.warnings for r in tables.values())
+    assert all(int(r.data.flow_count.sum()) == G.FULL_INPUT_ROWS for r in tables.values())
+    assert str(tables["flow_counts_by_hour"].data.hour_utc.dt.tz) == "UTC"
+
+
 def test_real_gold_not_connected_here():
     # Gold chưa có trên máy local.
     if CFG.gold_dir.exists():
