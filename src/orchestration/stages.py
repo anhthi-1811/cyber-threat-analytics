@@ -1,7 +1,7 @@
 """Các bước của pipeline Batch và trạng thái hiện tại của từng bước.
 
 Bước `pending` chưa có job chạy được theo hợp đồng C4 (một lệnh có --input/--output/--run-id,
-_SUCCESS + exit code). DAG sẽ SKIP các bước này kèm lý do, không giả vờ thành công.
+_SUCCESS + exit code). DAG sẽ SKIP các bước này kèm lý do.
 Bước `command` đã có job thật; DAG gọi job trong container Spark (`docker exec`).
 """
 from __future__ import annotations
@@ -25,12 +25,13 @@ STAGES: Dict[str, Stage] = {
     # quarantine cho 2 file đại diện, có --run-id, output run_id=<id>/, manifest + _SUCCESS, từ chối ghi đè.
     "bronze_silver_build": Stage("bronze_silver_build", "batch", "command",
                                  "Raw -> Bronze -> Silver + quarantine (dev 2 file, job tuần 2)",
-                                 command="docker exec <container> python -m src.batch.week2 --input <raw_dir> "
+                                 command="docker exec <container> python -m src.batch.week2 --scope dev --input <raw_dir> "
                                          "--output <batch_output_root>/run_id=af-<ts_nodash> --run-id af-<ts_nodash> "
                                          "[--rows-per-file <n>]"),
-    "gold_build": Stage("gold_build", "batch", "pending", "Silver -> Gold (label_summary, flow_counts_by_hour, "
+    "gold_build": Stage("gold_build", "batch", "command", "Silver -> Gold (label_summary, flow_counts_by_hour, "
                                                         "protocol_port_summary)",
-                        blocker="Chưa có job Gold; schema Gold chờ chốt C3"),
+                        command="docker exec <container> python -m src.batch.gold --input <silver_dir> "
+                                "--output <gold_output_root>/run_id=<id> --run-id <id>"),
 }
 
 

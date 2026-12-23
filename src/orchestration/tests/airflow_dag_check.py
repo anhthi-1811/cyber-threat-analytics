@@ -32,7 +32,9 @@ assert "src.batch.week2" in sb.bash_command and "--run-id" in sb.bash_command an
 assert "_SUCCESS" in sb.bash_command and "bronze" in sb.bash_command
 for t in ("check_silver_ready", "detection"):
     assert "xcom_pull(task_ids='bronze_silver_build')" in dag.get_task(t).bash_command
-assert type(dag.get_task("gold_build")).__name__ == "PythonOperator"
+gb = dag.get_task("gold_build")
+assert type(gb).__name__ == "BashOperator" and gb.retries == 0
+assert "src.batch.gold" in gb.bash_command and "gold_output_root" in gb.bash_command
 assert all(p.schema.get("pattern") or p.schema.get("enum")
            for k, p in dag.params.items() if p.schema.get("type") == "string")
 assert dag.params["silver_build_mode"] == "docker" and dag.params["silver_dir"] == "data/batch/week2/dev-v2/silver"

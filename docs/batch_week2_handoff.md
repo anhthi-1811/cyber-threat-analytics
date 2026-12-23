@@ -66,4 +66,8 @@ Peak RAM/disk trong JSON là giá trị lấy mẫu khi chạy; khoảng lấy m
 - Runtime ngoại suy từ hai run đủ hai file là khoảng **42–50 phút**, chưa tính startup container. Thời gian thực tế có thể khác theo cache, tốc độ SSD và tỷ lệ schema group.
 - Không ngoại suy RAM theo số dòng. Mức 2,02 GiB là peak lấy mẫu khi Docker có 5,787 GiB và Spark chạy `local[2]`, driver `1g`. Cấu hình này là ứng viên hợp lý để thử full trên máy 8 GB khi Kafka tắt, nhưng chưa được chứng minh an toàn cho full; dừng nếu container sát giới hạn RAM, hệ thống swap kéo dài hoặc job báo lỗi bộ nhớ.
 
-Ở lần kiểm tra hiện tại filesystem repo còn khoảng 940 GB trống, cao hơn ngưỡng disk dự kiến. Điều này chỉ xác nhận disk capacity ở môi trường này; RAM/runtime full vẫn cần phép chạy thực tế. Chưa đo Gold vì job Gold chưa có, và chưa thu Spark UI task/shuffle/spill counters. Tuần 3 cần đo thêm `label_summary`, rồi mới quyết định full 67 file; tuần 4 rerun cùng cấu hình để benchmark và đối chiếu Spark UI.
+Ở thời điểm bàn giao tuần 2, filesystem repo còn khoảng 940 GB trống, cao hơn ngưỡng disk dự kiến. Điều đó chỉ xác nhận disk capacity; RAM/runtime full vẫn cần chạy thực tế. Chưa đo Gold và chưa thu Spark UI task/shuffle/spill counters tại thời điểm đó.
+
+### Cập nhật tuần 3 (17/12/2026)
+
+Job Gold và số đo dev nằm trong [handoff tuần 3](batch_week3_handoff.md). `src/batch/week2.py` hiện có `--scope full` xử lý tuần tự 67 file; inventory/schema đã preflight đủ 67 file, và nhánh tuần tự đã pilot thành công trên hai file đại diện (2.000.000 dòng). Full 67 file chưa chạy; quyết định và hướng dẫn chạy nằm trong handoff tuần 3.

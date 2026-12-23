@@ -1,13 +1,13 @@
 """DAG khung: pipeline Batch của Cyber Threat Analytics.
 
 check_raw_inventory -> bronze_silver_build -> check_silver_ready -> detection --+
-                                                         \-> gold_build ---+-> record_pipeline_run
+                                                         \\-> gold_build ---+-> record_pipeline_run
 
 - Bước THẬT: check_raw_inventory (footer Raw), bronze_silver_build (job Batch tuần 2 `src/batch/week2.py`:
   Raw -> Bronze -> Silver + quarantine trong MỘT lệnh, chạy trong container Spark 3.5.3 bằng `docker exec`),
   check_silver_ready (schema + _SUCCESS), detection (python -m detection, idempotent khi retry),
-  record_pipeline_run (manifest lượt chạy, kèm số dòng Bronze/Silver/quarantine từ manifest của job).
-- Bước CHỜ job Batch (gold_build): SKIP kèm lý do, không giả vờ thành công.
+  record_pipeline_run (manifest lượt chạy, kèm số dòng Batch và tóm tắt Gold).
+- Gold build: job `src/batch/gold.py` ghi ba bảng Parquet, manifest và `_SUCCESS`.
 - silver_build_mode=skip: bỏ qua bước Spark và dùng Silver có sẵn ở `silver_dir` (fixture dev-v2).
 - Không chạy Kafka/Streaming: Streaming là query riêng, không do DAG này điều phối.
 - Mọi lệnh chạy bằng Python của dự án (CTA_TASK_PYTHON), Airflow chỉ điều phối.
@@ -50,6 +50,25 @@ SKIP_EXIT = 99                           # BashOperator: exit 99 -> task skipped
 BUILD_TASK = "bronze_silver_build"
 SILVER_DIR = "{{ ti.xcom_pull(task_ids='" + BUILD_TASK + "') or params.silver_dir }}"
 SILVER_BUILT = "ti.xcom_pull(task_ids='" + BUILD_TASK + "')"
+GOLD_BUILD_CMD = """
+set -euo pipefail
+cd """ + shlex.quote(str(REPO)) + """
+SILVER=""" + SILVER_DIR + """
+RID=af-{{ ts_nodash }}
+OUT={{ params.gold_output_root }}/run_id=$RID
+case "$SILVER $OUT" in /*|*" /"*) echo "Đường dẫn phải tương đối với repo (dùng chung với container)" >&2; exit 2;; esac
+docker exec {{ params.batch_container }} true || { echo "Container {{ params.batch_container }} chưa chạy: docker compose up -d --no-deps jupyter" >&2; exit 3; }
+docker exec -w /home/jovyan/work \\
+  -e SPARK_LOCAL_IP=127.0.0.1 \\
+  -e PYSPARK_SUBMIT_ARGS='--master local[2] --driver-memory 1g pyspark-shell' \\
+  {{ params.batch_container }} \\
+  bash -c 'source /usr/local/bin/before-notebook.d/10spark-config.sh && exec python -m src.batch.gold "$@"' gold \\
+  --input "$SILVER" --output "$OUT" --run-id "$RID"
+for f in _SUCCESS manifest.json label_summary/_SUCCESS flow_counts_by_hour/_SUCCESS protocol_port_summary/_SUCCESS; do
+  test -e "$OUT/$f" || { echo "Job Gold không để lại $f" >&2; exit 4; }
+done
+echo "$OUT"
+"""
 
 # Job Batch tuần 2 (src/batch/week2.py của Batch, docs/batch_week2_handoff.md) trong container Spark.
 # Đường dẫn phải tương đối (repo được mount cùng vị trí). Job bắt buộc output tên run_id=<id> và từ chối
@@ -69,7 +88,7 @@ docker exec -w /home/jovyan/work \
   -e PYSPARK_SUBMIT_ARGS='--master local[2] --driver-memory 1g pyspark-shell' \
   {{ params.batch_container }} \
   bash -c 'source /usr/local/bin/before-notebook.d/10spark-config.sh && exec python -m src.batch.week2 "$@"' week2 \
-  --input "$RAW" --output "$OUT" --run-id "$RID" \
+  --scope dev --input "$RAW" --output "$OUT" --run-id "$RID" \
   {{ ('--rows-per-file ' ~ params.silver_rows_per_file) if params.silver_rows_per_file else '' }}
 for f in _SUCCESS manifest.json silver/_SUCCESS quarantine/_SUCCESS; do
   test -e "$OUT/$f" || { echo "Job không để lại $f" >&2; exit 4; }
@@ -101,10 +120,13 @@ def _record(**context):
     ti_self = context["ti"]
     states = {ti.task_id: ti.state for ti in dag_run.get_task_instances() if ti.task_id != ti_self.task_id}
     outputs = {t: RR.parse_last_json_line(ti_self.xcom_pull(task_ids=t))
-               for t in ("check_raw_inventory", BUILD_TASK, "check_silver_ready", "detection")}
+               for t in ("check_raw_inventory", BUILD_TASK, "check_silver_ready", "detection", "gold_build")}
     built = outputs.get(BUILD_TASK)
     if isinstance(built, str):
         outputs["batch_manifest"] = RR.batch_manifest_summary(REPO / built)
+    gold_output = outputs.get("gold_build")
+    if isinstance(gold_output, str):
+        outputs["gold_manifest"] = RR.gold_manifest_summary(REPO / gold_output)
     record = RR.summarize(DAG_ID, dag_run.run_id, context["ts"], states, outputs,
                           {k: skip_reason(s) for k, s in STAGES.items()}, dict(context["params"]))
     path = RR.write_record(record, REPO / context["params"]["pipeline_runs_dir"])
@@ -117,7 +139,7 @@ def _record(**context):
 
 with DAG(
     dag_id=DAG_ID,
-    description="Raw -> Bronze -> Silver (job Batch tuần 2, container Spark) -> Detection; Gold chờ job Batch",
+    description="Raw -> Bronze -> Silver -> Gold + Detection (Spark trong container)",
     schedule=None,                       # chạy thủ công; lịch chạy chốt sau (C7)
     start_date=pendulum.datetime(2026, 11, 1, tz="UTC"),
     catchup=False,
@@ -144,6 +166,7 @@ with DAG(
                                         description="Bắt buộc _SUCCESS cho silver_dir có sẵn (dev-v2 có; dev-v1 không). "
                                                     "Silver do bronze_silver_build ghi luôn bị kiểm _SUCCESS"),
         "detection_output_root": _path_param("data/detection/runs", "Gốc thư mục output Detection"),
+        "gold_output_root": _path_param("data/gold", "Gốc output Gold; mỗi lượt ghi run_id=af-<ts_nodash>/"),
         "detection_fixture_ids_from_raw": Param(False, type="boolean",
                                                 description="Silver chưa có _source_row: xác minh vị trí dòng "
                                                             "bằng Raw để tạo ID tạm (fixture)"),
@@ -170,8 +193,9 @@ with DAG(
                       + SILVER_BUILT + ") else '' }}"),
         trigger_rule=TriggerRule.NONE_FAILED,
     )
-    gold_build = PythonOperator(task_id="gold_build", python_callable=_skip_pending("gold_build"),
-                                trigger_rule=TriggerRule.NONE_FAILED)
+    gold_build = BashOperator(task_id="gold_build", bash_command=GOLD_BUILD_CMD,
+                              trigger_rule=TriggerRule.NONE_FAILED, retries=0,
+                              execution_timeout=pendulum.duration(minutes=30))
     detection = BashOperator(
         task_id="detection",
         bash_command=(f"{PREFIX} -m detection"
