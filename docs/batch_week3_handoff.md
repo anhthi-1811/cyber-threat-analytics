@@ -91,7 +91,7 @@ Full run hoàn tất ngày 18/12/2026 bằng Spark 3.5.3, `local[2]`, driver `1g
 | Quarantine rows | 0 |
 | Parquet footer Bronze / Silver / quarantine | 66.935.021 / 66.935.021 / 0 |
 
-Run có `_SUCCESS`; output chiếm khoảng 6,2 GB. Sau khi copy vào workspace, `df` báo còn khoảng 14 GB trống. Tổng Bronze = Silver + quarantine.
+Run có `_SUCCESS`; tổng output theo manifest là 6.585.206.756 bytes (khoảng 6,13 GiB / 6,59 GB). Sau khi copy vào workspace, `df` báo còn khoảng 14 GB trống. Tổng Bronze = Silver + quarantine.
 
 Manifest Batch của run full được lưu tại [reports/week3/batch_full_manifest_run-20261218.json](../reports/week3/batch_full_manifest_run-20261218.json). Runtime ghi trong manifest là **1.522,638 giây** (25 phút 22,638 giây): Bronze index/write **432,609 giây**, Silver transform/write **1.089,818 giây**; đây là runtime trong job, không gồm khởi động Spark/container. Sau chuẩn hóa, cả `SRC_TO_DST_SECOND_BYTES` và `DST_TO_SRC_SECOND_BYTES` có **1.174.598 NULL** mỗi cột, khớp số tham chiếu EDA. Quarantine 0 nên count trước khi tách quarantine bằng count trong Silver.
 
