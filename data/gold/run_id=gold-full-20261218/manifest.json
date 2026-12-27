@@ -1,0 +1,138 @@
+{
+  "run_id": "gold-full-20261218",
+  "created_at_utc": "2026-12-18T10:06:45.758666+00:00",
+  "input_silver": "/home/jovyan/work/data/batch/week3/full-runs/run_id=full-20261218/silver",
+  "input_rows": 66935021,
+  "spark_version": "3.5.3",
+  "timezone": "UTC",
+  "timestamp_expression": "date_trunc('hour', timestamp_millis(FLOW_START_MILLISECONDS))",
+  "tables": {
+    "label_summary": {
+      "path": "label_summary",
+      "group_by": [
+        "Label",
+        "Attack"
+      ],
+      "rows": 32,
+      "flow_count_total": 66935021,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "Label",
+            "type": "long",
+            "nullable": true,
+            "metadata": {}
+          },
+          {
+            "name": "Attack",
+            "type": "string",
+            "nullable": true,
+            "metadata": {}
+          },
+          {
+            "name": "flow_count",
+            "type": "long",
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      },
+      "bytes": 1612
+    },
+    "flow_counts_by_hour": {
+      "path": "flow_counts_by_hour",
+      "group_by": [
+        "hour_utc",
+        "Label"
+      ],
+      "rows": 514,
+      "flow_count_total": 66935021,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "hour_utc",
+            "type": "timestamp",
+            "nullable": true,
+            "metadata": {}
+          },
+          {
+            "name": "Label",
+            "type": "long",
+            "nullable": true,
+            "metadata": {}
+          },
+          {
+            "name": "flow_count",
+            "type": "long",
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      },
+      "bytes": 5507
+    },
+    "protocol_port_summary": {
+      "path": "protocol_port_summary",
+      "group_by": [
+        "PROTOCOL",
+        "L4_DST_PORT",
+        "Label"
+      ],
+      "rows": 184383,
+      "flow_count_total": 66935021,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "PROTOCOL",
+            "type": "long",
+            "nullable": true,
+            "metadata": {}
+          },
+          {
+            "name": "L4_DST_PORT",
+            "type": "long",
+            "nullable": true,
+            "metadata": {}
+          },
+          {
+            "name": "Label",
+            "type": "long",
+            "nullable": true,
+            "metadata": {}
+          },
+          {
+            "name": "flow_count",
+            "type": "long",
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      },
+      "bytes": 1098059
+    }
+  },
+  "timings_seconds": {
+    "input_read_and_count": 7.911,
+    "by_table": {
+      "label_summary": {
+        "aggregate_and_reconcile": 9.165,
+        "write": 3.572,
+        "readback_and_reconcile": 0.317
+      },
+      "flow_counts_by_hour": {
+        "aggregate_and_reconcile": 13.535,
+        "write": 6.096,
+        "readback_and_reconcile": 0.198
+      },
+      "protocol_port_summary": {
+        "aggregate_and_reconcile": 11.224,
+        "write": 4.862,
+        "readback_and_reconcile": 0.135
+      }
+    },
+    "total": 57.157
+  }
+}

@@ -27,7 +27,7 @@ python -m src.batch.gold \
   --run-id "$RUN_ID"
 ```
 
-Mỗi lần chạy cần `RUN_ID` mới; job từ chối ghi đè run đã tồn tại. Các thư mục thực thi dưới `data/` là dữ liệu local/Codespaces và không được chia sẻ bằng Git; handoff ghi lại số liệu nghiệm thu và đường dẫn để kiểm tra trong Codespace.
+Mỗi lần chạy cần `RUN_ID` mới; job từ chối ghi đè run đã tồn tại. Các thư mục thực thi dưới `data/` thường là dữ liệu local/Codespaces; artifact Gold full `gold-full-20261218` là ngoại lệ được giữ trong Git để có thể khôi phục sau khi Codespace bị xoá.
 
 Airflow DAG gọi cùng job sau bước `check_silver_ready`, với output `data/gold/run_id=af-<ts_nodash>/`. Dashboard mặc định đọc `data/gold/` và chọn run mới nhất có `_SUCCESS`, manifest cùng đủ ba bảng. Có thể đặt `CTA_GOLD_DIR` trỏ trực tiếp đến một run cụ thể để ghim phiên bản.
 
@@ -93,6 +93,8 @@ Full run hoàn tất ngày 18/12/2026 bằng Spark 3.5.3, `local[2]`, driver `1g
 
 Run có `_SUCCESS`; output chiếm khoảng 6,2 GB. Sau khi copy vào workspace, `df` báo còn khoảng 14 GB trống. Tổng Bronze = Silver + quarantine.
 
+Manifest Batch của run full được lưu tại [reports/week3/batch_full_manifest_run-20261218.json](../reports/week3/batch_full_manifest_run-20261218.json). Runtime ghi trong manifest là **1.522,638 giây** (25 phút 22,638 giây): Bronze index/write **432,609 giây**, Silver transform/write **1.089,818 giây**; đây là runtime trong job, không gồm khởi động Spark/container. Sau chuẩn hóa, cả `SRC_TO_DST_SECOND_BYTES` và `DST_TO_SRC_SECOND_BYTES` có **1.174.598 NULL** mỗi cột, khớp số tham chiếu EDA. Quarantine 0 nên count trước khi tách quarantine bằng count trong Silver.
+
 Nếu cần chạy lại full, dùng thư mục `/tmp` riêng của Codespace làm scratch (filesystem workspace không đạt ngưỡng preflight 20 GiB). Raw 67 file phải còn trong `data/raw/bigflow/`; nếu image Spark chưa có, build riêng service Jupyter bằng `docker compose build jupyter` (không khởi động Kafka). Trên host Codespaces, khởi chạy container tạm với image:
 
 ```bash
@@ -140,6 +142,8 @@ Gold full được tạo tại `data/gold/run_id=gold-full-20261218/`; manifest 
 | `protocol_port_summary` | 184.383 | 66.935.021 |
 
 Dashboard adapter đọc cả ba bảng với trạng thái `ok`. Trang Traffic Overview hiển thị 66.935.021 flow, gồm 36.596.560 Benign và 30.338.461 Attack (45,3%); tổng hai nhãn bằng tổng flow. Run Gold full chiếm khoảng 1,2 MB.
+
+Artifact Gold full (ba bảng Parquet, `_SUCCESS` và `manifest.json`) được lưu tại `data/gold/run_id=gold-full-20261218/` để giữ kết quả khi Codespace bị xoá. Manifest ghi runtime job Gold **57,157 giây**, gồm đọc/đếm Silver, aggregate, ghi và readback; không gồm khởi động Spark/container. Tổng bytes các bảng theo manifest là 1.105.178 bytes. Các file checksum `.crc` của Hadoop không cần thiết để đọc Parquet và không được lưu cùng artifact Git.
 
 ### Nghiệm thu DAG → Gold → Dashboard
 
