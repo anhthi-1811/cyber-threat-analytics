@@ -2,22 +2,22 @@
 
 ## Phạm vi
 
-Báo cáo tổng hợp số đo Batch hiện còn trong repo. Kết quả pilot và Gold dùng các input khác nhau, nên không xem thời gian giữa các dòng là benchmark đối đầu trực tiếp. Môi trường đã ghi nhận: Spark 3.5.3, `local[2]`, driver `1g`; Kafka tắt.
+Báo cáo tổng hợp số đo Batch hiện còn trong repo. Benchmark Bronze/Silver được lặp hai lần trên cùng input 2.000.000 flow; Gold có hai lần đo trên cùng Silver đó. Kết quả Gold full là phạm vi riêng 66.935.021 flow. Môi trường đã ghi nhận: Spark 3.5.3, `local[2]`, driver `1g`; Kafka tắt.
 
 ## Runtime đã đo
 
-| Job / tầng | Input | Runtime (giây) | Ghi chú |
-|---|---:|---:|---|
-| Bronze (pilot full-path) | 2.000.000 flow, 2 file đại diện | 31,617 | Index `_source_row` và ghi Bronze tuần tự theo file |
-| Silver + quarantine (pilot full-path) | 2.000.000 flow | 50,221 | Đọc Bronze đã persist, chuẩn hóa và ghi Silver/quarantine |
-| Bronze → Silver + quarantine | 2.000.000 flow | 81,878 | Tổng pilot, từ manifest `full-pilot-two-files-v1` |
-| Gold dev | 20.000 flow | 11,031 | Đọc/đếm Silver, tổng hợp, ghi và readback |
-| Gold hai file | 2.000.000 flow | 14,338 | Run `gold-two-files-v1` |
-| Gold full | 66.935.021 flow | 57,157 | Run `gold-full-20261218`; không gồm startup Spark/container |
+| Input / run | Bronze (giây) | Silver + quarantine (giây) | Gold (giây) | Output Bronze / Silver / quarantine (bytes) |
+|---|---:|---:|---:|---:|
+| 2.000.000 flow, `two-files-bronze-readback-v1` | 41,039 | 48,771 | — | 102.189.379 / 102.164.649 / 6.102 |
+| 2.000.000 flow, `two-files-bronze-readback-rerun-v1` | 30,450 | 45,314 | — | 102.190.711 / 102.164.649 / 6.102 |
+| 2.000.000 flow, Gold `gold-two-files-v1` | — | — | 14,338 | — |
+| 2.000.000 flow, Gold `gold-two-files-timing-v1` | — | — | 19,003 | — |
+| 20.000 flow, Gold `gold-dev-v1` | — | — | 11,031 | — |
+| 66.935.021 flow, Gold `gold-full-20261218` | — | — | 57,157 | — |
 
-Pilot Bronze/Silver ghi khoảng 204.365.120 bytes ở ba thư mục output (Bronze, Silver, quarantine). Gold full có 32 nhóm `label_summary`, 514 nhóm `flow_counts_by_hour` và 184.383 nhóm `protocol_port_summary`; tổng `flow_count` từng bảng là 66.935.021. Artifact và manifest Gold ở `data/gold/run_id=gold-full-20261218/`.
+Hai run Bronze/Silver lặp lại trên cùng input; runtime tổng lần lượt **89,816 giây** và **75,766 giây**. Số đo từng tầng và output size lấy từ `reports/week2/batch_resource_two_files_full.json`. Hai run Gold 2 triệu cũng dùng cùng Silver; lần đo chi tiết `gold-two-files-timing-v1` ghi input read/count 6,816 giây và tổng job 19,003 giây. Runtime Gold dev và full được ghi trong [handoff tuần 3](../docs/batch_week3_handoff.md) và Gold manifest. Gold full có 32 nhóm `label_summary`, 514 nhóm `flow_counts_by_hour`, 184.383 nhóm `protocol_port_summary`; tổng `flow_count` từng bảng là 66.935.021. Artifact và manifest Gold ở `data/gold/run_id=gold-full-20261218/`.
 
-Nguồn runtime Bronze/Silver pilot là manifest `data/batch/week3/run_id=full-pilot-two-files-v1/manifest.json` trong workspace chạy pilot; thư mục run này chưa nằm trong Git. Runtime Gold dev và hai file được ghi trong [handoff tuần 3](../docs/batch_week3_handoff.md); Gold full lấy trực tiếp từ manifest artifact phía trên.
+Pilot tuần 3 `full-pilot-two-files-v1` cũng đo 31,617 giây Bronze và 50,221 giây Silver/quarantine (81,878 giây tổng), nhưng dùng nhánh chạy full tuần tự theo file nên được giữ riêng, không trộn với hai lần đo dev phía trên.
 
 Full Raw → Bronze → Silver đã hoàn tất trên 67 file, tổng 66.935.021 dòng, quarantine 0 và output khoảng 6,2 GB. Manifest run full được lưu tại [`batch_full_manifest_run-20261218.json`](week3/batch_full_manifest_run-20261218.json). Runtime thực đo trong job là **1.522,638 giây** (25 phút 22,638 giây), gồm Bronze index/write 432,609 giây và Silver transform/write 1.089,818 giây; không gồm khởi động Spark/container. Không dùng ước lượng 42–50 phút từ handoff tuần 2 làm runtime thực tế.
 
