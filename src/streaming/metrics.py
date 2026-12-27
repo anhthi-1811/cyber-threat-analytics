@@ -174,14 +174,24 @@ def summarize_run(run_id, save=True):
 
 
 def build_metrics_table(save_csv=True):
-    """Bảng metrics chuẩn của mọi run -> reports/streaming_metrics.csv."""
-    rows = [summarize_run(r) for r in R.list_runs()]
-    df = pd.DataFrame(rows, columns=[n for n, _, _ in RUN_METRICS])
+    """Bảng metrics chuẩn của mọi run -> reports/streaming_metrics.csv.
+
+    Run có trong CSV nhưng không có dữ liệu trên máy này (dữ liệu không đưa lên Git) được giữ nguyên dòng cũ.
+    """
+    path = os.path.join(R.WORK, "reports", "streaming_metrics.csv")
+    names = [n for n, _, _ in RUN_METRICS]
+    df = pd.DataFrame([summarize_run(r) for r in R.list_runs()], columns=names)
+    if os.path.exists(path):
+        old = pd.read_csv(path).reindex(columns=names)
+        old = old[~old["run_id"].isin(df["run_id"])]
+        if len(old):
+            df = (pd.concat([old, df], ignore_index=True) if len(df) else old)
+            df = df.sort_values("run_id", ignore_index=True)
     for c in ("producer_target_rate_rps", "max_offsets_per_trigger"):
         df[c] = pd.to_numeric(df[c]).astype("Int64")   # giữ số nguyên khi có ô trống (tốc độ tối đa)
     if save_csv:
         os.makedirs(os.path.join(R.WORK, "reports"), exist_ok=True)
-        df.to_csv(os.path.join(R.WORK, "reports", "streaming_metrics.csv"), index=False)
+        df.to_csv(path, index=False)
     return df
 
 

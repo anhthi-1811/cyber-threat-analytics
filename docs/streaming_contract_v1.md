@@ -53,6 +53,8 @@ Ví dụ đầy đủ: `contracts/samples/netflow_payload_example.json` · Mẫu
 | **Thời điểm gửi** | `_producer_ts_ms` | Giữ riêng, dùng để đo độ trễ |
 | **Thời điểm xử lý** | `_ingest_ts` | Spark gắn khi xử lý micro-batch |
 
+Đối chiếu tài liệu dữ liệu: [BigFlow-NIDS](https://data.mendeley.com/datasets/nv729tbdgz/2) được gộp từ bốn bộ NetFlow v3; [bài báo về các bộ v3](https://arxiv.org/pdf/2503.04404) ghi thời điểm bắt đầu/kết thúc flow là mili-giây từ 1/1/1970 theo UTC.
+
 Mọi timestamp lưu và hiển thị theo **UTC** (`spark.sql.session.timeZone = UTC`). Lệch 1 ms giữa `FLOW_END − FLOW_START` và `FLOW_DURATION_MILLISECONDS` được **giữ nguyên**, theo kế hoạch.
 
 ## 4. Tập replay và `_event_id` (đã triển khai: notebook 01)
@@ -65,7 +67,7 @@ data/replay/<replay_version>/
 
 - `_event_id` được cấp **một lần khi tạo tập**, theo thứ tự (file nguồn, dòng), **kể cả với các dòng giống hệt nhau**. Theo EDA, dataset có khoảng 2,46 triệu dòng trùng, và kế hoạch giữ chúng.
 - Producer **đọc lại** ID đã lưu chứ không tự sinh, nên hai lần replay cùng phiên bản có cùng ID.
-- Nguồn của tập replay là Silver do Thành viên 1 giao. **Phiên bản chính từ 15/12: `rv-20261215-silver-200k`**, tạo từ Silver `data/batch/week2/run_id=two-files-handoff-v2/silver/` (nhánh `batch/week2-dev-handoff`), lấy `_source_row` 0–99.999 của `merged_part_0` và `merged_part_10`. Phiên bản cũ `rv-20261130-raw-200k` dựng từ Raw theo quy tắc Silver, chỉ giữ để so sánh; cùng dòng nguồn với bản Silver.
+- Nguồn của tập replay là Silver do Thành viên 1 giao. **Phiên bản chính từ 15/12: `rv-20261215-silver-200k`**, tạo từ Silver `data/batch/week2/run_id=two-files-handoff-v2/silver/`, lấy `_source_row` 0–99.999 của `merged_part_0` và `merged_part_10`. Phiên bản cũ `rv-20261130-raw-200k` dựng từ Raw theo quy tắc Silver, chỉ giữ để so sánh; cùng dòng nguồn với bản Silver.
 - Kiểm tra nối `_event_id` về đúng dòng Silver: notebook `08_silver_lineage_check` → `reports/week4/silver_lineage_<run_id>.*`.
 - Với Silver (`SOURCE_KIND = "silver"`): notebook 01 đọc mọi file Parquet trong thư mục Silver, chọn dòng theo **cột `_source_file` của Silver** (so theo tên file, ví dụ `merged_part_0.parquet`), và giữ `_source_row` của Silver (vị trí dòng trong Raw) nếu Silver có cột này.
 

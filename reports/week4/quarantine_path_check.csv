@@ -1,0 +1,14 @@
+trường hợp,ghi vào,lý do,kết quả
+hợp lệ,valid,,ĐẠT
+invalid_json,quarantine,invalid_json,ĐẠT
+missing_event_id,quarantine,missing_event_id,ĐẠT
+missing_replay_version,quarantine,missing_replay_version,ĐẠT
+missing_producer_ts,quarantine,missing_producer_ts,ĐẠT
+missing_flow_start,quarantine,missing_flow_start,ĐẠT
+missing_flow_end,quarantine,missing_flow_end,ĐẠT
+flow_end_before_start,quarantine,flow_end_before_start,ĐẠT
+label_out_of_domain,quarantine,label_out_of_domain,ĐẠT
+attack_missing,quarantine,attack_missing,ĐẠT
+port_out_of_range,quarantine,port_out_of_range,ĐẠT
+protocol_out_of_range,quarantine,protocol_out_of_range,ĐẠT
+negative_bytes_or_pkts,quarantine,negative_bytes_or_pkts,ĐẠT
