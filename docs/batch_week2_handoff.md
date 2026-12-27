@@ -70,4 +70,4 @@ Peak RAM/disk trong JSON là giá trị lấy mẫu khi chạy; khoảng lấy m
 
 ### Cập nhật tuần 3 (17/12/2026)
 
-Job Gold và số đo dev nằm trong [handoff tuần 3](batch_week3_handoff.md). `src/batch/week2.py` hiện có `--scope full` xử lý tuần tự 67 file; inventory/schema đã preflight đủ 67 file, và nhánh tuần tự đã pilot thành công trên hai file đại diện (2.000.000 dòng). Full 67 file chưa chạy; quyết định và hướng dẫn chạy nằm trong handoff tuần 3.
+Job Gold và số đo dev nằm trong [handoff tuần 3](batch_week3_handoff.md). Tại thời điểm handoff tuần 2, `src/batch/week2.py` đã có `--scope full` xử lý tuần tự 67 file; inventory/schema đã preflight đủ 67 file, và nhánh tuần tự đã pilot trên hai file đại diện (2.000.000 dòng). Sau đó Batch full hoàn tất ngày 18/12/2026; runtime và số NULL thực đo được lưu trong [manifest Batch full](../reports/week3/batch_full_manifest_run-20261218.json) và kết quả được tổng hợp ở handoff tuần 3.
