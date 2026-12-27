@@ -17,11 +17,7 @@ docker compose up -d --build              # Kafka + JupyterLab/Spark, mở Jupyt
 Notebook `notebooks/streaming/01_build_replay_set.ipynb` → Run All.
 - Mặc định: 100.000 dòng đầu của `merged_part_0` và `merged_part_10` → 200.000 flow, sắp theo event time.
 - Ghi vào `data/replay/<replay_version>/` và **không bao giờ ghi đè**. Muốn đổi thì tạo phiên bản mới.
-- Tạo từ Silver (bản chính): đặt `SOURCE_KIND = "silver"`, `SOURCE_DIR = "data/batch/week2/run_id=two-files-handoff-v2/silver"` rồi chạy. Lấy Silver từ nhánh của Thành viên 1:
-  ```bash
-  git fetch origin batch/week2-dev-handoff
-  git restore --source=FETCH_HEAD -- "data/batch/week2/run_id=two-files-handoff-v2/silver"
-  ```
+- Tạo từ Silver (bản chính): đặt `SOURCE_KIND = "silver"`, `SOURCE_DIR = "data/batch/week2/run_id=two-files-handoff-v2/silver"` rồi chạy. Silver của Thành viên 1 đã có sẵn trên `main`.
 - Kiểm tra nối `_event_id` về đúng dòng Silver: chạy `08_silver_lineage_check` sau khi đã chạy xong một run.
 
 ## 2. Chạy một lượt replay (một run)
@@ -88,8 +84,10 @@ by_ingest = pd.read_parquet(f"{base}/stream_flow_counts_by_ingest_time")
 ## 5. Restart
 
 - **Chạy tiếp một run** (cùng checkpoint): notebook 03, đặt `RESUME_RUN_ID = "<run_id>"` rồi chạy từ đầu. Spark tiếp tục từ batch chưa hoàn tất.
-- **Bài thử restart tự động:** notebook `07_restart_test`. Nó cho query chết ngay sau khi ghi một batch (trước khi batch hoàn tất), restart, dừng chủ động giữa chừng, restart lần nữa, rồi đối chiếu từng `_event_id`. Bằng chứng: `reports/week3/restart_test_run-20261130-082030.json` (tập replay từ Raw) và `reports/week4/restart_test_run-20261215-104955.json` (tập replay từ Silver).
+- **Bài thử restart tự động:** notebook `07_restart_test`. Nó chèn lỗi cố ý làm query dừng ngay sau khi ghi một batch (trước khi batch hoàn tất), restart, dừng chủ động giữa chừng, restart lần nữa, rồi đối chiếu từng `_event_id`. Bằng chứng: `reports/week3/restart_test_run-20261130-082030.json` (tập replay từ Raw) và `reports/week4/restart_test_run-20261215-104955.json` (tập replay từ Silver).
 - Vì sao không trùng: offset của batch được ghi vào checkpoint **trước** khi chạy, "commit" được ghi **sau** khi `foreachBatch` xong. Batch chưa commit sẽ được chạy lại với **đúng offset cũ**, và ghi *overwrite* vào **đúng thư mục `_batch_id` cũ**.
+
+- Kiểm tra bản ghi lỗi vào `quarantine/` (đủ 12 quy tắc, không cần Kafka): `docker compose exec jupyter python scripts/check_quarantine_path.py`.
 
 ## 6. Benchmark nhiều tốc độ
 

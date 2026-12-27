@@ -1,6 +1,6 @@
-"""Adapter đọc baseline Detection v1 (`baseline_config.json`), chỉ đọc.
+"""Adapter đọc kết quả Detection (chỉ đọc): baseline v1 (`baseline_config.json`) và lượt `select` v2.
 
-Đây là kết quả POC trên mẫu Raw, chọn trên Validation (validation-tuned), KHÔNG phải detector
+v1 là kết quả POC trên mẫu Raw, chọn trên Validation (validation-tuned), KHÔNG phải detector
 triển khai và KHÔNG chứa đánh giá Test. Không tạo kết quả Detection mới.
 """
 from __future__ import annotations
@@ -11,7 +11,7 @@ from pathlib import Path
 import pandas as pd
 
 from ..config import DashboardConfig
-from .base import SourceResult, Status, read_json_source
+from .base import SourceResult, Status, read_csv_source, read_json_source
 
 REQUIRED_KEYS = ["version", "status", "selected_id", "selected_rule", "selection_policy",
                  "validation_results", "split", "sampling"]
@@ -87,4 +87,37 @@ def load_baseline(cfg: DashboardConfig) -> SourceResult:
         "integrity": integrity,
         "status_label": STATUS_LABEL,
     }
+    return res
+
+
+V2_REPORT_KEYS = ["selection_run_id", "outcome", "protocol", "split", "labels", "levels", "selected_rule_id",
+                  "test_evaluated", "candidates", "validation_attack_composition", "reporting_notes"]
+V2_RESULT_COLUMNS = ["id", "family", "TP", "FP", "TN", "FN", "precision", "recall", "fpr", "pass_primary"]
+
+
+def load_v2_selection(cfg: DashboardConfig) -> SourceResult:
+    """Bản sao nguyên văn report.json + validation_results.csv của lượt `select` v2 (D16)."""
+    res = read_json_source("Detection v2 select", cfg.detection_v2_dir / "report.json", V2_REPORT_KEYS)
+    if not res.ok:
+        return res
+    table = read_csv_source("Detection v2 candidates", cfg.detection_v2_dir / "validation_results.csv",
+                            V2_RESULT_COLUMNS)
+    if not table.ok:
+        return table
+    raw, results = res.data, table.data
+    n_val = raw["labels"]["validation"]["rows"]
+    if len(results) != raw["candidates"]["generated"]:
+        res.warnings.append("Số ứng viên trong CSV khác report.json")
+    if not results[["TP", "FP", "TN", "FN"]].sum(axis=1).eq(n_val).all():
+        res.warnings.append("TN+FP+FN+TP không khớp số dòng Validation")
+    levels = []
+    for lv in raw["levels"]:
+        best, c = lv["best"], lv["criteria"]
+        m = best["validation"] if best else {}
+        levels.append({"level": lv["level"], "role": lv["role"], "fpr_max": c["fpr_max"], "recall_min": c["recall_min"],
+                       "n_passing": lv["n_passing"], "rule": describe_rule(best["spec"]) if best else None,
+                       "precision": m.get("precision"), "recall": m.get("recall"), "fpr": m.get("fpr")})
+    res.data = {"raw": raw, "results": results, "levels": pd.DataFrame(levels),
+                "primary": next(x for x in levels if x["role"] == "select"),
+                "per_attack": {lv["level"]: pd.DataFrame(lv["best"]["per_attack"]) for lv in raw["levels"] if lv["best"]}}
     return res

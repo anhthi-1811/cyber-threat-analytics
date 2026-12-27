@@ -38,7 +38,7 @@ Môi trường: Docker Compose trên GitHub Codespaces (4 lõi, 16 GB): Kafka 3.
 | Thống nhất dữ liệu với các phần khác | Hợp đồng dữ liệu `streaming-v1.1`: payload 58 trường (55 cột gốc + 3 metadata), schema JSON cho payload, đầu ra và quarantine. Thời gian sự kiện `event_time = FLOW_START_MILLISECONDS`, theo UTC như cả nhóm đã chốt |
 | Chất lượng dữ liệu | 12 quy tắc: 8 quy tắc dữ liệu giống hệt Silver (thiếu thời gian, kết thúc trước khi bắt đầu, `Label` ngoài {0,1}, thiếu `Attack`, cổng/protocol ngoài miền, bytes/packets âm…) và 4 quy tắc riêng cho message (JSON hỏng, thiếu `_event_id`, phiên bản tập replay hoặc thời điểm gửi). Bản ghi vi phạm vào `quarantine/` kèm **mọi** lý do, không bị bỏ mất |
 | Tách các lượt phát lại | Mỗi **run** có checkpoint riêng, đọc từ offset cuối của topic lúc tạo run, và chỉ nhận message có header `run_id` của mình |
-| Không sinh bản trùng khi restart | Mỗi micro-batch ghi đè đúng thư mục `_batch_id=<n>` của nó. Nếu Spark chết sau khi ghi nhưng trước khi xác nhận batch, lần chạy lại xử lý **đúng các offset cũ** và ghi đè thư mục cũ |
+| Không sinh bản trùng khi restart | Mỗi micro-batch ghi đè đúng thư mục `_batch_id=<n>` của nó. Nếu query dừng sau khi ghi nhưng trước khi xác nhận batch, lần chạy lại xử lý **đúng các offset cũ** và ghi đè thư mục cũ |
 
 Chi tiết: `docs/streaming_contract_v1.md` (hợp đồng), `docs/streaming_runbook.md` (hướng dẫn replay), `docs/streaming_metrics.md` (định nghĩa metrics).
 
@@ -48,9 +48,10 @@ Chi tiết: `docs/streaming_contract_v1.md` (hợp đồng), `docs/streaming_run
 |---|---|---|
 | Đối chiếu run tích hợp `run-20261215-025200` (200.000 flow) | So số Producer gửi, Kafka xác nhận, Spark đọc và ghi. Kiểm từng `_event_id` xuất hiện đúng 1 lần, đúng partition/offset | **12/12 đạt**: 200.000 hợp lệ, 0 quarantine, 0 thiếu, 0 lặp |
 | Nối `_event_id` về Silver | Nối bằng tên file + `_source_row`, so 55 cột với dòng Silver | **10/10 đạt**: mỗi ID khớp đúng 1 dòng Silver, 55 cột giống hệt |
-| Restart trên tập replay từ Silver (`run-20261215-104955`, 100.000 flow) | Cố ý cho Spark chết **sau khi ghi** batch 2 (9.998 bản ghi), **trước khi** batch được xác nhận. Khởi động lại 2 lần trên cùng checkpoint, trong lúc Producer vẫn phát | **16/16 đạt**: batch 2 chạy lại với đúng offset cũ, mỗi ID xuất hiện đúng 1 lần |
+| Restart trên tập replay từ Silver (`run-20261215-104955`, 100.000 flow) | Chèn lỗi cố ý làm query dừng **sau khi ghi** batch 2 (9.998 bản ghi), **trước khi** batch được xác nhận. Khởi động lại 2 lần trên cùng checkpoint, trong lúc Producer vẫn phát | **16/16 đạt**: batch 2 chạy lại với đúng offset cũ, mỗi ID xuất hiện đúng 1 lần |
+| Bản ghi lỗi qua phần ghi của Consumer (không qua Kafka) | 1 message hợp lệ và 12 message lỗi, mỗi message phạm một quy tắc | **Đạt**: 1 vào `valid/`, 12 vào `quarantine/` đúng lý do |
 
-Nguồn: `reports/week4/reconciliation_run-20261215-025200.csv`, `reports/week4/silver_lineage_run-20261215-025200.csv`, `reports/week4/restart_test_run-20261215-104955.json`. Bài restart cũng đã đạt 16/16 ở Tuần 3 trên tập replay dựng từ Raw (`reports/week3/`).
+Nguồn: `reports/week4/quarantine_path_check.csv`, `reports/week4/reconciliation_run-20261215-025200.csv`, `reports/week4/silver_lineage_run-20261215-025200.csv`, `reports/week4/restart_test_run-20261215-104955.json`. Bài restart cũng đã đạt 16/16 ở Tuần 3 trên tập replay dựng từ Raw (`reports/week3/`).
 
 ## 5. Benchmark
 
@@ -90,6 +91,7 @@ Run chính để tích hợp: `run-20261215-025200`, có sẵn trên `main`.
 ## 7. Giới hạn và hướng phát triển
 
 - **Chạy trên một máy:** Kafka 1 broker, Spark `local[*]`, Codespaces 4 lõi. Số liệu benchmark chỉ để so sánh tương đối giữa các cấu hình, không phản ánh hiệu năng cụm thật.
+- **Mỗi kịch bản benchmark chạy một lần:** chưa đo độ dao động giữa các lần chạy.
 - **Dữ liệu phát lại từ lịch sử:** latency đo từ lúc Producer gửi đến lúc Spark ghi xong, không phải từ lúc flow xảy ra. Flow chỉ có sau khi kết thúc, nên độ trễ phát hiện thực tế còn cộng thêm thời lượng của flow.
 - **Bảng Dashboard được tính lại sau mỗi lượt replay:** chưa dùng window có trạng thái và watermark. Đây là hướng mở rộng sau tuần 4.
 - **Cấu hình đọc cần chọn theo tải:** nên đặt giới hạn đọc mỗi batch ≥ tốc độ phát × trigger. Hoặc rút ngắn trigger nếu cần latency thấp hơn.

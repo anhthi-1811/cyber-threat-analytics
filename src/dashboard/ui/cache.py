@@ -37,8 +37,18 @@ def baseline(cfg: DashboardConfig):
 
 
 @st.cache_data(ttl=TTL, show_spinner=False)
-def gold_tables(cfg: DashboardConfig):
-    return gold.load_all_gold(cfg)
+def detection_v2(cfg: DashboardConfig):
+    return detection.load_v2_selection(cfg)
+
+
+@st.cache_data(ttl=TTL, show_spinner=False)
+def gold_runs(cfg: DashboardConfig):
+    return gold.list_gold_runs(cfg)
+
+
+@st.cache_data(ttl=TTL, show_spinner=False)
+def gold_tables(cfg: DashboardConfig, run=None):
+    return gold.load_all_gold(cfg, run)
 
 
 @st.cache_data(ttl=TTL, show_spinner=False)

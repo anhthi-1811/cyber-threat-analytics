@@ -10,14 +10,13 @@ check_raw_inventory -> bronze_silver_build -> check_silver_ready -> detection --
 | Task | Trạng thái | Làm gì |
 |---|---|---|
 | `check_raw_inventory` | thật | Chỉ đọc footer: 67 file, 66.935.021 dòng, nhóm kiểu rate |
-| `bronze_silver_build` | thật (dev 2 file) | Job Batch tuần 2 `src/batch/week2.py` (`docs/batch_week2_handoff.md`): Raw → Bronze (theo nhóm schema) → Silver + quarantine trong **một** lệnh. Chạy trong container Spark 3.5.3 (`docker exec cta-jupyter`, `python -m src.batch.week2`, `local[2]`, driver 1g, cùng cấu hình `spark-submit` trong handoff). Mỗi lượt: `--run-id af-<ts_nodash>`, output `data/batch/dev-runs/run_id=af-<ts_nodash>/` (`bronze/`, `silver/`, `quarantine/`, `manifest.json`); kiểm `_SUCCESS` của run, Silver, quarantine và thư mục Bronze. Không retry. `silver_build_mode=skip` thì bỏ qua và dùng `silver_dir` |
 | `bronze_silver_build` | thật (DAG dùng dev 2 file) | Job `src/batch/week2.py`: Raw → Bronze → Silver + quarantine. DAG dùng `--scope dev` trong container Spark 3.5.3 (`local[2]`, driver 1g); output riêng theo run ID, kiểm `_SUCCESS`, không retry. `silver_build_mode=skip` dùng `silver_dir`. Job có `--scope full` chạy tuần tự 67 file; full đã hoàn tất riêng ngày 18/12/2026, không chạy qua DAG. |
 | `gold_build` | thật | Job `src/batch/gold.py` đọc Silver, ghi ba bảng vào `data/gold/run_id=af-<ts_nodash>/`, kiểm tra từng tổng `flow_count` bằng số dòng Silver, Parquet readback, manifest và `_SUCCESS`. Chạy trong container Spark 3.5.3; không retry |
 | `check_silver_ready` | thật | Silver (output của `bronze_silver_build`, hoặc `silver_dir` khi skip) có Parquet, đúng schema hợp đồng, `_SUCCESS` (luôn bắt buộc với Silver vừa build) |
 | `detection` | thật | `python -m detection --if-exists verify`, `run_id = af-<ts_nodash>`, `processed_at = ts` (UTC); retry 1 lần, không ghi đè |
-| `record_pipeline_run` | thật | Ghi `data/pipeline/runs/<run_id>.json`, kèm số dòng Bronze/Silver/quarantine theo file lấy từ `manifest.json` của job. Có task lỗi thì đánh dấu lượt chạy **failed** |
+| `record_pipeline_run` | thật | Ghi `data/pipeline/runs/<run_id>.json`, kèm số dòng Bronze/Silver/quarantine và số dòng/tổng flow_count/dung lượng Gold từ manifest. Có task lỗi thì đánh dấu lượt chạy **failed** |
 
-Batch full 67 file đã chạy riêng bằng `src/batch/week2.py --scope full`; cần ít nhất 20 GiB trống tại filesystem Spark. Trên Codespaces, workspace không đủ ngưỡng nên dùng scratch `/tmp` riêng. Kết quả xem [handoff Batch tuần 3](../../docs/batch_week3_handoff.md). DAG mặc định chạy dev, không chạy full.
+Job `src/batch/week2.py` và `src/batch/gold.py` đều nằm trong working tree. Gold ghi riêng từng run; dashboard mặc định đọc run đủ 67 file mới nhất dưới `data/gold/` (chưa có thì run mới nhất; D17) hoặc có thể ghim một run qua `CTA_GOLD_DIR`.
 
 Ngoài phạm vi: Streaming/Kafka (query riêng), lịch chạy (`schedule=None`, chạy thủ công).
 

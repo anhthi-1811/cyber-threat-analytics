@@ -21,7 +21,7 @@ Luồng cần cho xem: **Producer → Kafka → Spark Consumer → đầu ra + m
 | 5 | 3:00 | Khi không còn batch mới: chạy mục 5 (dừng) và mục 6 | Đầu ra nằm ở `data/streaming/runs/<run_id>/valid/`, đây là thư mục Detection và Dashboard đọc. Mục 6 cho xem metrics chuẩn của run |
 | 6 | 3:30 | Notebook **04**: Run All | Đối chiếu số Producer gửi, Kafka xác nhận, Spark đọc, ghi valid và quarantine. Kiểm tra **từng `_event_id` xuất hiện đúng 1 lần** và đúng partition/offset. Kết quả mong đợi: **12/12 ĐẠT** |
 | 7 | 4:30 | Mở notebook **09** (đã chạy sẵn, có kết quả) | Benchmark 4 kịch bản trên cùng tập flow. Nói 2 ý chính theo mục 5 của phần báo cáo: tốc độ nào thì theo kịp, tốc độ nào thì latency tăng, và vì sao |
-| 8 | 5:15 | Mở `reports/week4/restart_test_run-20261215-104955.json` hoặc notebook **07** (đã chạy sẵn) | Cố ý cho Spark "chết" ngay sau khi ghi một batch nhưng trước khi batch hoàn tất. Khởi động lại trên cùng checkpoint: batch đó chạy lại với **đúng offset cũ**, ghi đè thư mục cũ, nên không sinh bản sao |
+| 8 | 5:15 | Mở `reports/week4/restart_test_run-20261215-104955.json` hoặc notebook **07** (đã chạy sẵn) | Chèn một lỗi cố ý làm query dừng ngay sau khi ghi một batch, trước khi batch hoàn tất (tiến trình Spark vẫn chạy). Khởi động lại trên cùng checkpoint: batch đó chạy lại với **đúng offset cũ**, ghi đè thư mục cũ, nên không sinh bản sao |
 | 9 | 5:45 | (Tuỳ chọn) Notebook **08** | Mỗi `_event_id` nối về đúng một dòng Silver bằng tên file + `_source_row` |
 
 Lệnh xem offset trong Kafka (bước 3, nếu muốn cho xem trực tiếp trong Terminal):
@@ -35,7 +35,7 @@ docker compose exec kafka /opt/kafka/bin/kafka-get-offsets.sh --bootstrap-server
 | Sự cố | Cách xử lý |
 |---|---|
 | Kafka chưa healthy, notebook báo lỗi kết nối | `docker compose restart kafka`, chờ khoảng 20 giây rồi chạy lại ô |
-| Spark tải thư viện lâu hoặc mất mạng | Bỏ phần chạy trực tiếp. Mở các notebook đã chạy sẵn trên GitHub (`03`, `04`, `09`, `07` đều có kết quả) và đi tiếp từ bước 6 |
+| Spark tải thư viện lâu hoặc mất mạng | Bỏ phần chạy trực tiếp. Mở trên GitHub các kết quả đã lưu: `reports/week4/reconciliation_run-20261215-025200.csv` (đối chiếu), `reports/streaming_metrics.csv` (metrics), notebook `09` và `07` (có sẵn output). Notebook `03`, `04` không lưu output |
 | Quên chạy notebook 03 trước 02 | Notebook 02 in **CẢNH BÁO**. Chạy notebook 03 tới mục 3, rồi chạy lại notebook 02 |
 | Phát nhầm vào run cũ hoặc muốn làm lại | Chạy lại notebook 03 từ đầu để tạo run mới. Run cũ vẫn nằm riêng, không ảnh hưởng |
 | Notebook 04 báo thiếu ID | Thường do dừng query (mục 5) trước khi xử lý hết. Chạy notebook 03 với `RESUME_RUN_ID = "<run_id>"` để chạy tiếp trên cùng checkpoint, rồi đối chiếu lại |

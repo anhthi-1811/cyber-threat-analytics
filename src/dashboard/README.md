@@ -7,9 +7,9 @@ Streamlit dashboard **chỉ đọc** kết quả của Batch, Streaming và Dete
 | Trang | Nguồn | Trạng thái hiện tại |
 |---|---|---|
 | Streaming Health | `reports/streaming_metrics.csv`; `reports/week*/reconciliation_<run>.csv`, `flow_counts_<run>.csv`, `restart_test_<run>.csv`, `silver_lineage_<run>.csv` (chỉ run replay từ Silver), `run_<run>.json`; `reports/figures/streaming_<run>.png`; tuỳ chọn `data/streaming/runs/<run>/metrics/batch_*.json` | Dữ liệu thật (3 run). Batch metrics: chưa kết nối |
-| Detection | `notebooks/detection/baseline_config.json` (đối chiếu SHA256 với `split_v1.json`) | Dữ liệu thật: baseline v1, **Research POC – Validation-tuned – Not deployed** |
-| Traffic Overview | Gold `data/gold/run_id=<id>/{label_summary,flow_counts_by_hour,protocol_port_summary}/` | Adapter chọn run mới nhất có `_SUCCESS` và đủ ba bảng; có thể ghim bằng `CTA_GOLD_DIR` |
-| Attack Analytics | Gold (toàn dataset) hoặc `data/streaming/runs/<run>/aggregates/stream_flow_counts_by_event_time/` (chỉ tập replay) | Gold đọc từ run hoàn chỉnh mới nhất; Streaming theo run được chọn |
+| Detection | Tab v2: `notebooks/detection/v2_select_20261211/{report.json,validation_results.csv}` (bản sao nguyên văn của lượt `select` 11/12). Tab v1: `notebooks/detection/baseline_config.json` (đối chiếu SHA256 với `split_v1.json`) | Dữ liệu thật. v2: **kết quả âm**, không chọn rule (D16). v1: **Research POC – Validation-tuned – Not deployed** |
+| Traffic Overview | Gold `data/gold/run_id=<id>/{label_summary,flow_counts_by_hour,protocol_port_summary}/` + `manifest.json` | Có ô chọn run (cần `_SUCCESS`, manifest và đủ ba bảng). Mặc định: run **đủ 67 file** mới nhất, chưa có thì run mới nhất. Run một phần luôn có cảnh báo phạm vi. Ghim một run bằng `CTA_GOLD_DIR` |
+| Attack Analytics | Gold (run được chọn, dùng chung lựa chọn với Traffic Overview) hoặc `data/streaming/runs/<run>/aggregates/stream_flow_counts_by_event_time/` (chỉ tập replay) | Như trên; Streaming theo run được chọn |
 
 Khoá nhóm và schema Gold được job `src/batch/gold.py` triển khai theo C3; `hour_utc` là timestamp đầu giờ UTC. Nếu Gold khác schema, trang báo "Schema không khớp" kèm danh sách cột thực tế, không tự ánh xạ cột. Nguồn thiếu, rỗng hay lỗi đều hiển thị trạng thái tương ứng; dashboard không tự điền số.
 
