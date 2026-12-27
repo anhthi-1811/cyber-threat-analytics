@@ -38,13 +38,13 @@ Tiêu chí trên là mức tối thiểu nhóm tự đặt cho đồ án, không
 
 ### 3.2 Dữ liệu
 
-Phạm vi: Silver của **2/67 file** (`merged_part_0`, `merged_part_10`), 2.000.000 flow.
+Phạm vi chọn luật: Silver của **2/67 file** (`merged_part_0`, `merged_part_10`), 2.000.000 flow. Chấm Test: vùng Test của **cả 67 file** (13.407.952 flow trong 26 file; xem 3.4).
 
 | Tập | Thời gian (UTC) | Số flow | Attack |
 |---|---|---|---|
 | Train | trước 2019-04-24 03:33:10 | 1.599.999 | 167.763 (10,5%), 16 nhãn |
 | Validation | từ mốc trên đến trước 2019-04-25 21:09:31 | 400.001 | 154.178 (38,5%), 4 nhãn |
-| Test | từ 2019-04-25 21:09:31 | 0 trong 2 file này | không chấm |
+| Test | từ 2019-04-25 21:09:31 | 0 trong 2 file trên; **13.407.952** trên 67 file | 7.322.026 (54,6%), 6 nhãn; chấm một lần (3.4) |
 
 Không có flow nào vắt qua mốc chia. Trong 154.178 flow Attack của Validation, 78.634 (51%) mang tên nhãn chưa có trong Train (`DDoS`, `injection`).
 
@@ -82,7 +82,46 @@ Nguồn: `notebooks/detection/v2_select_20261211/report.json` và `validation_re
 - **Luật gần đạt nhất vẫn hụt:** luật có FPR thấp nhất trong số đạt Recall ≥ 10% có FPR 1,17% (Recall 14,0%). Nhóm không nới tiêu chí sau khi đã xem kết quả.
 - **Luật hầu như không bắt được nhãn đã có trong Train:** `scanning` và `DoS` chỉ đạt 0,1–0,3%. Phần bắt được chủ yếu là `injection`, nên nới FPR lên 2% cũng không cho một detector đáng tin.
 - **Precision cao không nên suy rộng:** Attack chiếm 38,5% Validation nhưng chỉ 10,5% Train. Ở tập có ít Attack hơn, cùng luật đó sẽ có Precision thấp hơn.
-- **Không mở Test:** Test dùng để đánh giá luật đã chọn, mà ở đây không có luật nào được chọn.
+- **Test chỉ để báo cáo:** không có luật nào được chọn, nên kết luận âm không đổi dù Test ra sao. Hai luật mức phụ vẫn được chấm Test một lần (3.4) để biết luật đã khoá giữ được đến đâu trên dữ liệu rộng hơn.
+
+### 3.4 Chấm Test một lần cho hai luật mức phụ
+
+Kế hoạch yêu cầu tập Test có dữ liệu ở hai phía mốc chia; Silver 2 file không có dòng Test nào. Nhóm ghi quyết định trước khi chạy (`DECISIONS.md` D18, commit `0468e8f`): chấm **đúng một lần** hai luật mức phụ đã khoá từ 11/12, không sửa ngưỡng, và **kết luận âm không đổi theo kết quả Test**. Lệnh `evaluate-test` lấy luật từ report chọn luật, kiểm sha256 của tiêu chí và split, và từ chối chạy lần thứ hai.
+
+**Dữ liệu Test lấy từ Raw, có bằng chứng tương đương Silver.** Silver đủ 67 file không có trên máy chạy Detection. Silver full có 0 dòng quarantine, nên cùng tập dòng với Raw. Trước khi đọc dòng Test nào, lệnh so Raw với Silver 2 file trên toàn bộ 2.000.000 dòng (nối bằng tên file và `_source_row`): 9 cột đầu vào, `Label`, `Attack`, thời gian, 11 feature và dự đoán của hai luật **giống nhau từng dòng**. Đây là điểm lệch khỏi quy ước "chấm trên Silver"; bằng chứng nằm trong report. Số dòng Test (6.085.926 Benign, 7.322.026 Attack) khớp đúng số EDA Batch tại cùng mốc chia.
+
+| Luật | Tập | FPR | Recall | Precision | F1 | Đạt mức của chính nó |
+|---|---|---|---|---|---|---|
+| Phụ 1 (FPR ≤ 2%, Recall ≥ 10%) | Validation | 1,92% | 14,8% | 82,9% | 25,1% | có |
+| | **Test** | **3,36%** | **16,5%** | 85,5% | 27,6% | **không** (FPR > 2%; file tệ nhất 6,6%) |
+| Phụ 2 (FPR ≤ 1%, Recall ≥ 5%) | Validation | 0,28% | 7,7% | 94,6% | 14,3% | có |
+| | **Test** | **0,97%** | **8,4%** | 91,3% | 15,4% | có (file tệ nhất 2,2%) |
+
+Confusion matrix trên Test (13.407.952 flow):
+
+| Luật | TP | FP | FN | TN |
+|---|---|---|---|---|
+| Phụ 1 | 1.205.994 | 204.599 | 6.116.032 | 5.881.327 |
+| Phụ 2 | 616.554 | 58.987 | 6.705.472 | 6.026.939 |
+
+Recall theo nhãn trên Test:
+
+| Nhãn | Số flow | Có trong Train | Phụ 1 | Phụ 2 |
+|---|---|---|---|---|
+| `xss` | 2.834.435 | Không | 9,0% | 15,7% |
+| `DDoS` | 2.679.446 | Không | 6,3% | 6,3% |
+| `password` | 1.594.777 | Không | 49,0% | 0,07% |
+| `Backdoor` | 203.384 | Có | 0,07% | 0,04% |
+| `mitm` | 6.013 | Không | 3,8% | 2,6% |
+| `ransomware` | 3.971 | Không | 5,2% | 2,0% |
+
+Nguồn: `notebooks/detection/v2_test_20261227/` (`test_report.json`, `test_per_attack.csv`, `test_per_source.csv`).
+
+**Nhận xét**
+- **Recall giữ được, FPR tăng 1,75 lần (Phụ 1) và 3,5 lần (Phụ 2):** Recall trên Test xấp xỉ Validation (16,5% so với 14,8%; 8,4% so với 7,7%), nhưng FPR tăng từ 1,92% lên 3,36% và từ 0,28% lên 0,97%. Ngưỡng chọn trên một file trong 2 ngày không giữ được mức báo nhầm trên 26 file.
+- **Vẫn chỉ bắt loại tấn công chưa học:** nhãn duy nhất của Test có trong Train là `Backdoor`, và cả hai luật bắt dưới 0,1%. Phần bắt được là `password`, `xss` (cùng nhóm tấn công web với `injection` ở Validation) và một phần `DDoS`. Điều này khớp với nhận định ở 3.3: luật không học được từ Train, chỉ tình cờ hợp với một nhóm tấn công.
+- **Phụ 2 đạt mức phụ của nó trên Test nhưng vẫn không phải luật được chọn:** Recall 8,4% dưới mốc 10% của tiêu chí chính. Theo D18, kết quả Test không được dùng để nâng luật.
+- **Precision 85–91% phụ thuộc tỉ lệ Attack:** Test có 54,6% Attack, còn Train chỉ 10,5%.
 
 Bản v1 trước đó (mẫu 100.000 dòng trên Raw) cũng cho kết quả âm: luật được chọn chỉ đạt Recall 0,05%. Nguyên nhân là tiêu chí khi đó không đặt Recall tối thiểu, nên v2 đã bổ sung.
 
@@ -114,10 +153,10 @@ Lượt xử lý đủ 67 file được chạy bằng lệnh riêng ngoài DAG, 
 
 | Trang | Nội dung |
 |---|---|
-| Streaming Health | Throughput, latency, đối chiếu từng run, kết quả restart và nối về Silver |
+| Streaming Health | Throughput, latency, đối chiếu từng run, kết quả restart và nối về Silver. Mặc định mở run replay chính `run-20261215-025200`; run benchmark và restart vẫn chọn được |
 | Traffic Overview | Tổng flow, tỷ lệ Benign/Attack, flow theo giờ, protocol và cổng đích |
 | Attack Analytics | Phân bố loại tấn công theo **nhãn thật** của dataset |
-| Detection | Kết quả âm của v2 và bản v1 lịch sử, kèm hạn chế |
+| Detection | Kết quả âm của v2, lượt chấm Test một lần cho 2 rule mức phụ (D18), bản v1 lịch sử, kèm hạn chế |
 
 Nguyên tắc thiết kế:
 - **Không hiển thị số giả.** Nguồn thiếu, rỗng hoặc sai schema thì trang báo đúng tình trạng.
@@ -133,13 +172,13 @@ Nguyên tắc thiết kế:
 | 2 file đầy đủ | 2.000.000 | 1.678.059 | 321.941 | Khớp |
 | Đủ 67 file (`gold-full-20261218`) | 66.935.021 | 36.596.560 | 30.338.461 | Khớp. Dashboard chọn run này làm mặc định |
 
-Hai dòng đầu dùng bảng Gold tính lại bằng PyArrow, độc lập với job Spark; số nhóm của cả ba bảng khớp với báo cáo của job Spark (3 / 4 / 1.601 và 19 / 223 / 101.842). Với run đủ 67 file, ba bảng Gold của Spark được đếm lại trực tiếp từ 67 file Raw bằng PyArrow (Silver full có 0 dòng quarantine nên cùng tập dòng): 32 / 514 / 184.383 nhóm, **không lệch nhóm nào**, kể cả giờ UTC.
+Hai dòng đầu dùng bảng Gold tính lại bằng PyArrow, độc lập với job Spark; số nhóm của cả ba bảng khớp với báo cáo của job Spark (3 / 4 / 1.601 và 19 / 223 / 101.842). Với run đủ 67 file, ba bảng Gold của Spark được đếm lại trực tiếp từ 67 file Raw bằng PyArrow (Silver full có 0 dòng quarantine nên cùng tập dòng): 32 / 514 / 184.383 nhóm, **không lệch nhóm nào**, kể cả giờ UTC. Script `scripts/check_gold_vs_raw.py` (kết quả: `reports/gold/gold_vs_raw_gold-full-20261218.csv`).
 
 ## 6. Giới hạn và hướng phát triển
 
 - **Detection mới thử trên 2/67 file**, 3 nhóm giả thuyết và tối đa 3 điều kiện mỗi luật. Kết quả âm không chứng minh mọi luật hay mọi phương pháp đều thất bại.
 - **Validation chỉ gồm 4 nhãn của một file trong khoảng 2 ngày.** Kết quả không đại diện cho toàn dataset.
-- **Không có đánh giá trên Test.** Trước khi có v2, nhóm đã xem một phần thống kê nhãn của vùng Test trong lúc khảo sát dữ liệu. Không dữ liệu Test nào được dùng để sinh ngưỡng hay chọn luật.
+- **Test chấm một lần, chỉ cho hai luật mức phụ, đọc từ Raw** (có bằng chứng Raw ≡ Silver trên 2 triệu dòng). Validation lấy từ 1 file, Test từ 26 file: lệch so với kế hoạch vì lúc chọn luật chỉ có Silver 2 file. Trước khi có v2, nhóm đã xem một phần thống kê nhãn của vùng Test trong lúc khảo sát dữ liệu; không dữ liệu Test nào được dùng để sinh ngưỡng hay chọn luật.
 - **Nhãn có thể có nhiễu (giả thuyết, chưa xác minh):** nhiều flow Benign tháng 04/2019 chỉ có gói SYN và không có phản hồi, giống lưu lượng quét.
 - **DAG chưa chạy đủ 67 file** và đang được kích hoạt thủ công.
 - **Hướng tiếp theo:** gộp flow theo cửa sổ thời gian để phát hiện quét và DDoS, vốn khó thấy trên từng flow riêng lẻ; thử mô hình học máy với cùng quy trình chia tập; lấy mẫu Train và Validation từ nhiều file hơn.

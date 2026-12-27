@@ -1,6 +1,7 @@
-"""Trang 2: Detection. Hiển thị kết quả `select` v2 (Silver) và baseline v1 (POC Raw), chỉ đọc.
+"""Trang 2: Detection. Hiển thị kết quả `select` v2 (Silver), lượt chấm Test một lần của v2 (D18)
+và baseline v1 (POC Raw), chỉ đọc.
 
-Không tạo kết quả Detection mới, không chấm Test. Ground truth (Label) và dự đoán của rule được
+Không tạo kết quả Detection mới, không tự chấm Test. Ground truth (Label) và dự đoán của rule được
 gọi tên tách biệt; không gọi Label=1 là alert.
 """
 from __future__ import annotations
@@ -51,11 +52,12 @@ def _render_v2(cfg: DashboardConfig) -> None:
         st.warning(f"**Kết quả âm: không chọn rule nào.** {primary['n_passing']}/{raw['candidates']['generated']} "
                    f"ứng viên đạt mức chính (FPR ≤ {primary['fpr_max']:.0%}, Recall ≥ {primary['recall_min']:.0%}). "
                    "Tiêu chí đã khoá trước khi chạy và không nới sau khi xem số.", icon=":material/science:")
+    test = cache.detection_v2_test(cfg)
     ui.metric_row([("Ứng viên đã thử", raw["candidates"]["generated"]),
                    ("Đạt mức chính", primary["n_passing"]),
                    ("Flow Validation", val["rows"]),
                    ("Tỷ lệ Attack", val["attack_share"], "{:.1%}"),
-                   ("Test đã chấm", "Có" if raw["test_evaluated"] else "Không", "{}")])
+                   ("Test đã chấm", "1 lần" if test.ok else "Không", "{}")])
 
     st.subheader("Kết quả theo từng mức")
     show = levels.assign(level=levels.level.map(LEVEL_NAMES).fillna(levels.level), rule=levels.rule.fillna("—"))
@@ -67,6 +69,8 @@ def _render_v2(cfg: DashboardConfig) -> None:
                  column_config={"level": "Mức", "n_passing": "Số rule đạt", "rule": "Rule tốt nhất", **pct})
     st.caption("Mức phụ chỉ để đọc kết quả, không dùng để chọn rule thay thế (docs/DECISIONS.md D13, D16). "
                "Recall và FPR tính theo flow.")
+
+    _render_v2_test(cfg, test)
 
     st.subheader(f"{raw['candidates']['generated']} ứng viên: Recall và FPR trên Validation")
     results = d["results"].assign(feasible=d["results"].fpr.le(primary["fpr_max"]))
@@ -93,9 +97,40 @@ def _render_v2(cfg: DashboardConfig) -> None:
             *raw["reporting_notes"],
             f"{unseen:,}/{val['attack']:,} flow Attack của Validation mang nhãn chưa có trong Train.",
             "Kết quả âm chỉ áp dụng cho các ứng viên đã thử; không chứng minh mọi rule hay mọi phương pháp đều thất bại.",
-            "Test chưa được chấm vì không có rule được chọn."]))
+            ("Test chấm một lần cho 2 rule mức phụ, đọc từ Raw sau khi chứng minh Raw ≡ Silver từng dòng; "
+             "kết luận âm không đổi (D18)." if test.ok else "Test chưa được chấm vì không có rule được chọn.")]))
     st.caption(f"Lượt `{raw['selection_run_id']}` · protocol sha256 `{raw['protocol']['sha256'][:16]}…` · "
                f"nguồn `{cfg.display_path(cfg.detection_v2_dir)}`")
+
+
+def _render_v2_test(cfg: DashboardConfig, test) -> None:
+    st.subheader("Chấm Test một lần: 2 rule mức phụ đã khoá")
+    if not test.ok:
+        ui.source_panel(test, display_path=cfg.display_path(cfg.detection_v2_test_dir))
+        return
+    ui.show_warnings(test)
+    raw, cmp_, att = test.data["raw"], test.data["comparison"], test.data["per_attack"]
+    lab, eq = raw["test_labels"], raw["equivalence_raw_vs_silver"]
+    st.info("Chỉ để báo cáo: Test **không** dùng để chọn hay nâng rule, kết luận âm giữ nguyên (docs/DECISIONS.md D18). "
+            f"Test = {lab['rows']:,} flow từ {raw['raw_files_with_test_rows']} file, {lab['attack_share']:.1%} Attack; "
+            f"đọc từ Raw sau khi so Raw ≡ Silver trên {eq['rows_compared']:,} dòng: **{eq['result']}**.",
+            icon=":material/lock:")
+    show = cmp_.assign(level=cmp_.level.map(LEVEL_NAMES).fillna(cmp_.level),
+                       meets_level=cmp_.meets_level.map({True: "có", False: "không"}))
+    pct = {c: st.column_config.NumberColumn(n, format="percent") for c, n in
+           [("fpr", "FPR"), ("recall", "Recall"), ("precision", "Precision"), ("f1", "F1"),
+            ("worst_source_fpr", "FPR file tệ nhất")]}
+    st.dataframe(show[["level", "set", "fpr", "recall", "precision", "f1", "worst_source_fpr", "meets_level"]],
+                 hide_index=True, column_config={"level": "Rule", "set": "Tập", "meets_level": "Đạt mức của nó",
+                                                 **pct})
+    piv = att.pivot_table(index=["Attack", "n", "seen_in_train"], columns="level", values="recall").reset_index()
+    piv = piv.sort_values("n", ascending=False).rename(columns={k: LEVEL_NAMES.get(k, k) for k in LEVEL_NAMES})
+    piv["n"] = piv["n"].map("{:,}".format)
+    st.dataframe(piv, hide_index=True, column_config={
+        "n": "Flow", "seen_in_train": "Nhãn có trong Train",
+        **{v: st.column_config.NumberColumn(v, format="percent") for v in LEVEL_NAMES.values()}})
+    st.caption(f"Lượt `{raw['test_run_id']}` · chọn rule ở lượt `{raw['selection']['run_id']}` · "
+               f"nguồn `{cfg.display_path(cfg.detection_v2_test_dir)}`")
 
 
 def _render_v1(cfg: DashboardConfig) -> None:

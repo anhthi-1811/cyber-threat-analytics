@@ -52,6 +52,13 @@ def test_streaming_every_run_selectable():
     assert not at.error, [e.value for e in at.error]  # không có cảnh báo lệch reconciliation
 
 
+def test_streaming_opens_main_replay_run_by_default():
+    at = _view_app("streaming_health").run()
+    assert not at.exception, at.exception
+    assert at.selectbox[0].value == "run-20261215-025200"
+    assert not at.warning, [w.value for w in at.warning]  # run chính: không có cảnh báo
+
+
 def test_detection_labels_and_toggle():
     at = _view_app("detection").run()
     text = _texts(at)
@@ -113,6 +120,8 @@ def test_detection_page_shows_v2_negative_result():
     at = _view_app("detection").run()
     assert not at.exception, at.exception
     assert "Kết quả âm: không chọn rule nào" in _texts(at) and "0/48" in _texts(at)
+    assert "13,407,952 flow" in _texts(at) and "PASS" in _texts(at)     # mục chấm Test một lần (D18)
+    assert not at.warning or all("Raw ≡ Silver không PASS" not in w.value for w in at.warning)
 
 
 def test_periods_split_gaps_and_fill_missing_hours_with_zero():

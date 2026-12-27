@@ -5,6 +5,7 @@ import pandas as pd
 import streamlit as st
 
 from ..config import DashboardConfig
+from ..data import streaming
 from ..ui import cache, charts
 from ..ui import components as ui
 
@@ -55,10 +56,16 @@ def render(cfg: DashboardConfig) -> None:
     if filtered.empty:
         st.info("Không có run nào khớp bộ lọc.", icon=":material/filter_alt_off:")
         return
+    options = filtered.run_id.tolist()
+    purposes = streaming.run_purposes(filtered)
+    default = streaming.default_run_id(options, filtered)
     with c2:
-        run_id = st.selectbox("Run (mới nhất trước)", filtered.run_id.tolist(), index=0)
+        run_id = st.selectbox("Run (mới nhất trước; mặc định: run replay mới nhất)", options,
+                              index=options.index(default),
+                              format_func=lambda r: f"{r} · {purposes[r]}" if r in purposes else r)
     row = filtered.set_index("run_id").loc[run_id]
-    st.caption(f"Run `{run_id}` · replay `{_get(row, 'replay_version')}` · trạng thái `{_get(row, 'status')}`")
+    purpose = f" · mục đích `{purposes[run_id]}`" if run_id in purposes else ""
+    st.caption(f"Run `{run_id}` · replay `{_get(row, 'replay_version')}` · trạng thái `{_get(row, 'status')}`{purpose}")
     details = cache.run_details(cfg, run_id)
     recon, flow, restart, report = (details["reconciliation"], details["flow_counts"],
                                     details["restart_test"], details["run_report"])

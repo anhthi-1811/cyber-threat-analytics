@@ -1,0 +1,13 @@
+Attack,n,detected,recall,seen_in_train,level,rule_id
+Backdoor,203384,140,0.0006883530661212288,True,secondary_1,H3_packet_shape:longest_packet>=424&response_ratio>=0.8823529412
+DDoS,2679446,169641,0.06331196822029629,False,secondary_1,H3_packet_shape:longest_packet>=424&response_ratio>=0.8823529412
+mitm,6013,227,0.03775153833361051,False,secondary_1,H3_packet_shape:longest_packet>=424&response_ratio>=0.8823529412
+password,1594777,781234,0.48987037059099797,False,secondary_1,H3_packet_shape:longest_packet>=424&response_ratio>=0.8823529412
+ransomware,3971,207,0.05212792747418786,False,secondary_1,H3_packet_shape:longest_packet>=424&response_ratio>=0.8823529412
+xss,2834435,254545,0.0898044936645222,False,secondary_1,H3_packet_shape:longest_packet>=424&response_ratio>=0.8823529412
+Backdoor,203384,74,0.00036384376352122094,True,secondary_2,H2_tcp_response:tcp_syn>=1&response_ratio>=0.7894736842&in_bytes_per_packet>=107.2
+DDoS,2679446,168728,0.06297122614152328,False,secondary_2,H2_tcp_response:tcp_syn>=1&response_ratio>=0.7894736842&in_bytes_per_packet>=107.2
+mitm,6013,157,0.026110094794611675,False,secondary_2,H2_tcp_response:tcp_syn>=1&response_ratio>=0.7894736842&in_bytes_per_packet>=107.2
+password,1594777,1157,0.0007254932821328624,False,secondary_2,H2_tcp_response:tcp_syn>=1&response_ratio>=0.7894736842&in_bytes_per_packet>=107.2
+ransomware,3971,80,0.020146058927222363,False,secondary_2,H2_tcp_response:tcp_syn>=1&response_ratio>=0.7894736842&in_bytes_per_packet>=107.2
+xss,2834435,446358,0.15747688692808268,False,secondary_2,H2_tcp_response:tcp_syn>=1&response_ratio>=0.7894736842&in_bytes_per_packet>=107.2

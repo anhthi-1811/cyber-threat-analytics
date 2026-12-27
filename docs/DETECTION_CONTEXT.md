@@ -1,6 +1,6 @@
 # Detection: mục tiêu, phương pháp và giới hạn
 
-Người phụ trách: Thành viên 3 · Trạng thái: **POC trên Raw đã đóng; baseline v1 cho kết quả âm (lưu lịch sử); v2 trên Silver dev cũng cho kết quả âm, không chọn rule (§5.3, D16); Test vẫn đóng** · Cập nhật: 2026-12-20
+Người phụ trách: Thành viên 3 · Trạng thái: **POC trên Raw đã đóng; baseline v1 cho kết quả âm (lưu lịch sử); v2 trên Silver dev cũng cho kết quả âm, không chọn rule (§5.3, D16); Test đã chấm một lần cho 2 rule mức phụ, kết luận âm không đổi (§5.4, D18)** · Cập nhật: 2026-12-27
 
 Ký hiệu: **[F]** đã kiểm chứng từ repo/dữ liệu · **[A]** giả định cần kiểm chứng · **[P]** đề xuất chờ nhóm chốt.
 
@@ -97,6 +97,20 @@ Không chia ngẫu nhiên và không chia theo file: [F] khoảng thời gian c�
 - [F] Recall gần như chỉ đến từ exact label **chưa có trong Train**: rule Phụ 1 bắt 66% `injection`, 3,5% `DDoS`, nhưng chỉ 0,1% `scanning` và 0,1% `DoS` (hai nhãn có trong Train). Recall trên nhãn đã thấy: 0,10% (Phụ 1), 0,28% (Phụ 2).
 - Diễn giải: rule ngưỡng chọn từ Train không bắt được nhãn đã học (`scanning`, `DoS`) ở giai đoạn 04/2019; phần bắt được là `injection`, tức trùng hợp với giả thuyết H2/H3 hơn là học từ Train. Precision cao (83–95%) chịu ảnh hưởng class prevalence shift (Validation 38,5% Attack), không suy ra cho Test.
 - Kết luận: **không có detector v2 đạt tiêu chí của đồ án trên Silver dev.** Theo D13 không fallback, không tạo v3/v4; chuyển trọng tâm sang tích hợp. Test vẫn đóng (không có rule để đánh giá).
+
+### 5.4 Chấm Test một lần cho 2 rule mức phụ (27/12/2026, D18)
+- [F] Ghi D18 và commit (`0468e8f`) **trước** khi đọc dòng Test. Lệnh `evaluate-test` lấy đúng 2 rule mức phụ từ `report.json`, kiểm sha256 protocol và split khớp lượt `select`, từ chối chạy lần hai. Kết quả: `data/detection/v2-test/v2-test-20261227/`, bản sao `notebooks/detection/v2_test_20261227/`.
+- [F] Test đọc từ **Raw** (Silver full không có trên máy TV3). Trước đó lệnh so Raw với Silver tuần 2 trên 2.000.000 dòng (tên file + `_source_row`): 13 cột đọc, 11 feature, dự đoán 2 rule giống **từng dòng** (PASS). Silver full có 0 quarantine.
+- [F] Test: 13.407.952 flow từ 26 file; 6.085.926 Benign / 7.322.026 Attack (54,6%), **khớp đúng** số EDA Batch tại cùng điểm cắt (§3). 6 nhãn; chỉ `Backdoor` có trong Train.
+
+  | Rule | Validation: FPR / Recall / Precision | Test: FPR / Recall / Precision | FPR file tệ nhất (Test) | Đạt mức của nó trên Test |
+  |---|---|---|---|---|
+  | Phụ 1 (H3) | 1,92% / 14,8% / 82,9% | **3,36% / 16,5% / 85,5%** | 6,6% | không |
+  | Phụ 2 (H2) | 0,28% / 7,7% / 94,6% | **0,97% / 8,4% / 91,3%** | 2,2% | có |
+
+- [F] Recall theo nhãn trên Test (Phụ 1 / Phụ 2): `password` 49,0% / 0,07%; `xss` 9,0% / 15,7%; `DDoS` 6,3% / 6,3%; `mitm` 3,8% / 2,6%; `ransomware` 5,2% / 2,0%; `Backdoor` (có trong Train) 0,07% / 0,04%.
+- Diễn giải: Recall giữ được so với Validation, FPR tăng (1,75 lần và 3,5 lần). Phần bắt được vẫn là loại chưa học, chủ yếu tấn công web (`password`, `xss`, như `injection` ở Validation); nhãn đã học (`Backdoor`) gần như không bắt. Củng cố kết luận §5.3: rule không học được từ Train.
+- Kết luận: **D16 không đổi** (âm ở mức chính). Phụ 2 đạt mức phụ của nó trên Test nhưng Recall 8,4% < 10% của mức chính, và theo D18 Test không dùng để nâng rule.
 
 ## 6. Giao thức đánh giá (theo kế hoạch)
 - Confusion matrix, Precision, Recall, F1, **FPR trên Benign**. PR-AUC chỉ khi baseline có score phù hợp.

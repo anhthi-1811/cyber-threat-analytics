@@ -68,12 +68,19 @@ PYTHONPATH=src python3 -m detection.v2 freeze-split \
 PYTHONPATH=src python3 -m detection.v2 select \
   --silver-dir <silver> --split notebooks/detection/split_v2.json \
   --output-root data/detection/v2 --run-id <id>
+
+# 3. (D18) Chấm Test MỘT LẦN cho 2 rule mức phụ trong report select; Test đọc từ Raw sau khi so Raw ≡ Silver dev
+PYTHONPATH=src python3 -m detection.v2 evaluate-test \
+  --selection-dir data/detection/v2/v2-select-20261211 --raw-dir data/BigFlow-NIDS-V2-Merged-Parquet \
+  --equivalence-silver-dir data/batch/week2/run_id=two-files-handoff-v2/silver \
+  --split notebooks/detection/split_v2.json --output-root data/detection/v2-test --run-id <id>
 ```
 
 | Bước | Làm gì | Chống leakage |
 |---|---|---|
 | `freeze-split` | Mốc validation = quantile 0,80 (nearest) START vùng development; ghi `split_v2.json` (sha256 file Silver, số dòng mỗi split) | Chỉ đọc timestamp. Không ghi đè split đã có |
 | `select` | Ngưỡng = quantile **Train**; điều kiện đơn phải qua screen trên Train (support ≥ 100, TP ≥ 20, lift ≥ 1,2); ghép AND tối đa 2 điều kiện cùng họ; đánh giá mọi ứng viên trên Validation; chọn theo Recall → Precision → ít điều kiện → id | Dòng Test bị bỏ ngay trong từng batch đọc, chỉ đếm. Từ chối chạy khi `criteria_status` chưa `locked` (trừ `--allow-tentative` cho dữ liệu dev/giả lập) |
+| `evaluate-test` | Lấy rule mức phụ từ `report.json` (không nhận rule từ ngoài); kiểm sha256 protocol/split khớp lượt `select`; so Raw với Silver dev từng dòng (cột đọc, feature, dự đoán), lệch thì dừng (exit 4); chấm vùng Test trên Raw, chỉ giữ số đếm | Từ chối chạy khi `--output-root` đã có `*/test_report.json` (chỉ chấm một lần, D18). Kết luận D16 không đổi theo Test |
 
 **Đầu ra** `data/detection/v2/<run_id>/` (atomic, không ghi đè):
 - `report.json`: kết quả `selected` hoặc `negative_result`, sha256 protocol và split, nhãn mỗi tập, trùng lặp, và rule tốt nhất mỗi mức kèm Recall theo loại tấn công, metric theo file và metric trên validation đã bỏ trùng.
@@ -85,4 +92,6 @@ PYTHONPATH=src python3 -m detection.v2 select \
 - Adapter chấm điểm bằng `selected_rule.json`.
 - Chạy trên Silver thật: chờ Silver tuần 2 có `_source_row` và D13 `locked`.
 
-Test: `src/detection/tests/test_v2.py` (Silver giả lập có cài tín hiệu; không chạy `select` trên dữ liệu thật).
+Test: `src/detection/tests/test_v2.py` (Silver giả lập có cài tín hiệu; không chạy `select` trên dữ liệu thật) và `test_v2_test_eval.py` (Raw/Silver giả lập: chấm đúng dòng Test, dừng khi Raw ≠ Silver, từ chối chạy lần hai, từ chối khi protocol bị sửa).
+
+Kết quả lượt chấm Test thật (27/12): `notebooks/detection/v2_test_20261227/` (`test_report.json`, `test_per_attack.csv`, `test_per_source.csv`).

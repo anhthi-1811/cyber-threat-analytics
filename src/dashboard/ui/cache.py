@@ -42,6 +42,11 @@ def detection_v2(cfg: DashboardConfig):
 
 
 @st.cache_data(ttl=TTL, show_spinner=False)
+def detection_v2_test(cfg: DashboardConfig):
+    return detection.load_v2_test(cfg)
+
+
+@st.cache_data(ttl=TTL, show_spinner=False)
 def gold_runs(cfg: DashboardConfig):
     return gold.list_gold_runs(cfg)
 

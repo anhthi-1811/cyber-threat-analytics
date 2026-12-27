@@ -235,3 +235,46 @@ def test_stream_event_aggregates_contract(tmp_path):
     assert S.list_local_runs(cfg) == ["r1"]
     res = S.load_stream_event_aggregates(cfg, "r1")
     assert res.ok and res.data["table"].flows.sum() == 7 and res.data["manifest"] is None
+
+
+def test_default_stream_run_is_newest_replay_not_newest_run():
+    m = pd.DataFrame({"run_id": ["r-restart", "r-bench", "r-main", "r-old"],
+                      "run_purpose": ["restart_test", "benchmark:r2k", "replay", "replay"]})
+    assert S.default_run_id(["r-restart", "r-bench", "r-main", "r-old"], m) == "r-main"
+    # Chỉ có thư mục của một phần run trên máy: vẫn chọn replay mới nhất trong số đó.
+    assert S.default_run_id(["r-restart", "r-old"], m) == "r-old"
+    # CSV cũ không có run_purpose, hoặc không có run replay: giữ cách cũ (mới nhất).
+    assert S.default_run_id(["b", "a"], m.drop(columns="run_purpose")) == "b"
+    assert S.default_run_id(["r-restart"], m) == "r-restart"
+    assert S.default_run_id([], m) is None
+
+
+def test_real_default_stream_run_is_main_integration_run():
+    m = S.load_run_metrics(CFG)
+    assert m.ok
+    assert S.default_run_id(m.data.run_id.tolist(), m.data) == "run-20261215-025200"
+    local = S.list_local_runs(CFG)
+    if "run-20261215-025200" not in local:
+        pytest.skip("Máy này không có thư mục run chính")
+    assert S.default_run_id(local, m.data) == "run-20261215-025200"
+
+
+def test_real_v2_test_matches_report_and_keeps_negative_conclusion():
+    res = D.load_v2_test(CFG)
+    assert res.ok and not res.warnings, res.warnings
+    raw = res.data["raw"]
+    assert raw["test_rows"] == 13_407_952 and raw["conclusion_unchanged"] == "negative_result"
+    assert raw["equivalence_raw_vs_silver"]["result"] == "PASS"
+    assert raw["equivalence_raw_vs_silver"]["rows_compared"] == 2_000_000
+    sel = json.loads((CFG.detection_v2_dir / "report.json").read_text())
+    assert raw["selection"]["protocol_sha256"] == sel["protocol"]["sha256"]
+    frozen = {lv["level"]: lv["best"]["id"] for lv in sel["levels"] if lv["best"]}
+    assert {r["level"]: r["rule_id"] for r in raw["results"]} == frozen      # đúng rule đã khoá, không thêm
+    c = res.data["comparison"].set_index(["level", "set"])
+    assert c.loc[("secondary_1", "Test"), "fpr"] == pytest.approx(0.03362, abs=1e-5)
+    assert c.loc[("secondary_2", "Test"), "recall"] == pytest.approx(0.08421, abs=1e-5)
+
+
+def test_v2_test_not_connected_without_files(tmp_path):
+    cfg = load_config({"CTA_DASHBOARD_ROOT": str(tmp_path)})
+    assert D.load_v2_test(cfg).status == Status.NOT_CONNECTED

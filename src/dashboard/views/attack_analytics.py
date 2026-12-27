@@ -12,6 +12,7 @@ import streamlit as st
 
 from ..config import DashboardConfig
 from ..data.gold import GOLD_TABLES, flows_by_protocol
+from ..data import streaming
 from ..data.streaming import EVENT_AGG_REQUIRED, EVENT_AGG_TABLE
 from ..ui import cache, charts
 from ..ui import components as ui
@@ -71,7 +72,12 @@ def _stream(cfg: DashboardConfig) -> None:
                 icon=":material/link_off:")
         st.caption("Cột cần có (theo src/streaming/aggregates.py): " + ", ".join(f"`{c}`" for c in EVENT_AGG_REQUIRED))
         return
-    run_id = st.selectbox("Run", runs)
+    metrics = cache.run_metrics(cfg)
+    meta = metrics.data if metrics.ok else None
+    purposes = streaming.run_purposes(meta)
+    default = streaming.default_run_id(runs, meta)
+    run_id = st.selectbox("Run (mặc định: run replay mới nhất)", runs, index=runs.index(default),
+                          format_func=lambda r: f"{r} · {purposes[r]}" if r in purposes else r)
     res = cache.stream_event_aggregates(cfg, run_id)
     if not res.ok:
         ui.source_panel(res, expected=EVENT_AGG_REQUIRED)

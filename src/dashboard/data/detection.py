@@ -1,4 +1,5 @@
-"""Adapter đọc kết quả Detection (chỉ đọc): baseline v1 (`baseline_config.json`) và lượt `select` v2.
+"""Adapter đọc kết quả Detection (chỉ đọc): baseline v1 (`baseline_config.json`), lượt `select` v2 và
+lượt chấm Test một lần của 2 rule mức phụ v2 (D18).
 
 v1 là kết quả POC trên mẫu Raw, chọn trên Validation (validation-tuned), KHÔNG phải detector
 triển khai và KHÔNG chứa đánh giá Test. Không tạo kết quả Detection mới.
@@ -121,3 +122,35 @@ def load_v2_selection(cfg: DashboardConfig) -> SourceResult:
                 "primary": next(x for x in levels if x["role"] == "select"),
                 "per_attack": {lv["level"]: pd.DataFrame(lv["best"]["per_attack"]) for lv in raw["levels"] if lv["best"]}}
     return res
+
+
+V2_TEST_KEYS = ["test_run_id", "selection", "test_rows", "test_labels", "equivalence_raw_vs_silver", "results",
+                "conclusion_unchanged", "test_definition"]
+V2_TEST_ATTACK_COLUMNS = ["Attack", "n", "detected", "recall", "seen_in_train", "level"]
+
+
+def load_v2_test(cfg: DashboardConfig) -> SourceResult:
+    """Bản sao test_report.json + test_per_attack.csv của lượt chấm Test một lần (D18)."""
+    res = read_json_source("Detection v2 Test (D18)", cfg.detection_v2_test_dir / "test_report.json", V2_TEST_KEYS)
+    if not res.ok:
+        return res
+    attack = read_csv_source("Detection v2 Test per attack", cfg.detection_v2_test_dir / "test_per_attack.csv",
+                             V2_TEST_ATTACK_COLUMNS)
+    if not attack.ok:
+        return attack
+    raw = res.data
+    if raw["equivalence_raw_vs_silver"].get("result") != "PASS":
+        res.warnings.append("Bằng chứng Raw ≡ Silver không PASS: không nên đọc kết quả Test này")
+    rows = []
+    for r in raw["results"]:
+        t = r["test"]
+        if t["TP"] + t["FP"] + t["TN"] + t["FN"] != raw["test_rows"]:
+            res.warnings.append(f"{r['level']}: TP+FP+TN+FN khác số dòng Test")
+        for name, m, meets in (("Validation", r["validation_at_selection"], True),
+                               ("Test", t, r["meets_level_criteria_on_test"])):
+            rows.append({"level": r["level"], "set": name, "fpr": m["fpr"], "recall": m["recall"],
+                         "precision": m["precision"], "f1": m["f1"], "worst_source_fpr": m.get("worst_source_fpr"),
+                         "meets_level": meets})
+    res.data = {"raw": raw, "comparison": pd.DataFrame(rows), "per_attack": attack.data}
+    return res
+

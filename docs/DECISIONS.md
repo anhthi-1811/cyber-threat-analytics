@@ -21,9 +21,9 @@ Trạng thái: **đã chốt** (nhóm hoặc kế hoạch đã thống nhất) �
 | D13 | Tiêu chí chọn baseline v2: chính FPR ≤ 1% (≤ 5% mỗi file ≥ 100 Benign), Recall ≥ 10% (theo flow); thêm 2 mức phụ chỉ để báo cáo; là tiêu chí chấp nhận nội bộ, không chứng nhận triển khai; chốt trước khi chạy v2 | ✅ **đã khoá 11/12/2026** (TV3; chốt tạm 08/12, nhóm không phản đối đến hết 10/12; làm rõ diễn đạt 10/12) |
 | D14 | Airflow chạy trên máy, gọi job Spark bằng `docker exec` vào container `cta-jupyter` (Spark 3.5.3); không thêm service vào `docker-compose.yml` | đã áp dụng (TV3, 08/12/2026); chờ nhóm biết |
 | D15 | Khung Detection v2: mốc validation suy ra từ timestamp rồi đóng băng (`split_v2.json`); tiêu chí D13 nằm trong `protocol_v2.json`; `select` từ chối chạy khi tiêu chí chưa `locked` | split đã đóng băng (TV3, 09/12/2026) trên Silver tuần 2; thành phần nhãn Train/Validation đã ghi (10/12); `select` đã chạy một lần 11/12 (D16) |
-| D16 | Detection v2 cho kết quả âm ở mức chính: không chọn rule, không nới tiêu chí, không làm v3/v4; Test giữ đóng; chuyển sang tích hợp | ✅ ghi nhận (TV3, 11/12/2026) |
+| D16 | Detection v2 cho kết quả âm ở mức chính: không chọn rule, không nới tiêu chí, không làm v3/v4; chuyển sang tích hợp. (Test: xem D18) | ✅ ghi nhận (TV3, 11/12/2026) |
 | D17 | Dashboard mặc định hiển thị run Gold đủ 67 file mới nhất, không phải run mới nhất; luôn ghi run ID và phạm vi | ✅ áp dụng (TV3, 20/12/2026) |
-| D18 | Chấm Test **một lần** cho 2 rule mức phụ đã khoá (chỉ báo cáo, không đổi kết luận âm D16); đọc vùng Test từ Raw sau khi chứng minh Raw ≡ Silver từng dòng trên Silver 2 file | ✅ ghi trước khi chạy (TV3, 27/12/2026) |
+| D18 | Chấm Test **một lần** cho 2 rule mức phụ đã khoá (chỉ báo cáo, không đổi kết luận âm D16); đọc vùng Test từ Raw sau khi chứng minh Raw ≡ Silver từng dòng trên Silver 2 file | ✅ ghi trước khi chạy (commit `0468e8f`), đã chạy 27/12: kết luận âm giữ nguyên |
 
 ---
 
@@ -186,3 +186,4 @@ Trạng thái: **đã chốt** (nhóm hoặc kế hoạch đã thống nhất) �
   2. Trước khi chấm, lệnh so Raw với Silver tuần 2 trên toàn bộ 2.000.000 dòng (nối bằng tên file + `_source_row`): 9 cột đầu vào feature, `Label`, `Attack`, feature và dự đoán của 2 rule phải giống **từng dòng**. Lệch một dòng thì dừng, không chấm.
   Đây là lệch khỏi quy ước "metric chính thức trên Silver" (D2); báo cáo phải nêu kèm bằng chứng ở điều kiện 2.
 - **Lệch kế hoạch phải nêu trong báo cáo:** Validation chỉ lấy từ 1 file (`merged_part_0`) vì lúc chọn rule chỉ có Silver 2 file; Test lấy từ 26 file. Theo EDA kế hoạch (D15), loại tấn công trong Test gần như không trùng Train/Validation (chỉ trùng `DDoS`), nên Test đo khả năng tổng quát sang loại tấn công mới, không phải lặp lại Validation.
+- **Kết quả [F] (chạy 27/12/2026, sau commit `0468e8f`):** Raw ≡ Silver PASS trên 2.000.000 dòng. Test 13.407.952 flow (26 file), 54,6% Attack, khớp số EDA Batch tại cùng điểm cắt. Phụ 1: FPR 3,36% (Validation 1,92%), Recall 16,5% (14,8%), không đạt mức của nó (FPR > 2%). Phụ 2: FPR 0,97% (0,28%), Recall 8,4% (7,7%), đạt mức phụ của nó. Phần bắt được là nhãn chưa có trong Train (`password`, `xss`, `DDoS`); `Backdoor` (có trong Train) < 0,1%. **Kết luận D16 giữ nguyên.** Chi tiết: `DETECTION_CONTEXT.md` §5.4; kết quả `notebooks/detection/v2_test_20261227/`.

@@ -1,0 +1,5 @@
+gold_run_id,check,result,gold_flows,raw_flows,detail,gold_groups,raw_groups,mismatched_groups
+gold-full-20261218,Số dòng Raw = input_rows của run Gold (Silver 0 quarantine),PASS,66935021,66935021,67 file Raw,,,
+gold-full-20261218,label_summary: từng nhóm khớp Raw,PASS,66935021,66935021,,32,32,0
+gold-full-20261218,flow_counts_by_hour: từng nhóm khớp Raw,PASS,66935021,66935021,,514,514,0
+gold-full-20261218,protocol_port_summary: từng nhóm khớp Raw,PASS,66935021,66935021,,184383,184383,0

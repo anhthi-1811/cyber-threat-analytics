@@ -1,0 +1,190 @@
+{
+  "test_run_id": "v2-test-20261227",
+  "tool_version": "detection-v2-0.1.0",
+  "created_utc": "2026-12-27T16:28:51.042131+00:00",
+  "decision": "D18: chấm Test một lần cho rule mức phụ đã khoá; kết luận D16 (âm) không đổi",
+  "conclusion_unchanged": "negative_result",
+  "selection": {
+    "run_id": "v2-select-20261211",
+    "dir": "data/detection/v2/v2-select-20261211",
+    "protocol_sha256": "93e918b16e13cd36ab846e7625a7a3ed793e82a7ce36527d380f4642f2c5191a",
+    "split_sha256": "9de4f19c84a83c77efa42ce55fd9be9d2cffeceddd72d7971943c490646c4c5a"
+  },
+  "test_definition": {
+    "test_cutoff_utc": "2019-04-25T21:09:31.343000+00:00",
+    "rule": "FLOW_START_MILLISECONDS >= test cutoff",
+    "source": "Raw (D18); Silver full có 0 quarantine nên cùng tập dòng"
+  },
+  "raw_dir": "data/BigFlow-NIDS-V2-Merged-Parquet",
+  "raw_files_with_test_rows": 26,
+  "raw_files_read": 26,
+  "test_rows": 13407952,
+  "equivalence_raw_vs_silver": {
+    "result": "PASS",
+    "rows_compared": 2000000,
+    "rows_by_file": {
+      "merged_part_0.parquet": 1000000,
+      "merged_part_10.parquet": 1000000
+    },
+    "compared": {
+      "columns": [
+        "FLOW_START_MILLISECONDS",
+        "FLOW_END_MILLISECONDS",
+        "IN_BYTES",
+        "OUT_BYTES",
+        "IN_PKTS",
+        "OUT_PKTS",
+        "FLOW_DURATION_MILLISECONDS",
+        "LONGEST_FLOW_PKT",
+        "NUM_PKTS_UP_TO_128_BYTES",
+        "PROTOCOL",
+        "TCP_FLAGS",
+        "Label",
+        "Attack"
+      ],
+      "features": [
+        "total_bytes",
+        "total_packets",
+        "IN_PKTS",
+        "duration_ms",
+        "in_bytes_per_packet",
+        "longest_packet",
+        "response_ratio",
+        "small_packet_fraction",
+        "tcp_syn",
+        "tcp_rst",
+        "is_tcp"
+      ],
+      "predictions": [
+        "secondary_1",
+        "secondary_2"
+      ]
+    },
+    "join": "tên file + _source_row (Silver) = vị trí dòng (Raw)",
+    "silver_dir": "data/batch/week2/run_id=two-files-handoff-v2/silver"
+  },
+  "test_labels": {
+    "rows": 13407952,
+    "attack": 7322026,
+    "benign": 6085926,
+    "attack_share": 0.5460957795791632,
+    "attack_types": {
+      "Backdoor": 203384,
+      "DDoS": 2679446,
+      "mitm": 6013,
+      "password": 1594777,
+      "ransomware": 3971,
+      "xss": 2834435
+    },
+    "attack_types_seen_in_train": [
+      "Backdoor"
+    ]
+  },
+  "results": [
+    {
+      "level": "secondary_1",
+      "rule_id": "H3_packet_shape:longest_packet>=424&response_ratio>=0.8823529412",
+      "spec": {
+        "kind": "and",
+        "conditions": [
+          {
+            "feature": "longest_packet",
+            "op": ">=",
+            "threshold": 424.0
+          },
+          {
+            "feature": "response_ratio",
+            "op": ">=",
+            "threshold": 0.8823529411764706
+          }
+        ]
+      },
+      "test": {
+        "n": 13407952,
+        "TP": 1205994,
+        "FP": 204599,
+        "TN": 5881327,
+        "FN": 6116032,
+        "precision": 0.8549553272985191,
+        "recall": 0.16470769155968581,
+        "fpr": 0.03361838444963018,
+        "f1": 0.2762044238961988,
+        "alert_rate": 0.10520570181038834,
+        "eligible_sources": 26,
+        "worst_source_fpr": 0.0657344514016417
+      },
+      "validation_at_selection": {
+        "n": 400001,
+        "TP": 22772,
+        "FP": 4711,
+        "TN": 241112,
+        "FN": 131406,
+        "precision": 0.8285849434195685,
+        "recall": 0.14769941236752326,
+        "fpr": 0.019164195376348024,
+        "f1": 0.2507087377037449,
+        "alert_rate": 0.06870732823167942,
+        "eligible_sources": 1,
+        "worst_source_fpr": 0.019164195376348024
+      },
+      "meets_level_criteria_on_test": false,
+      "recall_seen_exact_labels": 0.0006883530661212288,
+      "recall_unseen_exact_labels": 0.16939382539534928
+    },
+    {
+      "level": "secondary_2",
+      "rule_id": "H2_tcp_response:tcp_syn>=1&response_ratio>=0.7894736842&in_bytes_per_packet>=107.2",
+      "spec": {
+        "kind": "and",
+        "conditions": [
+          {
+            "feature": "tcp_syn",
+            "op": ">=",
+            "threshold": 1.0
+          },
+          {
+            "feature": "response_ratio",
+            "op": ">=",
+            "threshold": 0.7894736842105263
+          },
+          {
+            "feature": "in_bytes_per_packet",
+            "op": ">=",
+            "threshold": 107.2
+          }
+        ]
+      },
+      "test": {
+        "n": 13407952,
+        "TP": 616554,
+        "FP": 58987,
+        "TN": 6026939,
+        "FN": 6705472,
+        "precision": 0.9126818357435004,
+        "recall": 0.08420538249932465,
+        "fpr": 0.009692362345516525,
+        "f1": 0.15418539163223016,
+        "alert_rate": 0.05038360817520827,
+        "eligible_sources": 26,
+        "worst_source_fpr": 0.022184851594268994
+      },
+      "validation_at_selection": {
+        "n": 400001,
+        "TP": 11909,
+        "FP": 680,
+        "TN": 245143,
+        "FN": 142269,
+        "precision": 0.9459845897211852,
+        "recall": 0.07724188924489875,
+        "fpr": 0.002766217969840088,
+        "f1": 0.14282202114327175,
+        "alert_rate": 0.0314724213189467,
+        "eligible_sources": 1,
+        "worst_source_fpr": 0.002766217969840088
+      },
+      "meets_level_criteria_on_test": true,
+      "recall_seen_exact_labels": 0.00036384376352122094,
+      "recall_unseen_exact_labels": 0.08660078706022863
+    }
+  ]
+}

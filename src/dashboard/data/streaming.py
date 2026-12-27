@@ -72,6 +72,33 @@ def load_run_metrics(cfg: DashboardConfig) -> SourceResult:
     return res
 
 
+MAIN_RUN_PURPOSE = "replay"
+
+
+def run_purposes(metrics: Optional[pd.DataFrame]) -> dict:
+    """run_id → run_purpose (replay / benchmark:<kịch bản> / restart_test); rỗng nếu CSV không có cột."""
+    if metrics is None or "run_purpose" not in metrics.columns:
+        return {}
+    return {r: p for r, p in zip(metrics.run_id, metrics.run_purpose) if isinstance(p, str) and p}
+
+
+def default_run_id(run_ids: List[str], metrics: Optional[pd.DataFrame] = None) -> Optional[str]:
+    """Run mở mặc định: run `replay` mới nhất (docs/streaming_metrics.md: "Dashboard nên lấy run replay").
+
+    Không chọn run mới nhất bất kỳ: run benchmark và restart_test chạy sau run chính, và run restart
+    chỉ xử lý một phần tập replay nên sẽ hiện cảnh báo. `run_ids` đã xếp mới nhất trước; thứ tự
+    "mới nhất" lấy theo `metrics` (đã sort theo measure_start_utc) khi có.
+    """
+    if not run_ids:
+        return None
+    purposes = run_purposes(metrics)
+    order = [r for r in metrics.run_id if r in run_ids] if purposes else []
+    for r in order:
+        if purposes.get(r) == MAIN_RUN_PURPOSE:
+            return r
+    return run_ids[0]
+
+
 def find_run_report(cfg: DashboardConfig, prefix: str, run_id: str, suffix: str) -> Optional[Path]:
     """Tìm reports/**/<prefix>_<run_id><suffix>; nếu nhiều bản, lấy file sửa gần nhất."""
     if not _valid_run_id(run_id) or not cfg.reports_dir.is_dir():
