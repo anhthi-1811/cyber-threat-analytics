@@ -7,6 +7,7 @@ Chạy trong container:  docker compose exec jupyter python scripts/check_quaran
 Kết quả:               reports/week4/quarantine_path_check.csv
 """
 import datetime as dt
+import glob
 import json
 import os
 import sys
@@ -17,6 +18,11 @@ TMP = tempfile.mkdtemp()                       # không đụng tới run thật
 os.environ["CTA_WORK_DIR"] = TMP
 os.environ["CTA_CHECKPOINT_DIR"] = os.path.join(TMP, "checkpoints")
 sys.path.insert(0, os.path.join(REPO, "src"))
+
+# Trong image Jupyter-Spark, gọi "python" trực tiếp thì chưa có PySpark trên sys.path
+if os.getenv("SPARK_HOME"):
+    lib = os.path.join(os.environ["SPARK_HOME"], "python")
+    sys.path += [lib] + glob.glob(os.path.join(lib, "lib", "py4j-*.zip"))
 
 import pandas as pd
 from pyspark.sql import types as T
