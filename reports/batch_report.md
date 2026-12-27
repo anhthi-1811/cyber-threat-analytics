@@ -19,7 +19,7 @@ Hai run Bronze/Silver lặp lại trên cùng input; runtime tổng lần lượ
 
 Pilot tuần 3 `full-pilot-two-files-v1` cũng đo 31,617 giây Bronze và 50,221 giây Silver/quarantine (81,878 giây tổng), nhưng dùng nhánh chạy full tuần tự theo file nên được giữ riêng, không trộn với hai lần đo dev phía trên.
 
-Full Raw → Bronze → Silver đã hoàn tất trên 67 file, tổng 66.935.021 dòng, quarantine 0 và output khoảng 6,2 GB. Manifest run full được lưu tại [`batch_full_manifest_run-20261218.json`](week3/batch_full_manifest_run-20261218.json). Runtime thực đo trong job là **1.522,638 giây** (25 phút 22,638 giây), gồm Bronze index/write 432,609 giây và Silver transform/write 1.089,818 giây; không gồm khởi động Spark/container. Không dùng ước lượng 42–50 phút từ handoff tuần 2 làm runtime thực tế.
+Full Raw → Bronze → Silver đã hoàn tất trên 67 file, tổng 66.935.021 dòng, quarantine 0 và output 6.585.206.756 bytes (khoảng **6,13 GiB / 6,59 GB**). Manifest run full được lưu tại [`batch_full_manifest_run-20261218.json`](week3/batch_full_manifest_run-20261218.json). Runtime thực đo trong job là **1.522,638 giây** (25 phút 22,638 giây), gồm Bronze index/write 432,609 giây và Silver transform/write 1.089,818 giây; không gồm khởi động Spark/container. Không dùng ước lượng 42–50 phút từ handoff tuần 2 làm runtime thực tế.
 
 ## NULL ở hai cột tốc độ
 
@@ -50,10 +50,10 @@ Manifest full xác nhận **1.174.598 NULL ở mỗi cột** `SRC_TO_DST_SECOND_
 - `_source_file` và `_source_row` còn trong Silver;
 - lỗi port và byte âm được đưa vào quarantine đúng mã lý do.
 
-Chạy trong môi trường có PySpark, PyArrow và pytest:
+Đã chạy trong container Codespace `cta-jupyter` sau khi rebuild image với PySpark 3.5.3, PyArrow và pytest:
 
 ```bash
-python3 -m pytest src/batch/tests/test_week2.py -q
+docker exec cta-jupyter bash -lc 'cd /home/jovyan/work && python -m pytest src/batch/tests/test_week2.py -q -rs'
 ```
 
-Test đã được thêm nhưng chưa chạy trong lượt cập nhật này.
+Kết quả ngày 27/12/2026: **1 passed in 22.05s**; test không bị skip.
