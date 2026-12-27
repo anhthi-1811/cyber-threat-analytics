@@ -1,2 +1,5 @@
-# Thư viện thêm vào image pyspark-notebook (pyspark, pandas, pyarrow, matplotlib đã có sẵn)
+# Keep the batch runtime and its integration-test runner available in every rebuild.
+pyspark==3.5.3
+pyarrow
+pytest==9.2.0
 confluent-kafka==2.6.1
