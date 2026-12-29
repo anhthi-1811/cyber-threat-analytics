@@ -42,7 +42,7 @@ Mỗi lần chạy lại bước 1 là một **run mới**: checkpoint mới, th
 ```
 data/streaming/runs/<run_id>/
 ├── run.json                    tập replay, offset bắt đầu, trạng thái, kết quả đối chiếu (PASS/FAIL)
-├── valid/_batch_id=<n>/        ← Detection / Dashboard đọc thư mục valid/
+├── valid/_batch_id=<n>/        ← bản ghi hợp lệ, dành cho Detection trên stream (sau tuần 4)
 ├── quarantine/_batch_id=<n>/   bản ghi lỗi + _error_reasons
 ├── metrics/batch_<n>.json      metrics chuẩn từng micro-batch (xem streaming_metrics.md)
 ├── metrics/attempts.jsonl      mỗi lần thực thi batch (thấy được batch chạy lại sau restart)
@@ -61,6 +61,14 @@ from streaming import runs as R
 run_id = R.current_run()                       # hoặc một run_id cụ thể
 flows = spark.read.parquet(R.run_paths(run_id)["valid"])
 ```
+
+Đọc bằng pandas: **không dùng `pd.read_parquet(".../valid")`**. pandas/pyarrow bỏ qua thư mục có tên bắt đầu bằng `_`, nên trả về **0 dòng mà không báo lỗi**. Dùng:
+```python
+import pyarrow.dataset as ds
+flows = ds.dataset("data/streaming/runs/<run_id>/valid", format="parquet", partitioning="hive",
+                   ignore_prefixes=[".", "_SUCCESS"]).to_table().to_pandas()
+```
+Với `quarantine/` cũng đọc như vậy. Các bảng trong `aggregates/` đọc bằng `pd.read_parquet` bình thường.
 
 - **Schema:** `contracts/netflow_stream_output_schema.json` (hợp lệ), `contracts/netflow_stream_quarantine_schema.json` (lỗi).
 - **Thời gian:** `event_time` (flow xảy ra, UTC), `_producer_ts` (lúc gửi), `_ingest_ts` (lúc Spark xử lý).
@@ -112,4 +120,5 @@ Notebook 04 (và phần đối chiếu của notebook 07) in **ĐẠT TOÀN BỘ
 | Notebook 04: "Spark đọc của run ≠ số Kafka xác nhận" | Query dừng sớm khi chưa xử lý hết. Chạy tiếp bằng `RESUME_RUN_ID = "<run_id>"` ở notebook 03, đợi xử lý xong rồi đối chiếu lại |
 | Sau `git pull`, notebook vẫn chạy code cũ | Kernel → Restart Kernel rồi chạy lại (ô đầu mỗi notebook cũng tự `reload` module) |
 | Notebook 04: "Producer gửi trùng ID" | Đã chạy Producer 2 lần trong cùng một run. Muốn phát lại thì tạo run mới (chạy lại notebook 03) |
+| Notebook 04: "Kafka trên máy này không còn dữ liệu của run" | Run được chạy trên máy khác, hoặc đã xoá volume Kafka. Xem kết quả đã lưu trong `reports/` |
 | Notebook 01 báo phiên bản đã tồn tại | Cố ý, để không ghi đè. Đặt `REPLAY_VERSION` khác |

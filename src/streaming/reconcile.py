@@ -27,6 +27,25 @@ def load_outputs(spark, run_id):
     return valid, quar, ids.toPandas()
 
 
+def run_end_offsets(run_id, topic, start_offsets, kafka_end):
+    """Offset kết thúc của run: nơi run kế tiếp trên cùng topic bắt đầu, hoặc offset cuối của Kafka nếu là run mới nhất.
+
+    Nhờ vậy đối chiếu lại run cũ không đếm nhầm message của các run sau.
+    Báo lỗi (không ghi đè bằng chứng cũ) nếu Kafka không còn khoảng offset của run, ví dụ sau `docker compose down -v`.
+    """
+    end = dict(kafka_end)
+    created = R.load_run(run_id)["created_at_utc"]
+    later = [r for r in map(R.load_run, R.list_runs())
+             if r.get("topic") == topic and r.get("starting_offsets") and r["created_at_utc"] > created]
+    if later:
+        nxt = min(later, key=lambda r: r["created_at_utc"])
+        end = {int(p): o for p, o in nxt["starting_offsets"].items()}
+    if any(kafka_end.get(p, 0) < o or end.get(p, 0) < o for p, o in start_offsets.items()):
+        raise RuntimeError(f"Kafka trên máy này không còn dữ liệu của run {run_id} nên không đối chiếu lại được. "
+                           "Xem kết quả đã lưu trong reports/.")
+    return end
+
+
 def reconcile_run(spark, run_id, bootstrap):
     from pyspark.sql import functions as F
     run = R.load_run(run_id)
@@ -40,7 +59,7 @@ def reconcile_run(spark, run_id, bootstrap):
     delivered = deliveries[deliveries["error"].isna()].copy()
 
     start_offsets = {int(k): v for k, v in run["starting_offsets"].items()}
-    end_offsets = R.kafka_end_offsets(bootstrap, run["topic"])
+    end_offsets = run_end_offsets(run_id, run["topic"], start_offsets, R.kafka_end_offsets(bootstrap, run["topic"]))
     kafka_in_range = sum(end_offsets[p] - start_offsets.get(p, 0) for p in end_offsets)
 
     valid, quar, out_pd = load_outputs(spark, run_id)
