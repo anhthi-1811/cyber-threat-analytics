@@ -65,7 +65,7 @@ data/replay/<replay_version>/
 └── manifest.json   phiên bản, thời điểm tạo, file nguồn, số dòng mỗi file, phiên bản hợp đồng
 ```
 
-- `_event_id` được cấp **một lần khi tạo tập**, theo thứ tự (file nguồn, dòng), **kể cả với các dòng giống hệt nhau**. Theo EDA, dataset có khoảng 2,46 triệu dòng trùng, và kế hoạch giữ chúng.
+- `_event_id` được cấp **một lần khi tạo tập**, theo thứ tự (`FLOW_START_MILLISECONDS`, file nguồn, dòng), **kể cả với các dòng giống hệt nhau**. Theo EDA, dataset có khoảng 2,46 triệu dòng trùng, và kế hoạch giữ chúng.
 - Producer **đọc lại** ID đã lưu chứ không tự sinh, nên hai lần replay cùng phiên bản có cùng ID.
 - Nguồn của tập replay là Silver do Thành viên 1 giao. **Phiên bản chính từ 15/12: `rv-20261215-silver-200k`**, tạo từ Silver `data/batch/week2/run_id=two-files-handoff-v2/silver/`, lấy `_source_row` 0–99.999 của `merged_part_0` và `merged_part_10`. Phiên bản cũ `rv-20261130-raw-200k` dựng từ Raw theo quy tắc Silver, chỉ giữ để so sánh; cùng dòng nguồn với bản Silver.
 - Kiểm tra nối `_event_id` về đúng dòng Silver: notebook `08_silver_lineage_check` → `reports/week4/silver_lineage_<run_id>.*`.
@@ -124,13 +124,13 @@ Các quy tắc bám theo quy tắc chất lượng tối thiểu của Silver tr
 ```
 data/streaming/runs/<run_id>/
 ├── run.json        thông tin run: tập replay, offset bắt đầu, trạng thái, kết quả đối chiếu
-├── valid/_batch_id=<n>/       Parquet bản ghi hợp lệ (Detection/Dashboard đọc thư mục valid/)
+├── valid/_batch_id=<n>/       Parquet bản ghi hợp lệ (dành cho Detection trên stream, sau tuần 4)
 ├── quarantine/_batch_id=<n>/  Parquet bản ghi lỗi
 ├── metrics/batch_<n>.json     số liệu từng micro-batch
 ├── producer/                  summary_<k>.json + deliveries_<k>.parquet (event_id → partition, offset)
 └── aggregates/                bảng tổng hợp cho Dashboard (tuần 3, xem streaming_runbook.md mục 4)
 ```
-`_batch_id` nằm ở **tên thư mục** (Spark tự thêm thành cột khi đọc `valid/`). Mỗi batch được ghi *overwrite* vào thư mục riêng, nên Spark chạy lại batch sau khi bị ngắt sẽ không sinh bản sao. Checkpoint của Spark: `/home/jovyan/checkpoints/<run_id>`, mỗi run một thư mục riêng. Đường dẫn run hiện tại nằm trong file `data/streaming/runs/CURRENT_RUN`.
+`_batch_id` nằm ở **tên thư mục**. Spark tự thêm thành cột khi đọc `valid/`, với kiểu suy ra là `int` (schema ghi `long`); cần `long` thì cast. **pandas/pyarrow mặc định bỏ qua thư mục này và trả về 0 dòng**, cách đọc đúng ở [runbook mục 3](streaming_runbook.md). Mỗi batch được ghi *overwrite* vào thư mục riêng, nên Spark chạy lại batch sau khi bị ngắt sẽ không sinh bản sao. Checkpoint của Spark: `/home/jovyan/checkpoints/<run_id>`, mỗi run một thư mục riêng. Đường dẫn run hiện tại nằm trong file `data/streaming/runs/CURRENT_RUN`.
 
 **Khoá chống trùng:** trong một run, `_event_id` là duy nhất. Khi gộp nhiều run (nhiều lần replay cùng tập), khoá là `(_run_id, _event_id)`. Muốn lấy mỗi flow một lần thì lọc theo một `_run_id`. Mục tiêu nghiệm thu ở tuần 3–4: **mỗi `_event_id` của tập replay xuất hiện đúng một lần** trong `valid + quarantine` của cùng run, kể cả khi restart.
 

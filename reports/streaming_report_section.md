@@ -4,7 +4,7 @@
 
 ## 1. Mục tiêu
 
-Mô phỏng luồng dữ liệu mạng thời gian thực từ bộ dữ liệu lịch sử BigFlow-NIDS V2, rồi xử lý bằng Spark Structured Streaming. Đầu ra là bản ghi đã kiểm tra chất lượng, cùng metrics throughput/latency, để phần Detection và Dashboard dùng tiếp.
+Mô phỏng luồng dữ liệu mạng thời gian thực từ bộ dữ liệu lịch sử BigFlow-NIDS V2, rồi xử lý bằng Spark Structured Streaming. Đầu ra là bản ghi đã kiểm tra chất lượng, cùng metrics throughput/latency, để Dashboard hiển thị và Detection có thể dùng về sau.
 
 Yêu cầu chính:
 - Mỗi flow được xử lý **đúng một lần** và truy vết được về dòng dữ liệu gốc.
@@ -20,7 +20,7 @@ Tập replay cố định (Parquet, 200.000 flow lấy từ Silver)
 Kafka topic netflow-raw (3 partition, key = IP nguồn)
         │  Spark Structured Streaming: micro-batch 5 giây, parse theo schema định trước
         ▼
-Kiểm tra 12 quy tắc chất lượng ──► valid/       bản ghi hợp lệ (Detection, Dashboard đọc)
+Kiểm tra 12 quy tắc chất lượng ──► valid/       bản ghi hợp lệ (dành cho Detection trên stream)
                                 └─► quarantine/  bản ghi lỗi + lý do
         │
         ├─► metrics/      metrics chuẩn từng micro-batch
@@ -66,11 +66,13 @@ Bốn kịch bản cùng phát **toàn bộ 200.000 flow của cùng một tập
 
 Cả 4 kịch bản đều xử lý đủ 200.000 flow, 0 lỗi Producer, 0 quarantine, và đối chiếu từng `_event_id` đều đạt.
 
+Throughput tổng thể = số flow ÷ thời gian từ lúc batch đầu tiên **bắt đầu xử lý** tới lúc batch cuối ghi xong. Khoảng này không gồm lúc message chờ trước batch đầu, nên ở `r2k` con số (2.019) nhỉnh hơn tốc độ phát (2.000).
+
 ![Latency p50 theo micro-batch](figures/benchmark_latency_bench-20261215-104356.png)
 ![Throughput và latency p95 theo kịch bản](figures/benchmark_summary_bench-20261215-104356.png)
 
 **Nhận xét**
-- **Ở 2.000 flow/s, hệ thống theo kịp:** throughput bằng tốc độ phát. Sau vài batch đầu, latency p50 ổn định quanh 3,5–4 giây. Phần lớn độ trễ này là thời gian chờ tới lượt trigger 5 giây; mỗi batch chỉ mất khoảng 1,1 giây xử lý (trung vị).
+- **Ở 2.000 flow/s, hệ thống theo kịp:** throughput xấp xỉ tốc độ phát. Sau vài batch đầu, latency p50 ổn định quanh 3,5–4 giây. Phần lớn độ trễ này là thời gian chờ tới lượt trigger 5 giây; mỗi batch chỉ mất khoảng 1,1 giây xử lý (trung vị).
 - **Giới hạn nằm ở cấu hình đọc, không phải sức xử lý:** với tối đa 20.000 bản ghi mỗi batch và trigger 5 giây, Consumer nạp tối đa khoảng **4.000 flow/s**. Ở `r5k` và `rmax`, throughput dừng đúng ở mức này (3.980 và 3.969). Message dồn lại trong Kafka, nên latency tăng đều qua từng batch: p50 lên tới khoảng 16 giây ở `r5k` và 33 giây ở `rmax` vào batch cuối.
 - **Tăng giới hạn đọc lên 100.000 thì hết nghẽn:** throughput tăng lên 8.448 flow/s, sát tốc độ Producer đạt được (8.599). Latency p95 giảm từ 35,0 xuống 11,5 giây. Khi đang chạy batch, Spark xử lý được khoảng 6.900–12.000 flow/s.
 - **Không mất và không lặp dữ liệu ở mọi tốc độ:** khi bị quá tải, hệ thống chỉ chậm hơn chứ không đánh mất bản ghi nào.
@@ -81,7 +83,7 @@ Nguồn: `reports/week4/benchmark/benchmark_bench-20261215-104356.csv` và `.jso
 
 | Cho ai | Dữ liệu | Đường dẫn |
 |---|---|---|
-| Detection | Bản ghi hợp lệ, có `_event_id` để nối về Silver | `data/streaming/runs/<run_id>/valid/` |
+| Detection (chưa dùng, dự kiến sau tuần 4) | Bản ghi hợp lệ, có `_event_id` để nối về Silver | `data/streaming/runs/<run_id>/valid/` |
 | Dashboard | Bảng tổng hợp theo giờ (thời gian flow) và theo phút (thời gian xử lý) | `data/streaming/runs/<run_id>/aggregates/` |
 | Dashboard | Metrics chuẩn, mỗi run một dòng; cột `run_purpose` tách lượt replay thường với benchmark và thử restart | `reports/streaming_metrics.csv` |
 | Cả nhóm | Hướng dẫn replay, kịch bản demo | `docs/streaming_runbook.md`, `docs/streaming_demo.md` |
